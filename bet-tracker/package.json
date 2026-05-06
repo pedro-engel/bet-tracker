@@ -13,6 +13,13 @@
   "imports": {
     "#cds-models/*": "./@cds-models/*/index.js"
   },
+  "cds": {
+    "requires": {
+      "db": {
+        "data": ["db/data", "test/data"]
+      }
+    }
+  },
   "dependencies": {
     "@cap-js/sqlite": "^2.4.0"
   }
