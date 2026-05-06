@@ -1,0 +1,68 @@
+# ─── SQLite databases ─────────────────────────────────────────────────────────
+*.sqlite
+*.db
+
+# ─── Node / CAP (bet-tracker) ─────────────────────────────────────────────────
+node_modules/
+@cds-models/
+gen/
+dist/
+.build/
+*.js.map
+
+# ─── Python / Flask (stats-analyst) ───────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+env/
+venv/
+ENV/
+.Python
+build/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+instance/
+.webassets-cache
+
+# ─── Bun / TypeScript (mcp-sofascore) ─────────────────────────────────────────
+bun.lockb
+
+# ─── Environment & secrets ────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+
+# ─── IDE ──────────────────────────────────────────────────────────────────────
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ─── Claude Code ──────────────────────────────────────────────────────────────
+.claude/settings.local.json
+.playwright-mcp/
+
+# Drafts
+/plans/
