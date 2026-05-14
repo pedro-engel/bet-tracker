@@ -1,0 +1,148 @@
+@base = http://localhost:4004/odata/v4/bet-tracker
+
+# Seed IDs (from test/data CSVs)
+@userID       = 55555555-0000-0000-0000-000000000001
+@bankrollID   = 77777777-0000-0000-0000-000000000001
+@tipsterID    = 33333333-0000-0000-0000-000000000001
+@bookmakerID  = 44444444-0000-0000-0000-000000000001
+@matchID      = 66666666-0000-0000-0000-000000000001
+@competitionID = 22222222-0000-0000-0000-000000000001
+
+
+### SINGLE — match-level bet (one selection, odds computed server-side)
+POST {{base}}/createBet
+Content-Type: application/json
+
+{
+  "userID":       "{{userID}}",
+  "bankrollID":   "{{bankrollID}}",
+  "tipsterID":    "{{tipsterID}}",
+  "bookmakerID":  "{{bookmakerID}}",
+  "betType":      "SINGLE",
+  "betDirection": "BACK",
+  "stake":        50,
+  "placedAt":     "2026-05-14T10:00:00Z",
+  "notes":        "El Clasico — Real Madrid to win",
+  "selections": [
+    {
+      "matchID":    "{{matchID}}",
+      "sport":      "Futebol",
+      "marketType": "Match Winner",
+      "pick":       "Real Madrid",
+      "odds":       1.85
+    }
+  ]
+}
+
+
+### MULTIPLE — three selections, totalOdds = 2.00 × 2.10 × 1.75 = 7.35
+POST {{base}}/createBet
+Content-Type: application/json
+
+{
+  "userID":       "{{userID}}",
+  "bankrollID":   "{{bankrollID}}",
+  "tipsterID":    "{{tipsterID}}",
+  "bookmakerID":  "{{bookmakerID}}",
+  "betType":      "MULTIPLE",
+  "betDirection": "BACK",
+  "stake":        40,
+  "placedAt":     "2026-05-14T11:00:00Z",
+  "notes":        "UCL treble",
+  "selections": [
+    {
+      "matchID":    "{{matchID}}",
+      "sport":      "Futebol",
+      "marketType": "Match Winner",
+      "pick":       "Real Madrid",
+      "odds":       2.00
+    },
+    {
+      "matchID":    "66666666-0000-0000-0000-000000000002",
+      "sport":      "Futebol",
+      "marketType": "Match Winner",
+      "pick":       "PSG",
+      "odds":       2.10
+    },
+    {
+      "matchID":    "66666666-0000-0000-0000-000000000003",
+      "sport":      "Futebol",
+      "marketType": "Both Teams to Score",
+      "pick":       "Yes",
+      "odds":       1.75
+    }
+  ]
+}
+
+
+### TOURNAMENT-LEVEL — no matchID, competitionID set (e.g. top scorer market)
+POST {{base}}/createBet
+Content-Type: application/json
+
+{
+  "userID":       "{{userID}}",
+  "bankrollID":   "{{bankrollID}}",
+  "tipsterID":    "{{tipsterID}}",
+  "bookmakerID":  "{{bookmakerID}}",
+  "betType":      "SINGLE",
+  "betDirection": "BACK",
+  "stake":        20,
+  "placedAt":     "2026-05-14T12:00:00Z",
+  "notes":        "Mbappe top scorer UCL",
+  "selections": [
+    {
+      "competitionID": "{{competitionID}}",
+      "description":   "Mbappe - Top Scorer UCL",
+      "sport":         "Futebol",
+      "marketType":    "Top Scorer",
+      "pick":          "Kylian Mbappe",
+      "odds":          8.00
+    }
+  ]
+}
+
+
+### ERROR — no selections (expect 400)
+POST {{base}}/createBet
+Content-Type: application/json
+
+{
+  "userID":       "{{userID}}",
+  "bankrollID":   "{{bankrollID}}",
+  "tipsterID":    "{{tipsterID}}",
+  "bookmakerID":  "{{bookmakerID}}",
+  "betType":      "SINGLE",
+  "betDirection": "BACK",
+  "stake":        10,
+  "placedAt":     "2026-05-14T13:00:00Z",
+  "selections":   []
+}
+
+
+### ERROR — stake = 0 (expect 400)
+POST {{base}}/createBet
+Content-Type: application/json
+
+{
+  "userID":       "{{userID}}",
+  "bankrollID":   "{{bankrollID}}",
+  "tipsterID":    "{{tipsterID}}",
+  "bookmakerID":  "{{bookmakerID}}",
+  "betType":      "SINGLE",
+  "betDirection": "BACK",
+  "stake":        0,
+  "placedAt":     "2026-05-14T14:00:00Z",
+  "selections": [
+    {
+      "matchID":    "{{matchID}}",
+      "sport":      "Futebol",
+      "marketType": "Match Winner",
+      "pick":       "Juventus",
+      "odds":       1.65
+    }
+  ]
+}
+
+
+### VERIFY — list all bets and their selections
+GET {{base}}/Bets?$expand=selections

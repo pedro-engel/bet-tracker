@@ -10,4 +10,25 @@ service BetTrackerService {
   entity Matches      as projection on db.Matches;
   entity Teams        as projection on db.Teams;
   entity Competitions as projection on db.Competitions;
+
+  action createBet(
+    userID        : UUID,
+    bankrollID    : UUID,
+    tipsterID     : UUID,
+    bookmakerID   : UUID,
+    betType       : db.BetType,
+    betDirection  : db.BetDirection,
+    stake         : Decimal(10,2),
+    placedAt      : Timestamp,
+    notes         : String(500),
+    selections    : many {
+      matchID       : UUID;
+      competitionID : UUID;
+      description   : String(200);
+      sport         : String(50);
+      marketType    : String(50);
+      pick          : String(100);
+      odds          : Decimal(10,2);
+    }
+  ) returns Bets;
 }

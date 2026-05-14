@@ -1,12 +1,18 @@
 {
   "scripts": {
     "watch": "cds watch",
-    "deploy": "cds deploy --to sqlite"
+    "deploy": "cds deploy --to sqlite",
+    "test": "jest --runInBand --silent"
   },
   "devDependencies": {
+    "@cap-js/cds-test": "^1.0.1",
     "@cap-js/cds-typer": ">=0.1",
     "@cap-js/cds-types": "^0.15.0",
+    "@jest/globals": "^30.4.1",
+    "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
+    "jest": "^30.4.2",
+    "ts-jest": "^29.4.9",
     "tsx": "^4",
     "typescript": "^5"
   },
@@ -16,11 +22,15 @@
   "cds": {
     "requires": {
       "db": {
-        "data": ["db/data", "test/data"]
+        "data": [
+          "db/data",
+          "test/data"
+        ]
       }
     }
   },
   "dependencies": {
-    "@cap-js/sqlite": "^2.4.0"
+    "@cap-js/sqlite": "^2.4.0",
+    "axios": "^1.7.0"
   }
 }

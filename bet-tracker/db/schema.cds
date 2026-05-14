@@ -27,16 +27,6 @@ type BetResult : String enum {
   CANCELLED;
 };
 
-type SelectionResult : String enum {
-  PENDING;
-  WIN;
-  LOSS;
-  VOID;
-  HALF_WIN;
-  HALF_LOSS;
-  CANCELLED;
-};
-
 
 /* =======================
    MASTER DATA
@@ -119,12 +109,13 @@ entity Bets : cuid, managed {
    ======================= */
 
 entity Selections : cuid {
-  bet        : Association to Bets;
-  match      : Association to Matches;
+  bet         : Association to Bets;
+  match       : Association to Matches;        // null for non-match bets
+  competition : Association to Competitions;   // set when bet is on a tournament-level market
 
-  sport      : String(50);     // e.g. "Futebol"
-  marketType : String(50);     // e.g. "Match Winner"
-  pick       : String(100);    // e.g. "Team A", "Over 2.5"
-  odds       : Decimal(10,2);
-  result     : SelectionResult default 'PENDING';
+  description : String(200);  // e.g. "Neymar - Top Scorer of Copa do Brasil"
+  sport       : String(50);
+  marketType  : String(50);
+  pick        : String(100);
+  odds        : Decimal(10,2);
 }
