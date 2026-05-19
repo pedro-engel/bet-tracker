@@ -1,8 +1,68 @@
 using { bettracker as db } from '../db/schema';
 
+type TipsterStats {
+  id            : UUID;
+  name          : String;
+  totalBets     : Integer;
+  wins          : Integer;
+  losses        : Integer;
+  halfWins      : Integer;
+  halfLosses    : Integer;
+  voids         : Integer;
+  cancelled     : Integer;
+  totalStaked   : Decimal(10,2);
+  totalReturned : Decimal(10,2);
+  profit        : Decimal(10,2);
+  roi           : Decimal(10,4);
+  winRate       : Decimal(10,4);
+}
+
+type BookmakerStats {
+  id            : UUID;
+  name          : String;
+  totalBets     : Integer;
+  wins          : Integer;
+  losses        : Integer;
+  halfWins      : Integer;
+  halfLosses    : Integer;
+  voids         : Integer;
+  cancelled     : Integer;
+  totalStaked   : Decimal(10,2);
+  totalReturned : Decimal(10,2);
+  profit        : Decimal(10,2);
+  roi           : Decimal(10,4);
+  winRate       : Decimal(10,4);
+}
+
+type BankrollStats {
+  bankrollID    : UUID;
+  bankrollName  : String;
+  currency      : String;
+  totalBets     : Integer;
+  settledBets   : Integer;
+  pendingBets   : Integer;
+  wins          : Integer;
+  losses        : Integer;
+  halfWins      : Integer;
+  halfLosses    : Integer;
+  voids         : Integer;
+  cancelled     : Integer;
+  totalStaked   : Decimal(10,2);
+  totalReturned : Decimal(10,2);
+  profit        : Decimal(10,2);
+  roi           : Decimal(10,4);
+  winRate       : Decimal(10,4);
+  averageOdds   : Decimal(10,4);
+  byTipster     : array of TipsterStats;
+  byBookmaker   : array of BookmakerStats;
+}
+
 service BetTrackerService {
   entity Users        as projection on db.Users;
-  entity Bankrolls    as projection on db.Bankrolls;
+  entity Bankrolls    as projection on db.Bankrolls
+    actions {
+      function getBankrollStats() returns BankrollStats;
+    };
   entity Bets         as projection on db.Bets {
     *,
     @readonly result,
