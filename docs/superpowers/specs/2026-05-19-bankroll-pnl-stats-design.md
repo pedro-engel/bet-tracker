@@ -132,6 +132,13 @@ CDS additions to `user-service.cds`:
 
 ## Testing
 
+### HTTP Tests (`test/http/bankroll-stats.http`)
+
+Manual smoke tests using VS Code REST Client, following the same pattern as `bet-creation.http` and `bet-update.http`:
+
+- Happy path: `GET Bankrolls({{bankrollID}})/BetTrackerService.getBankrollStats()` — returns full stats object
+- Error case: same call with an unknown UUID — expects 404
+
 ### Integration (`test/integration/bankroll-stats.test.ts`)
 - Happy path: calls the bound function for a known bankroll, asserts `profit`, `roi`, `winRate`, presence of `byTipster` and `byBookmaker` arrays with correct entries
 - 404 case: unknown bankroll ID returns error with expected code and message
