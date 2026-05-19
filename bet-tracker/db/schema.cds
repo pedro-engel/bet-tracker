@@ -118,4 +118,5 @@ entity Selections : cuid {
   marketType  : String(50);
   pick        : String(100);
   odds        : Decimal(10,2);
+  result      : BetResult default 'PENDING';
 }

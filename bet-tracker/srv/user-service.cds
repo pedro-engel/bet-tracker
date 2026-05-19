@@ -3,7 +3,11 @@ using { bettracker as db } from '../db/schema';
 service BetTrackerService {
   entity Users        as projection on db.Users;
   entity Bankrolls    as projection on db.Bankrolls;
-  entity Bets         as projection on db.Bets;
+  entity Bets         as projection on db.Bets {
+    *,
+    @readonly result,
+    @readonly settledAt
+  };
   entity Selections   as projection on db.Selections;
   entity Bookmakers   as projection on db.Bookmakers;
   entity Tipsters     as projection on db.Tipsters;
@@ -29,6 +33,14 @@ service BetTrackerService {
       marketType    : String(50);
       pick          : String(100);
       odds          : Decimal(10,2);
+    }
+  ) returns Bets;
+
+  action updateBetResult(
+    betId      : UUID,
+    selections : many {
+      id     : UUID;
+      result : db.BetResult;
     }
   ) returns Bets;
 }

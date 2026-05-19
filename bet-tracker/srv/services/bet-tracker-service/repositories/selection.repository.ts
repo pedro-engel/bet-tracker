@@ -8,7 +8,10 @@ type SelectionInput = {
   odds: number;
 };
 
+type SelectionResultUpdate = { id: string; result: string };
+
 const SelectionRepository = {
+  // Inserts multiple selections linked to a bet
   async createSelections(selections: SelectionInput[], betID: string): Promise<void> {
     await INSERT.into('bettracker.Selections').entries(
       selections.map(s => ({
@@ -23,5 +26,13 @@ const SelectionRepository = {
       }))
     );
   },
+
+  // Updates the result field for each selection in the provided list
+  async updateSelectionResults(updates: SelectionResultUpdate[]): Promise<void> {
+    for (const { id, result } of updates) {
+      await UPDATE('bettracker.Selections').set({ result }).where({ ID: id });
+    }
+  },
 };
+
 export { SelectionRepository };
