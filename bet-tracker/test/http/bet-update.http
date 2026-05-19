@@ -1,0 +1,480 @@
+@base = http://localhost:4004/odata/v4/bet-tracker
+
+# Seed IDs (from test/data CSVs)
+# Bets
+@betSingle1   = 88888888-0000-0000-0000-000000000001   # SINGLE - Real Madrid win          (result: WIN)
+@betSingle2   = 88888888-0000-0000-0000-000000000002   # SINGLE - Over 2.5 goals            (result: LOSS)
+@betDouble1   = 88888888-0000-0000-0000-000000000003   # MULTIPLE - PSG + Juventus double   (result: WIN)
+@betSingle3   = 88888888-0000-0000-0000-000000000004   # SINGLE - Juventus at home          (result: PENDING)
+@betSystem1   = 88888888-0000-0000-0000-000000000005   # SYSTEM  - UCL 3-selection system   (result: PENDING)
+@betTournament = 88888888-0000-0000-0000-000000000006  # SINGLE  - Mbappe top scorer        (result: PENDING)
+@betDouble2   = 88888888-0000-0000-0000-000000000007   # MULTIPLE - Real Madrid + Salah     (result: PENDING)
+
+# Selections
+@sel01 = 99999999-0000-0000-0000-000000000001  # bet1  - Real Madrid (Match Winner)
+@sel02 = 99999999-0000-0000-0000-000000000002  # bet2  - Over 2.5 goals
+@sel03 = 99999999-0000-0000-0000-000000000003  # bet3  - PSG (Match Winner)
+@sel04 = 99999999-0000-0000-0000-000000000004  # bet3  - Juventus (Match Winner)
+@sel05 = 99999999-0000-0000-0000-000000000005  # bet4  - Juventus (Match Winner)
+@sel06 = 99999999-0000-0000-0000-000000000006  # bet5  - Man City (Match Winner)
+@sel07 = 99999999-0000-0000-0000-000000000007  # bet5  - BTTS Yes
+@sel08 = 99999999-0000-0000-0000-000000000008  # bet5  - Benfica -0.5 (Asian Handicap)
+@sel09 = 99999999-0000-0000-0000-000000000009  # bet6  - Mbappe top scorer (tournament)
+@sel10 = 99999999-0000-0000-0000-000000000010  # bet7  - Real Madrid (Match Winner)
+@sel11 = 99999999-0000-0000-0000-000000000011  # bet7  - Salah top scorer PL (tournament)
+
+
+# ============================================================
+# HAPPY PATH — SINGLE bets
+# ============================================================
+
+### SINGLE — settle as WIN
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "id": "{{sel05}}", "result": "WIN" }
+  ]
+}
+
+
+### SINGLE — settle as LOSS
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "id": "{{sel05}}", "result": "LOSS" }
+  ]
+}
+
+
+### SINGLE — settle as VOID (match cancelled/postponed)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "id": "{{sel05}}", "result": "VOID" }
+  ]
+}
+
+
+### SINGLE — settle as HALF_WIN (Asian handicap partial win)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "id": "{{sel05}}", "result": "HALF_WIN" }
+  ]
+}
+
+
+### SINGLE — settle as HALF_LOSS (Asian handicap partial loss)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "id": "{{sel05}}", "result": "HALF_LOSS" }
+  ]
+}
+
+
+### SINGLE — settle as CANCELLED (bookmaker cancelled the bet)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "id": "{{sel05}}", "result": "CANCELLED" }
+  ]
+}
+
+
+# ============================================================
+# HAPPY PATH — MULTIPLE / DOUBLE bets (all selections resolved)
+# ============================================================
+
+### MULTIPLE — both legs WIN → bet should resolve as WIN
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betDouble2}}",
+  "selections": [
+    { "id": "{{sel10}}", "result": "WIN" },
+    { "id": "{{sel11}}", "result": "WIN" }
+  ]
+}
+
+
+### MULTIPLE — one leg WIN, one leg LOSS → bet should resolve as LOSS
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betDouble2}}",
+  "selections": [
+    { "id": "{{sel10}}", "result": "WIN" },
+    { "id": "{{sel11}}", "result": "LOSS" }
+  ]
+}
+
+
+### MULTIPLE — both legs LOSS
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betDouble2}}",
+  "selections": [
+    { "id": "{{sel10}}", "result": "LOSS" },
+    { "id": "{{sel11}}", "result": "LOSS" }
+  ]
+}
+
+
+### MULTIPLE — one leg VOID, one leg WIN (void reduces to single)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betDouble2}}",
+  "selections": [
+    { "id": "{{sel10}}", "result": "VOID" },
+    { "id": "{{sel11}}", "result": "WIN" }
+  ]
+}
+
+
+### MULTIPLE — both legs VOID → bet should be VOID
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betDouble2}}",
+  "selections": [
+    { "id": "{{sel10}}", "result": "VOID" },
+    { "id": "{{sel11}}", "result": "VOID" }
+  ]
+}
+
+
+### MULTIPLE — one leg HALF_WIN, one leg WIN
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betDouble2}}",
+  "selections": [
+    { "id": "{{sel10}}", "result": "HALF_WIN" },
+    { "id": "{{sel11}}", "result": "WIN" }
+  ]
+}
+
+
+### MULTIPLE — one leg HALF_LOSS, one leg WIN
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betDouble2}}",
+  "selections": [
+    { "id": "{{sel10}}", "result": "HALF_LOSS" },
+    { "id": "{{sel11}}", "result": "WIN" }
+  ]
+}
+
+
+# ============================================================
+# HAPPY PATH — SYSTEM bet (3 selections, partial results ok)
+# ============================================================
+
+### SYSTEM — all three WIN
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSystem1}}",
+  "selections": [
+    { "id": "{{sel06}}", "result": "WIN" },
+    { "id": "{{sel07}}", "result": "WIN" },
+    { "id": "{{sel08}}", "result": "WIN" }
+  ]
+}
+
+
+### SYSTEM — two WIN, one LOSS (system pays out on covered combinations)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSystem1}}",
+  "selections": [
+    { "id": "{{sel06}}", "result": "WIN" },
+    { "id": "{{sel07}}", "result": "WIN" },
+    { "id": "{{sel08}}", "result": "LOSS" }
+  ]
+}
+
+
+### SYSTEM — one WIN, two LOSS
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSystem1}}",
+  "selections": [
+    { "id": "{{sel06}}", "result": "WIN" },
+    { "id": "{{sel07}}", "result": "LOSS" },
+    { "id": "{{sel08}}", "result": "LOSS" }
+  ]
+}
+
+
+### SYSTEM — all LOSS
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSystem1}}",
+  "selections": [
+    { "id": "{{sel06}}", "result": "LOSS" },
+    { "id": "{{sel07}}", "result": "LOSS" },
+    { "id": "{{sel08}}", "result": "LOSS" }
+  ]
+}
+
+
+### SYSTEM — mixed: WIN + VOID + HALF_WIN
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSystem1}}",
+  "selections": [
+    { "id": "{{sel06}}", "result": "WIN" },
+    { "id": "{{sel07}}", "result": "VOID" },
+    { "id": "{{sel08}}", "result": "HALF_WIN" }
+  ]
+}
+
+
+# ============================================================
+# HAPPY PATH — TOURNAMENT-LEVEL bet (no match, competition-based)
+# ============================================================
+
+### TOURNAMENT — top scorer bet wins
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betTournament}}",
+  "selections": [
+    { "id": "{{sel09}}", "result": "WIN" }
+  ]
+}
+
+
+### TOURNAMENT — top scorer bet loses
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betTournament}}",
+  "selections": [
+    { "id": "{{sel09}}", "result": "LOSS" }
+  ]
+}
+
+
+### TOURNAMENT — voided (player withdrew from competition)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betTournament}}",
+  "selections": [
+    { "id": "{{sel09}}", "result": "VOID" }
+  ]
+}
+
+
+# ============================================================
+# HAPPY PATH — Re-settling / overwriting a settled bet
+# ============================================================
+
+### RE-SETTLE — override existing WIN result with VOID (e.g. match later annulled)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle1}}",
+  "selections": [
+    { "id": "{{sel01}}", "result": "VOID" }
+  ]
+}
+
+
+### RE-SETTLE — override existing LOSS result with CANCELLED
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle2}}",
+  "selections": [
+    { "id": "{{sel02}}", "result": "CANCELLED" }
+  ]
+}
+
+
+### RE-SETTLE — MULTIPLE already resolved as WIN, re-settle one leg as VOID
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betDouble1}}",
+  "selections": [
+    { "id": "{{sel03}}", "result": "WIN" },
+    { "id": "{{sel04}}", "result": "VOID" }
+  ]
+}
+
+
+# ============================================================
+# ERROR CASES — expect 4xx responses
+# ============================================================
+
+### ERROR — betId does not exist (expect 404)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "00000000-dead-beef-0000-000000000000",
+  "selections": [
+    { "id": "{{sel05}}", "result": "WIN" }
+  ]
+}
+
+
+### ERROR — empty selections array (expect 400)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": []
+}
+
+
+### ERROR — missing betId (expect 400)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "selections": [
+    { "id": "{{sel05}}", "result": "WIN" }
+  ]
+}
+
+
+### ERROR — invalid result value (expect 400)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "id": "{{sel05}}", "result": "REFUND" }
+  ]
+}
+
+
+### ERROR — selection ID that does not belong to the given bet (expect 400/404)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "id": "{{sel01}}", "result": "WIN" }
+  ]
+}
+
+
+### ERROR — selection ID does not exist at all (expect 404)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "id": "00000000-dead-beef-0000-000000000099", "result": "WIN" }
+  ]
+}
+
+
+### ERROR — missing result field on a selection (expect 400)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "id": "{{sel05}}" }
+  ]
+}
+
+
+### ERROR — missing selection id field (expect 400)
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betSingle3}}",
+  "selections": [
+    { "result": "WIN" }
+  ]
+}
+
+
+### ERROR — MULTIPLE with only a subset of selection IDs provided (expect 400)
+### bet7 has 2 selections; only one is sent
+POST {{base}}/updateBetResult
+Content-Type: application/json
+
+{
+  "betId": "{{betDouble2}}",
+  "selections": [
+    { "id": "{{sel10}}", "result": "WIN" }
+  ]
+}
+
+
+# ============================================================
+# VERIFY — inspect state after updates
+# ============================================================
+
+### VERIFY — check a single bet with its selections
+GET {{base}}/Bets({{betSingle3}})?$expand=selections
+
+
+### VERIFY — check all pending bets
+GET {{base}}/Bets?$filter=result eq 'PENDING'&$expand=selections
+
+
+### VERIFY — check all settled bets (any non-PENDING result)
+GET {{base}}/Bets?$filter=result ne 'PENDING'&$expand=selections&$orderby=settledAt desc
+
+
+### VERIFY — all bets expanded
+GET {{base}}/Bets?$expand=selections&$orderby=placedAt desc
