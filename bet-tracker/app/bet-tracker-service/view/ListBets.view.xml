@@ -1,0 +1,111 @@
+<mvc:View
+    controllerName="bettracker.controller.ListBets"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    displayBlock="true">
+
+    <l:VerticalLayout width="100%" class="sapUiContentPadding">
+
+        <!-- Filter toolbar -->
+        <Toolbar class="sapUiSmallMarginBottom">
+            <Label text="Result:" class="sapUiSmallMarginEnd"/>
+            <Select id="filterResult" change=".onFilterChange">
+                <items>
+                    <core:Item xmlns:core="sap.ui.core" key="" text="All"/>
+                    <core:Item xmlns:core="sap.ui.core" key="PENDING" text="Pending"/>
+                    <core:Item xmlns:core="sap.ui.core" key="WIN" text="Win"/>
+                    <core:Item xmlns:core="sap.ui.core" key="LOSS" text="Loss"/>
+                    <core:Item xmlns:core="sap.ui.core" key="VOID" text="Void"/>
+                    <core:Item xmlns:core="sap.ui.core" key="HALF_WIN" text="Half Win"/>
+                    <core:Item xmlns:core="sap.ui.core" key="HALF_LOSS" text="Half Loss"/>
+                    <core:Item xmlns:core="sap.ui.core" key="CANCELLED" text="Cancelled"/>
+                </items>
+            </Select>
+            <Label text="Bookmaker:" class="sapUiSmallMarginBegin sapUiSmallMarginEnd"/>
+            <Select id="filterBookmaker" change=".onFilterChange">
+                <items>
+                    <core:Item xmlns:core="sap.ui.core" key="" text="All"/>
+                </items>
+            </Select>
+            <Label text="Type:" class="sapUiSmallMarginBegin sapUiSmallMarginEnd"/>
+            <Select id="filterType" change=".onFilterChange">
+                <items>
+                    <core:Item xmlns:core="sap.ui.core" key="" text="All"/>
+                    <core:Item xmlns:core="sap.ui.core" key="SINGLE" text="Single"/>
+                    <core:Item xmlns:core="sap.ui.core" key="MULTIPLE" text="Multiple"/>
+                    <core:Item xmlns:core="sap.ui.core" key="SYSTEM" text="System"/>
+                </items>
+            </Select>
+            <ToolbarSpacer/>
+            <Button text="Refresh" icon="sap-icon://refresh" press=".onRefresh"/>
+        </Toolbar>
+
+        <!-- Bets table -->
+        <Table id="betsTable" items="{listModel>/bets}" growing="true" growingThreshold="20">
+            <columns>
+                <Column width="30%"><Text text="Selections"/></Column>
+                <Column width="8%"><Text text="Type"/></Column>
+                <Column width="10%"><Text text="Stake"/></Column>
+                <Column width="8%"><Text text="Odds"/></Column>
+                <Column width="12%"><Text text="Bookmaker"/></Column>
+                <Column width="10%"><Text text="Result"/></Column>
+                <Column width="12%"><Text text="Placed At"/></Column>
+                <Column width="10%"><Text text="Actions"/></Column>
+            </columns>
+            <items>
+                <ColumnListItem>
+                    <cells>
+                        <Text text="{listModel>_selectionsSummary}"/>
+                        <ObjectStatus text="{listModel>betType}"/>
+                        <Text text="{listModel>stake}"/>
+                        <Text text="{listModel>totalOdds}"/>
+                        <Text text="{listModel>_bookmakerName}"/>
+                        <ObjectStatus
+                            text="{listModel>result}"
+                            state="{listModel>_resultState}"/>
+                        <Text text="{listModel>_placedAtFormatted}"/>
+                        <l:HorizontalLayout>
+                            <Button
+                                icon="sap-icon://edit"
+                                type="Transparent"
+                                tooltip="Edit Bet"
+                                press=".onEditBet">
+                                <customData>
+                                    <core:CustomData xmlns:core="sap.ui.core" key="betId" value="{listModel>ID}"/>
+                                </customData>
+                            </Button>
+                            <Button
+                                icon="sap-icon://expand"
+                                type="Transparent"
+                                tooltip="Settle"
+                                visible="{= ${listModel>result} === 'PENDING' }"
+                                press=".onToggleSettle">
+                                <customData>
+                                    <core:CustomData xmlns:core="sap.ui.core" key="betId" value="{listModel>ID}"/>
+                                </customData>
+                            </Button>
+                        </l:HorizontalLayout>
+                    </cells>
+                </ColumnListItem>
+            </items>
+        </Table>
+
+        <!-- Inline settle panel (hidden by default, shown when settle icon clicked) -->
+        <Panel id="settlePanel" visible="false" headerText="Settle Bet" class="sapUiSmallMarginTop">
+            <content>
+                <l:VerticalLayout id="settleSelections" width="100%"/>
+                <Button
+                    text="{i18n>btnSaveResults}"
+                    type="Emphasized"
+                    press=".onSaveResults"
+                    class="sapUiSmallMarginTop"/>
+                <Button
+                    text="{i18n>btnCancel}"
+                    press=".onCancelSettle"
+                    class="sapUiSmallMarginBegin"/>
+            </content>
+        </Panel>
+
+    </l:VerticalLayout>
+</mvc:View>

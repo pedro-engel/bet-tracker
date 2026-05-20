@@ -1,0 +1,61 @@
+<mvc:View
+    controllerName="bettracker.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    displayBlock="true">
+
+    <App id="app">
+        <pages>
+            <Page title="{i18n>appTitle}" showHeader="true">
+                <content>
+                    <MessageStrip
+                        id="userErrorStrip"
+                        text="{i18n>msgUserNotFound}"
+                        type="Error"
+                        showIcon="true"
+                        visible="false"
+                        class="sapUiSmallMargin"/>
+                    <IconTabBar
+                        id="tabBar"
+                        selectedKey="list"
+                        select=".onTabSelect"
+                        expandable="false"
+                        class="sapUiNoContentPadding">
+                        <items>
+                            <IconTabFilter
+                                key="list"
+                                text="{i18n>tabListBets}"
+                                icon="sap-icon://list"/>
+                            <IconTabFilter
+                                key="register"
+                                text="{i18n>tabRegisterBet}"
+                                icon="sap-icon://add"
+                                enabled="{appModel>/userLoaded}"/>
+                            <IconTabFilter
+                                id="editTab"
+                                key="edit"
+                                text="{i18n>tabEditBet}"
+                                icon="sap-icon://edit"
+                                visible="false"/>
+                        </items>
+                        <content>
+                            <mvc:XMLView
+                                id="listView"
+                                viewName="bettracker.view.ListBets"
+                                visible="{= ${appModel>/activeTab} === 'list' }"/>
+                            <mvc:XMLView
+                                id="registerView"
+                                viewName="bettracker.view.RegisterBet"
+                                visible="{= ${appModel>/activeTab} === 'register' }"/>
+                            <mvc:XMLView
+                                id="editView"
+                                viewName="bettracker.view.EditBet"
+                                visible="{= ${appModel>/activeTab} === 'edit' }"/>
+                        </content>
+                    </IconTabBar>
+                </content>
+            </Page>
+        </pages>
+    </App>
+</mvc:View>

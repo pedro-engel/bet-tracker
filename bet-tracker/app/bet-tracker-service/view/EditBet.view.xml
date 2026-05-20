@@ -1,0 +1,83 @@
+<mvc:View
+    controllerName="bettracker.controller.EditBet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <l:HorizontalLayout class="sapUiContentPadding" style="width:100%">
+
+        <!-- LEFT: Bet Header -->
+        <l:VerticalLayout width="40%" class="sapUiMediumMarginEnd">
+            <Title text="Edit Bet Details" level="H3" class="sapUiSmallMarginBottom"/>
+
+            <Label text="{i18n>labelBankroll}" required="true"/>
+            <Select id="editBankroll" width="100%" items="{appModel>/bankrolls}">
+                <core:ListItem key="{appModel>ID}" text="{appModel>name}"/>
+            </Select>
+
+            <Label text="{i18n>labelBookmaker}" required="true" class="sapUiTinyMarginTop"/>
+            <l:HorizontalLayout>
+                <Select id="editBookmaker" width="75%" items="{appModel>/bookmakers}">
+                    <core:ListItem key="{appModel>ID}" text="{appModel>name}"/>
+                </Select>
+                <Button text="{i18n>btnCreateNew}" press=".onNewBookmaker" class="sapUiSmallMarginBegin"/>
+            </l:HorizontalLayout>
+            <l:VerticalLayout id="editNewBookmakerForm" visible="false" class="sapUiTinyMarginTop">
+                <Input id="editNewBookmakerName" placeholder="{i18n>labelName}" width="75%"/>
+                <Button text="{i18n>btnCreate}" press=".onCreateBookmaker" class="sapUiTinyMarginTop"/>
+            </l:VerticalLayout>
+
+            <Label text="{i18n>labelTipster}" class="sapUiTinyMarginTop"/>
+            <l:HorizontalLayout>
+                <Select id="editTipster" width="75%" items="{appModel>/tipsters}">
+                    <core:ListItem key="{appModel>ID}" text="{appModel>name}"/>
+                </Select>
+                <Button text="{i18n>btnCreateNew}" press=".onNewTipster" class="sapUiSmallMarginBegin"/>
+            </l:HorizontalLayout>
+            <l:VerticalLayout id="editNewTipsterForm" visible="false" class="sapUiTinyMarginTop">
+                <Input id="editNewTipsterName" placeholder="{i18n>labelName}" width="75%"/>
+                <Button text="{i18n>btnCreate}" press=".onCreateTipster" class="sapUiTinyMarginTop"/>
+            </l:VerticalLayout>
+
+            <Label text="{i18n>labelBetType}" required="true" class="sapUiTinyMarginTop"/>
+            <Select id="editBetType" width="100%">
+                <core:Item key="SINGLE" text="Single"/>
+                <core:Item key="MULTIPLE" text="Multiple"/>
+                <core:Item key="SYSTEM" text="System"/>
+            </Select>
+
+            <Label text="{i18n>labelDirection}" class="sapUiTinyMarginTop"/>
+            <Select id="editDirection" width="100%">
+                <core:Item key="BACK" text="Back"/>
+                <core:Item key="LAY" text="Lay"/>
+            </Select>
+
+            <Label text="{i18n>labelStake}" required="true" class="sapUiTinyMarginTop"/>
+            <Input id="editStake" type="Number" width="100%"/>
+
+            <Label text="{i18n>labelPlacedAt}" class="sapUiTinyMarginTop"/>
+            <DateTimePicker id="editPlacedAt" width="100%"/>
+
+            <Label text="{i18n>labelNotes}" class="sapUiTinyMarginTop"/>
+            <TextArea id="editNotes" rows="3" maxLength="500" width="100%"/>
+
+            <l:HorizontalLayout class="sapUiMediumMarginTop">
+                <Button text="{i18n>btnSave}" type="Emphasized" press=".onSaveBet"/>
+                <Button text="{i18n>btnCancel}" press=".onCancel" class="sapUiSmallMarginBegin"/>
+            </l:HorizontalLayout>
+        </l:VerticalLayout>
+
+        <!-- RIGHT: Selections — cards rendered dynamically -->
+        <l:VerticalLayout id="editSelectionsContainer" width="58%">
+            <Title text="Selections" level="H3" class="sapUiSmallMarginBottom"/>
+            <Button
+                id="editAddSelectionBtn"
+                text="{i18n>btnAddSelection}"
+                press=".onAddSelection"
+                class="sapUiSmallMarginTop"/>
+        </l:VerticalLayout>
+
+    </l:HorizontalLayout>
+</mvc:View>
