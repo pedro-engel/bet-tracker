@@ -1,10 +1,12 @@
 sap.ui.define([
-    "sap/ui/core/mvc/XMLView"
-], function (XMLView) {
+    "sap/ui/core/ComponentContainer"
+], function (ComponentContainer) {
     "use strict";
-    XMLView.create({
-        viewName: "bettracker.view.App"
-    }).then(function (oView) {
-        oView.placeAt("content");
+    var oContainer = new ComponentContainer({
+        name: "bettracker",
+        settings: { id: "bettracker" },
+        manifest: true,
+        async: true
     });
+    oContainer.placeAt("content");
 });

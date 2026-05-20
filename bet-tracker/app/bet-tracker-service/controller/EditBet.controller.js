@@ -106,8 +106,9 @@ sap.ui.define([
             oCard.addItem(new Title({ text: "Selection " + (iIdx + 1), level: "H5" }));
 
             // Match
-            var oMatchRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop" });
-            var oMatchSelect = new Select({ width: "60%" });
+            var oMatchRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+            var oMatchSelect = new Select({ width: "100%" });
+            oMatchSelect.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
             oMatchSelect.addItem(new Item({ key: "", text: "— none —" }));
             (oAppModel.getProperty("/matches") || []).forEach(function (oM) {
                 var sLabel = (oM.homeTeam ? oM.homeTeam.name : "?") + " vs " + (oM.awayTeam ? oM.awayTeam.name : "?");
@@ -117,13 +118,14 @@ sap.ui.define([
             oMatchSelect.attachChange(function () {
                 that._selections[iIdx].matchId = oMatchSelect.getSelectedKey();
             });
-            oMatchRow.addItem(new Label({ text: "Match", width: "30%" }));
+            oMatchRow.addItem(new Label({ text: "Match", width: "8rem" }));
             oMatchRow.addItem(oMatchSelect);
             oCard.addItem(oMatchRow);
 
             // Competition
-            var oCompRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop" });
-            var oCompSelect = new Select({ width: "60%" });
+            var oCompRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+            var oCompSelect = new Select({ width: "100%" });
+            oCompSelect.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
             oCompSelect.addItem(new Item({ key: "", text: "— none —" }));
             (oAppModel.getProperty("/competitions") || []).forEach(function (oC) {
                 oCompSelect.addItem(new Item({ key: oC.ID, text: oC.name }));
@@ -132,7 +134,7 @@ sap.ui.define([
             oCompSelect.attachChange(function () {
                 that._selections[iIdx].competitionId = oCompSelect.getSelectedKey();
             });
-            oCompRow.addItem(new Label({ text: "Competition", width: "30%" }));
+            oCompRow.addItem(new Label({ text: "Competition", width: "8rem" }));
             oCompRow.addItem(oCompSelect);
             oCard.addItem(oCompRow);
 
@@ -145,32 +147,35 @@ sap.ui.define([
             ];
             var oTextControls = {};
             aTextFields.forEach(function (f) {
-                var oRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop" });
-                var oInput = new Input({ width: "60%", value: oSel[f.key] || "" });
+                var oRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+                var oInput = new Input({ width: "100%", value: oSel[f.key] || "" });
+                oInput.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
                 (function (sKey, oInp) {
                     oInp.attachChange(function (oE) { that._selections[iIdx][sKey] = oE.getParameter("value"); });
                 })(f.key, oInput);
-                oRow.addItem(new Label({ text: f.label, width: "30%" }));
+                oRow.addItem(new Label({ text: f.label, width: "8rem" }));
                 oRow.addItem(oInput);
                 oCard.addItem(oRow);
                 oTextControls[f.key] = oInput;
             });
 
             // Odds
-            var oOddsRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop" });
-            var oOddsInput = new Input({ width: "60%", type: "Number", value: String(oSel.odds || "") });
+            var oOddsRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+            var oOddsInput = new Input({ width: "100%", type: "Number", value: String(oSel.odds || "") });
+            oOddsInput.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
             oOddsInput.attachChange(function (oE) { that._selections[iIdx].odds = parseFloat(oE.getParameter("value")); });
-            oOddsRow.addItem(new Label({ text: "Odds *", width: "30%" }));
+            oOddsRow.addItem(new Label({ text: "Odds *", width: "8rem" }));
             oOddsRow.addItem(oOddsInput);
             oCard.addItem(oOddsRow);
 
             // Result
-            var oResultRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop" });
-            var oResultSelect = new Select({ width: "60%" });
+            var oResultRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+            var oResultSelect = new Select({ width: "100%" });
+            oResultSelect.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
             RESULT_OPTIONS.forEach(function (sOpt) { oResultSelect.addItem(new Item({ key: sOpt, text: sOpt })); });
             oResultSelect.setSelectedKey(oSel.result || "PENDING");
             oResultSelect.attachChange(function () { that._selections[iIdx].result = oResultSelect.getSelectedKey(); });
-            oResultRow.addItem(new Label({ text: "Result", width: "30%" }));
+            oResultRow.addItem(new Label({ text: "Result", width: "8rem" }));
             oResultRow.addItem(oResultSelect);
             oCard.addItem(oResultRow);
 

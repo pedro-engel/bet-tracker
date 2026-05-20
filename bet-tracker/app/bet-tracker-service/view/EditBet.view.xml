@@ -6,10 +6,10 @@
     xmlns:core="sap.ui.core"
     displayBlock="true">
 
-    <l:HorizontalLayout class="sapUiContentPadding" style="width:100%">
+    <l:Grid class="sapUiContentPadding" defaultSpan="L6 M6 S12" hSpacing="1">
 
         <!-- LEFT: Bet Header -->
-        <l:VerticalLayout width="40%" class="sapUiMediumMarginEnd">
+        <l:VerticalLayout width="100%">
             <Title text="Edit Bet Details" level="H3" class="sapUiSmallMarginBottom"/>
 
             <Label text="{i18n>labelBankroll}" required="true"/>
@@ -18,25 +18,27 @@
             </Select>
 
             <Label text="{i18n>labelBookmaker}" required="true" class="sapUiTinyMarginTop"/>
-            <l:HorizontalLayout>
-                <Select id="editBookmaker" width="75%" items="{appModel>/bookmakers}">
+            <FlexBox alignItems="Center" width="100%">
+                <Select id="editBookmaker" items="{appModel>/bookmakers}">
+                    <layoutData><FlexItemData growFactor="1"/></layoutData>
                     <core:ListItem key="{appModel>ID}" text="{appModel>name}"/>
                 </Select>
                 <Button text="{i18n>btnCreateNew}" press=".onNewBookmaker" class="sapUiSmallMarginBegin"/>
-            </l:HorizontalLayout>
-            <l:VerticalLayout id="editNewBookmakerForm" visible="false" class="sapUiTinyMarginTop">
+            </FlexBox>
+            <l:VerticalLayout id="editNewBookmakerForm" visible="false" width="100%" class="sapUiTinyMarginTop">
                 <Input id="editNewBookmakerName" placeholder="{i18n>labelName}" width="75%"/>
                 <Button text="{i18n>btnCreate}" press=".onCreateBookmaker" class="sapUiTinyMarginTop"/>
             </l:VerticalLayout>
 
             <Label text="{i18n>labelTipster}" class="sapUiTinyMarginTop"/>
-            <l:HorizontalLayout>
-                <Select id="editTipster" width="75%" items="{appModel>/tipsters}">
+            <FlexBox alignItems="Center" width="100%">
+                <Select id="editTipster" items="{appModel>/tipsters}">
+                    <layoutData><FlexItemData growFactor="1"/></layoutData>
                     <core:ListItem key="{appModel>ID}" text="{appModel>name}"/>
                 </Select>
                 <Button text="{i18n>btnCreateNew}" press=".onNewTipster" class="sapUiSmallMarginBegin"/>
-            </l:HorizontalLayout>
-            <l:VerticalLayout id="editNewTipsterForm" visible="false" class="sapUiTinyMarginTop">
+            </FlexBox>
+            <l:VerticalLayout id="editNewTipsterForm" visible="false" width="100%" class="sapUiTinyMarginTop">
                 <Input id="editNewTipsterName" placeholder="{i18n>labelName}" width="75%"/>
                 <Button text="{i18n>btnCreate}" press=".onCreateTipster" class="sapUiTinyMarginTop"/>
             </l:VerticalLayout>
@@ -63,14 +65,14 @@
             <Label text="{i18n>labelNotes}" class="sapUiTinyMarginTop"/>
             <TextArea id="editNotes" rows="3" maxLength="500" width="100%"/>
 
-            <l:HorizontalLayout class="sapUiMediumMarginTop">
+            <FlexBox class="sapUiMediumMarginTop">
                 <Button text="{i18n>btnSave}" type="Emphasized" press=".onSaveBet"/>
                 <Button text="{i18n>btnCancel}" press=".onCancel" class="sapUiSmallMarginBegin"/>
-            </l:HorizontalLayout>
+            </FlexBox>
         </l:VerticalLayout>
 
         <!-- RIGHT: Selections — cards rendered dynamically -->
-        <l:VerticalLayout id="editSelectionsContainer" width="58%">
+        <l:VerticalLayout id="editSelectionsContainer" width="100%">
             <Title text="Selections" level="H3" class="sapUiSmallMarginBottom"/>
             <Button
                 id="editAddSelectionBtn"
@@ -79,5 +81,5 @@
                 class="sapUiSmallMarginTop"/>
         </l:VerticalLayout>
 
-    </l:HorizontalLayout>
+    </l:Grid>
 </mvc:View>
