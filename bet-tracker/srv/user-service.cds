@@ -36,8 +36,8 @@ type BookmakerStats {
 
 type BankrollStats {
   bankrollID    : UUID;
-  bankrollName  : String;
-  currency      : String;
+  bankrollName  : String(100);
+  currency      : String(3);
   totalBets     : Integer;
   settledBets   : Integer;
   pendingBets   : Integer;
