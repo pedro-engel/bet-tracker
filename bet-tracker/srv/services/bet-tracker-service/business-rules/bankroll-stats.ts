@@ -78,6 +78,7 @@ const BankrollStatsRule = {
       totalReturned: this._round(totalReturned, 2),
       profit:        this._round(profit, 2),
       roi:           totalStaked > 0 ? this._round(profit / totalStaked * 100, 4) : 0,
+      // strict win rate: HALF_WIN/HALF_LOSS are decisive but not wins
       winRate:       decisive > 0    ? this._round(wins / decisive, 4)            : 0,
     };
   },

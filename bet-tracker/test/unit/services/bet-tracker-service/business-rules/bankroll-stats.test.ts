@@ -52,6 +52,7 @@ describe('BankrollStatsRule', () => {
       const stats = BankrollStatsRule.compute(BANKROLL, [bet({ stake: 80, totalOdds: 1.5, result: 'CANCELLED' })], TIPSTERS, BOOKMAKERS);
       expect(stats.profit).toBe(0);
       expect(stats.totalStaked).toBe(80);
+      expect(stats.totalReturned).toBe(80);
     });
 
     it('PENDING bets are excluded from all financial calculations', () => {
@@ -81,6 +82,26 @@ describe('BankrollStatsRule', () => {
     it('is 0 when no decisive results', () => {
       const stats = BankrollStatsRule.compute(BANKROLL, [bet({ result: 'VOID' })], TIPSTERS, BOOKMAKERS);
       expect(stats.winRate).toBe(0);
+    });
+
+    it('HALF_WIN counts as decisive but not a win', () => {
+      const bets = [
+        bet({ ID: '1', result: 'WIN' }),
+        bet({ ID: '2', result: 'HALF_WIN' }),
+      ];
+      const stats = BankrollStatsRule.compute(BANKROLL, bets, TIPSTERS, BOOKMAKERS);
+      // 1 win / (1 WIN + 1 HALF_WIN) = 0.5
+      expect(stats.winRate).toBe(0.5);
+    });
+
+    it('HALF_LOSS counts as decisive but not a win', () => {
+      const bets = [
+        bet({ ID: '1', result: 'WIN' }),
+        bet({ ID: '2', result: 'HALF_LOSS' }),
+      ];
+      const stats = BankrollStatsRule.compute(BANKROLL, bets, TIPSTERS, BOOKMAKERS);
+      // 1 win / (1 WIN + 1 HALF_LOSS) = 0.5
+      expect(stats.winRate).toBe(0.5);
     });
   });
 
