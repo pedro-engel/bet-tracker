@@ -1,0 +1,38 @@
+@base = http://localhost:4004/odata/v4/bet-tracker
+
+# Seed IDs (from test/data CSVs)
+@bankrollPrincipal = 77777777-0000-0000-0000-000000000001
+@bankrollChampions = 77777777-0000-0000-0000-000000000002
+
+
+# ============================================================
+# HAPPY PATH
+# ============================================================
+
+### STATS — Principal bankroll (has 2 settled bets: WIN + LOSS)
+### Expected: profit=12.5, roi=15.625, winRate=0.5, averageOdds=1.8
+GET {{base}}/Bankrolls('{{bankrollPrincipal}}')/BetTrackerService.getBankrollStats()
+
+
+### STATS — Champions bankroll (has 2 settled bets: MULTIPLE WIN + SYSTEM PENDING)
+### Expected: at least one settled bet
+GET {{base}}/Bankrolls('{{bankrollChampions}}')/BetTrackerService.getBankrollStats()
+
+
+# ============================================================
+# VERIFY — inspect the raw bankrolls to understand seed data
+# ============================================================
+
+### LIST — all bankrolls
+GET {{base}}/Bankrolls
+
+### LIST — all bets with their bankroll association
+GET {{base}}/Bets?$select=ID,bankroll_ID,result,stake,totalOdds&$orderby=bankroll_ID,result
+
+
+# ============================================================
+# ERROR CASES
+# ============================================================
+
+### ERROR — bankroll does not exist (expect 404)
+GET {{base}}/Bankrolls('00000000-dead-beef-0000-000000000000')/BetTrackerService.getBankrollStats()
