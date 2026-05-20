@@ -5,4 +5,5 @@ export const BET_RESPONSE_MESSAGES = {
   BET_ALREADY_SETTLED:                'Bet has already been settled',
   INVALID_SELECTION_IDS:              "Selection IDs do not match the bet's selections",
   SELECTION_RESULT_CANNOT_BE_PENDING: 'Selection result cannot be PENDING',
+  BANKROLL_NOT_FOUND:                 'Bankroll not found',
 };
