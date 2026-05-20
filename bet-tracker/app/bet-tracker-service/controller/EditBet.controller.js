@@ -29,7 +29,8 @@ sap.ui.define([
         },
 
         _getAppController: function () {
-            return this.getView().getParent().getParent().getController();
+            // editView → IconTabBar → Page → App → root XMLView
+            return this.getView().getParent().getParent().getParent().getParent().getController();
         },
 
         _getAppModel: function () {
@@ -288,7 +289,7 @@ sap.ui.define([
                 .then(function () {
                     MessageToast.show("Bet updated");
                     that._getAppController().closeEditTab();
-                    var oListView = that.getView().getParent().getParent().byId("listView");
+                    var oListView = that.getView().getParent().getParent().getParent().getParent().byId("listView");
                     if (oListView) { oListView.getController()._loadBets(); }
                 })
                 .catch(function (err) { MessageBox.error("Failed to save: " + err.message); });

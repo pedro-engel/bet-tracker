@@ -30,7 +30,8 @@ sap.ui.define([
         },
 
         _getAppController: function () {
-            return this.getView().getParent().getParent().getController();
+            // registerView → IconTabBar → Page → App → root XMLView
+            return this.getView().getParent().getParent().getParent().getParent().getController();
         },
 
         _getAppModel: function () {
@@ -542,7 +543,7 @@ sap.ui.define([
                     MessageToast.show("Bet registered successfully");
                     that._initForm();
                     that._getAppController().navigateTo("list");
-                    var oListView = that.getView().getParent().getParent().byId("listView");
+                    var oListView = that.getView().getParent().getParent().getParent().getParent().byId("listView");
                     if (oListView) { oListView.getController()._loadBets(); }
                 })
                 .catch(function (err) {

@@ -31,7 +31,8 @@ sap.ui.define([
         },
 
         _getAppController: function () {
-            return this.getView().getParent().getParent().getController();
+            // listView → IconTabBar → Page → App → root XMLView
+            return this.getView().getParent().getParent().getParent().getParent().getController();
         },
 
         // Fetch all bets with selections and bookmaker expanded
