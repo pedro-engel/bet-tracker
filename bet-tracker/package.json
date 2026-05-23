@@ -1,6 +1,7 @@
 {
   "scripts": {
     "watch": "cds watch",
+    "watch:clean": "cds watch --profile clean",
     "deploy": "cds deploy --to sqlite",
     "test": "jest --runInBand --silent"
   },
@@ -25,7 +26,10 @@
         "data": [
           "db/data",
           "test/data"
-        ]
+        ],
+        "[clean]": {
+          "data": []
+        }
       }
     }
   },
