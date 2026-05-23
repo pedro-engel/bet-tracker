@@ -368,16 +368,16 @@ sap.ui.define([
             return oForm;
         },
 
-        // Inline competition form with name, sport, country inputs
+        // Inline competition form with name, sport, country inputs (VBox for full-width fields)
         _buildInlineCompetitionForm: function (oParentSelect) {
             var that = this;
-            var oForm = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop" });
-            var oNameInput = new Input({ placeholder: "Competition name", width: "35%" });
-            var oSportInput = new Input({ placeholder: "Sport", width: "20%", class: "sapUiSmallMarginBegin" });
-            var oCountryInput = new Input({ placeholder: "Country", width: "20%", class: "sapUiSmallMarginBegin" });
+            var oForm = new VerticalLayout({ class: "sapUiTinyMarginTop", width: "100%" });
+            var oNameInput = new Input({ placeholder: "Competition name", width: "100%" });
+            var oSportInput = new Input({ placeholder: "Sport", width: "100%", class: "sapUiTinyMarginTop" });
+            var oCountryInput = new Input({ placeholder: "Country", width: "100%", class: "sapUiTinyMarginTop" });
+            var oBtnRow = new HBox({ class: "sapUiTinyMarginTop" });
             var oCreateBtn = new Button({
                 text: "Create",
-                class: "sapUiSmallMarginBegin",
                 press: function () {
                     var sName = oNameInput.getValue().trim();
                     if (!sName) { MessageToast.show("Enter competition name"); return; }
@@ -396,20 +396,41 @@ sap.ui.define([
                             oParentSelect.insertItem(new Item({ key: oNew.ID, text: oNew.name }), oParentSelect.getItems().length - 1);
                             oParentSelect.setSelectedKey(oNew.ID);
                             oForm.setVisible(false);
+                            oNameInput.setValue("");
+                            oSportInput.setValue("");
+                            oCountryInput.setValue("");
                         })
                         .catch(function (err) { MessageBox.error("Failed to create competition: " + err.message); });
                 }
             });
-            oForm.addItem(oNameInput);
-            oForm.addItem(oSportInput);
-            oForm.addItem(oCountryInput);
-            oForm.addItem(oCreateBtn);
+            var oCancelBtn = new Button({
+                text: "Cancel",
+                class: "sapUiSmallMarginBegin",
+                press: function () {
+                    oForm.setVisible(false);
+                    oNameInput.setValue("");
+                    oSportInput.setValue("");
+                    oCountryInput.setValue("");
+                }
+            });
+            oBtnRow.addItem(oCreateBtn);
+            oBtnRow.addItem(oCancelBtn);
+            oForm.addContent(oNameInput);
+            oForm.addContent(oSportInput);
+            oForm.addContent(oCountryInput);
+            oForm.addContent(oBtnRow);
             return oForm;
         },
 
         onNewBookmaker: function () {
             var oForm = this.getView().byId("newBookmakerForm");
             oForm.setVisible(!oForm.getVisible());
+        },
+
+        onCancelBookmaker: function () {
+            var oView = this.getView();
+            oView.byId("newBookmakerForm").setVisible(false);
+            oView.byId("newBookmakerName").setValue("");
         },
 
         onCreateBookmaker: function () {
@@ -437,6 +458,12 @@ sap.ui.define([
         onNewTipster: function () {
             var oForm = this.getView().byId("newTipsterForm");
             oForm.setVisible(!oForm.getVisible());
+        },
+
+        onCancelTipster: function () {
+            var oView = this.getView();
+            oView.byId("newTipsterForm").setVisible(false);
+            oView.byId("newTipsterName").setValue("");
         },
 
         onCreateTipster: function () {

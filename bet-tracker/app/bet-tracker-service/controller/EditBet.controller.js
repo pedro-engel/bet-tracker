@@ -216,6 +216,12 @@ sap.ui.define([
             oF.setVisible(!oF.getVisible());
         },
 
+        onCancelBookmaker: function () {
+            var oView = this.getView();
+            oView.byId("editNewBookmakerForm").setVisible(false);
+            oView.byId("editNewBookmakerName").setValue("");
+        },
+
         onCreateBookmaker: function () {
             var oView = this.getView();
             var sName = oView.byId("editNewBookmakerName").getValue().trim();
@@ -243,6 +249,12 @@ sap.ui.define([
             oF.setVisible(!oF.getVisible());
         },
 
+        onCancelTipster: function () {
+            var oView = this.getView();
+            oView.byId("editNewTipsterForm").setVisible(false);
+            oView.byId("editNewTipsterName").setValue("");
+        },
+
         onCreateTipster: function () {
             var oView = this.getView();
             var sName = oView.byId("editNewTipsterName").getValue().trim();
@@ -266,6 +278,12 @@ sap.ui.define([
         },
 
         onSaveBet: function () {
+            var iActiveCount = this._selections.filter(function (s) { return !s._deleted; }).length;
+            if (iActiveCount === 0) {
+                MessageBox.error("A bet must have at least one selection.");
+                return;
+            }
+
             var oView = this.getView();
             var sBetId = this._currentBet.ID;
 
