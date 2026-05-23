@@ -34,11 +34,10 @@
                     <core:Item xmlns:core="sap.ui.core" key="" text="All"/>
                     <core:Item xmlns:core="sap.ui.core" key="SINGLE" text="Single"/>
                     <core:Item xmlns:core="sap.ui.core" key="MULTIPLE" text="Multiple"/>
-                    <core:Item xmlns:core="sap.ui.core" key="SYSTEM" text="System"/>
                 </items>
             </Select>
             <ToolbarSpacer/>
-            <Button text="Refresh" icon="sap-icon://refresh" press=".onRefresh"/>
+            <Button text="Clear Filters" icon="sap-icon://clear-filter" press=".onClearFilters"/>
         </Toolbar>
 
         <!-- Bets table -->
@@ -80,7 +79,7 @@
                                 type="Transparent"
                                 tooltip="Settle"
                                 visible="{= ${listModel>result} === 'PENDING' }"
-                                press=".onToggleSettle">
+                                press=".onOpenSettleDialog">
                                 <customData>
                                     <core:CustomData xmlns:core="sap.ui.core" key="betId" value="{listModel>ID}"/>
                                 </customData>
@@ -90,22 +89,6 @@
                 </ColumnListItem>
             </items>
         </Table>
-
-        <!-- Inline settle panel (hidden by default, shown when settle icon clicked) -->
-        <Panel id="settlePanel" visible="false" headerText="Settle Bet" class="sapUiSmallMarginTop">
-            <content>
-                <l:VerticalLayout id="settleSelections" width="100%"/>
-                <Button
-                    text="{i18n>btnSaveResults}"
-                    type="Emphasized"
-                    press=".onSaveResults"
-                    class="sapUiSmallMarginTop"/>
-                <Button
-                    text="{i18n>btnCancel}"
-                    press=".onCancelSettle"
-                    class="sapUiSmallMarginBegin"/>
-            </content>
-        </Panel>
 
     </l:VerticalLayout>
 </mvc:View>

@@ -1,13 +1,16 @@
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
+    "sap/m/Dialog",
+    "sap/m/VBox",
     "sap/m/Select",
     "sap/ui/core/Item",
     "sap/m/Label",
     "sap/m/HBox",
+    "sap/m/Button",
     "sap/m/MessageToast",
     "sap/m/MessageBox"
-], function (Controller, JSONModel, Select, Item, Label, HBox, MessageToast, MessageBox) {
+], function (Controller, JSONModel, Dialog, VBox, Select, Item, Label, HBox, Button, MessageToast, MessageBox) {
     "use strict";
 
     var BASE_URL = "/odata/v4/bet-tracker";
@@ -27,6 +30,7 @@ sap.ui.define([
             var oListModel = new JSONModel({ bets: [] });
             this.getView().setModel(oListModel, "listModel");
             this._currentSettleBetId = null;
+            this._settleDialog = null;
             this._loadBets();
         },
 
@@ -78,7 +82,12 @@ sap.ui.define([
             });
         },
 
-        onRefresh: function () {
+        // Reset all three filters to "All" and reload
+        onClearFilters: function () {
+            var oView = this.getView();
+            oView.byId("filterResult").setSelectedKey("");
+            oView.byId("filterBookmaker").setSelectedKey("");
+            oView.byId("filterType").setSelectedKey("");
             this._loadBets();
         },
 
@@ -116,35 +125,18 @@ sap.ui.define([
             this._getAppController().openEditTab(sBetId);
         },
 
-        // Show/hide the settle panel for a given bet row
-        onToggleSettle: function (oEvent) {
+        // Open a dialog to settle a PENDING bet
+        onOpenSettleDialog: function (oEvent) {
             var sBetId = oEvent.getSource().data("betId");
-            var oView = this.getView();
-            var oPanel = oView.byId("settlePanel");
-
-            if (this._currentSettleBetId === sBetId && oPanel.getVisible()) {
-                oPanel.setVisible(false);
-                this._currentSettleBetId = null;
-                return;
-            }
-
-            this._currentSettleBetId = sBetId;
-            this._buildSettleForm(sBetId);
-            oPanel.setVisible(true);
-        },
-
-        // Render per-selection result dropdowns inside the settle panel
-        _buildSettleForm: function (sBetId) {
-            var oView = this.getView();
-            var oContainer = oView.byId("settleSelections");
-            oContainer.destroyContent();
-
-            var aBets = oView.getModel("listModel").getProperty("/bets");
+            var aBets = this.getView().getModel("listModel").getProperty("/bets");
             var oBet = aBets.find(function (b) { return b.ID === sBetId; });
             if (!oBet) { return; }
 
-            var RESULT_OPTIONS = ["WIN", "LOSS", "VOID", "HALF_WIN", "HALF_LOSS", "CANCELLED"];
+            this._currentSettleBetId = sBetId;
             this._settleSelections = [];
+
+            var RESULT_OPTIONS = ["WIN", "LOSS", "VOID", "HALF_WIN", "HALF_LOSS", "CANCELLED"];
+            var oContent = new VBox();
 
             (oBet.selections || []).forEach(function (oSel) {
                 var oRow = new HBox({ alignItems: "Center", class: "sapUiSmallMarginBottom" });
@@ -152,16 +144,32 @@ sap.ui.define([
                     text: oSel.pick + " (" + (oSel.marketType || "") + " @ " + oSel.odds + ")",
                     width: "60%"
                 });
-                var oSelect = new Select({ width: "30%" });
+                var oSelect = new Select({ width: "35%" });
                 RESULT_OPTIONS.forEach(function (sOpt) {
                     oSelect.addItem(new Item({ key: sOpt, text: sOpt }));
                 });
                 oSelect.setSelectedKey(oSel.result || "WIN");
                 oRow.addItem(oLabel);
                 oRow.addItem(oSelect);
-                oContainer.addContent(oRow);
+                oContent.addItem(oRow);
                 this._settleSelections.push({ id: oSel.ID, select: oSelect });
             }.bind(this));
+
+            var that = this;
+            this._settleDialog = new Dialog({
+                title: "Settle Bet",
+                content: [oContent],
+                beginButton: new Button({
+                    text: "Save",
+                    type: "Emphasized",
+                    press: function () { that.onSaveResults(); }
+                }),
+                endButton: new Button({
+                    text: "Cancel",
+                    press: function () { that.onCancelSettle(); }
+                })
+            });
+            this._settleDialog.open();
         },
 
         onSaveResults: function () {
@@ -171,6 +179,7 @@ sap.ui.define([
                 return { id: oItem.id, result: oItem.select.getSelectedKey() };
             });
 
+            var that = this;
             fetch(BASE_URL + "/updateBetResult", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -182,17 +191,17 @@ sap.ui.define([
                 })
                 .then(function () {
                     MessageToast.show("Results saved");
-                    this.getView().byId("settlePanel").setVisible(false);
-                    this._currentSettleBetId = null;
-                    this._loadBets();
-                }.bind(this))
+                    if (that._settleDialog) { that._settleDialog.destroy(); that._settleDialog = null; }
+                    that._currentSettleBetId = null;
+                    that._loadBets();
+                })
                 .catch(function (err) {
                     MessageBox.error("Failed to save results: " + err.message);
                 });
         },
 
         onCancelSettle: function () {
-            this.getView().byId("settlePanel").setVisible(false);
+            if (this._settleDialog) { this._settleDialog.destroy(); this._settleDialog = null; }
             this._currentSettleBetId = null;
         }
     });
