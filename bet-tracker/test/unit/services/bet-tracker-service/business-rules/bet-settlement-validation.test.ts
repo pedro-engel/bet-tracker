@@ -1,7 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
 import BetSettlementValidation from '../../../../../srv/services/bet-tracker-service/business-rules/bet-settlement-validation';
 import { ErrorBetNotFound } from '../../../../../srv/services/bet-tracker-service/common/errors/error-bet-not-found';
-import { ErrorBetAlreadySettled } from '../../../../../srv/services/bet-tracker-service/common/errors/error-bet-already-settled';
 import { ErrorInvalidSelectionIds } from '../../../../../srv/services/bet-tracker-service/common/errors/error-invalid-selection-ids';
 import { ErrorPendingSelectionResult } from '../../../../../srv/services/bet-tracker-service/common/errors/error-pending-selection-result';
 import { BET_RESPONSE_MESSAGES } from '../../../../../srv/services/bet-tracker-service/common/response-messages';
@@ -28,25 +27,14 @@ describe('BetSettlementValidation', () => {
     });
   });
 
-  describe('validate — bet already settled', () => {
-    it.each(['WIN', 'LOSS', 'VOID', 'HALF_WIN', 'HALF_LOSS', 'CANCELLED'])(
-      'throws ErrorBetAlreadySettled when result is %s',
+  describe('validate — any result can be re-settled', () => {
+    it.each(['PENDING', 'WIN', 'LOSS', 'VOID', 'HALF_WIN', 'HALF_LOSS', 'CANCELLED'])(
+      'does not throw when bet result is %s and payload is valid',
       (result) => {
-        const settledBet = { ...PENDING_BET, result };
-        expect(() => BetSettlementValidation.validate('id', VALID_PAYLOAD, settledBet))
-          .toThrow(ErrorBetAlreadySettled);
+        const bet = { ...PENDING_BET, result };
+        expect(() => BetSettlementValidation.validate('id', VALID_PAYLOAD, bet)).not.toThrow();
       }
     );
-
-    it('does not throw for PENDING bet with valid payload', () => {
-      expect(() => BetSettlementValidation.validate('id', VALID_PAYLOAD, PENDING_BET)).not.toThrow();
-    });
-
-    it('error message matches BET_ALREADY_SETTLED constant', () => {
-      const settledBet = { ...PENDING_BET, result: 'WIN' };
-      expect(() => BetSettlementValidation.validate('id', VALID_PAYLOAD, settledBet))
-        .toThrow(BET_RESPONSE_MESSAGES.BET_ALREADY_SETTLED);
-    });
   });
 
   describe('validate — selection ID mismatch', () => {

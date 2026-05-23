@@ -1,5 +1,4 @@
 import { ErrorBetNotFound } from '../common/errors/error-bet-not-found';
-import { ErrorBetAlreadySettled } from '../common/errors/error-bet-already-settled';
 import { ErrorInvalidSelectionIds } from '../common/errors/error-invalid-selection-ids';
 import { ErrorPendingSelectionResult } from '../common/errors/error-pending-selection-result';
 
@@ -10,7 +9,6 @@ const BetSettlementValidation = {
   // Validates all preconditions before settling; throws on first violation
   validate(betId: string, payload: SelectionPayloadItem[], bet: BetWithSelections | null): void {
     this._validateBetExists(bet);
-    this._validateBetIsPending(bet!);
     this._validateSelectionIds(payload, bet!);
     this._validateNoSelectionIsPending(payload);
   },
@@ -18,11 +16,6 @@ const BetSettlementValidation = {
   // Throws if no bet was found for the given ID
   _validateBetExists(bet: BetWithSelections | null): void {
     if (!bet) throw new ErrorBetNotFound();
-  },
-
-  // Throws if the bet result is not PENDING (already settled)
-  _validateBetIsPending(bet: BetWithSelections): void {
-    if (bet.result !== 'PENDING') throw new ErrorBetAlreadySettled();
   },
 
   // Throws if payload IDs don't exactly match the bet's selection IDs
