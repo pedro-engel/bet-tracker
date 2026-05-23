@@ -135,29 +135,38 @@ sap.ui.define([
             this._currentSettleBetId = sBetId;
             this._settleSelections = [];
 
-            var RESULT_OPTIONS = ["WIN", "LOSS", "VOID", "HALF_WIN", "HALF_LOSS", "CANCELLED"];
-            var oContent = new VBox();
+            var RESULT_OPTIONS = [
+                { key: "WIN",        text: "Win" },
+                { key: "LOSS",       text: "Loss" },
+                { key: "VOID",       text: "Void" },
+                { key: "HALF_WIN",   text: "Half Win" },
+                { key: "HALF_LOSS",  text: "Half Loss" },
+                { key: "CANCELLED",  text: "Cancelled" }
+            ];
+            var oContent = new VBox({ class: "sapUiContentPadding" });
 
             (oBet.selections || []).forEach(function (oSel) {
-                var oRow = new HBox({ alignItems: "Center", class: "sapUiSmallMarginBottom" });
+                var oSelBox = new VBox({ class: "sapUiSmallMarginBottom" });
                 var oLabel = new Label({
                     text: oSel.pick + " (" + (oSel.marketType || "") + " @ " + oSel.odds + ")",
-                    width: "60%"
+                    wrapping: true,
+                    width: "100%"
                 });
-                var oSelect = new Select({ width: "35%" });
-                RESULT_OPTIONS.forEach(function (sOpt) {
-                    oSelect.addItem(new Item({ key: sOpt, text: sOpt }));
+                var oSelect = new Select({ width: "100%" });
+                RESULT_OPTIONS.forEach(function (oOpt) {
+                    oSelect.addItem(new Item({ key: oOpt.key, text: oOpt.text }));
                 });
                 oSelect.setSelectedKey(oSel.result || "WIN");
-                oRow.addItem(oLabel);
-                oRow.addItem(oSelect);
-                oContent.addItem(oRow);
+                oSelBox.addItem(oLabel);
+                oSelBox.addItem(oSelect);
+                oContent.addItem(oSelBox);
                 this._settleSelections.push({ id: oSel.ID, select: oSelect });
             }.bind(this));
 
             var that = this;
             this._settleDialog = new Dialog({
                 title: "Settle Bet",
+                contentWidth: "32rem",
                 content: [oContent],
                 beginButton: new Button({
                     text: "Save",
