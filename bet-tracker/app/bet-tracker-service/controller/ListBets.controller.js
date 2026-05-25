@@ -111,14 +111,37 @@ sap.ui.define([
             });
         },
 
-        // Stub — implemented in Task 4 (expandable rows)
+        // Build an indented sub-row for one selection: pick, market, odds, status pill
         _buildSelectionRow: function (sId, oSel) {
-            return new CustomListItem(sId, { content: [] });
+            var oIndentBox = new VBox({
+                items: [
+                    new HBox({
+                        alignItems: "Center",
+                        items: [
+                            new Text({ text: oSel.pick || "(unnamed pick)" }).addStyleClass("sapUiSmallMarginEnd"),
+                            new Text({ text: oSel.marketType || "" }).addStyleClass("sapUiSmallMarginEnd sapUiContentLabelColor"),
+                            new Text({ text: "@ " + (oSel.odds != null ? oSel.odds : "—") }).addStyleClass("sapUiSmallMarginEnd"),
+                            new ObjectStatus({
+                                text: oSel.result || "PENDING",
+                                state: RESULT_STATES[oSel.result || "PENDING"] || "None"
+                            }).addStyleClass(RESULT_PILL_CLASSES[oSel.result] || "bt-status-pill bt-pill-pending")
+                        ]
+                    })
+                ]
+            }).addStyleClass("bt-subrow-indent");
+
+            return new CustomListItem(sId, { content: [oIndentBox] });
         },
 
-        // Stub — implemented in Task 4 (expandable rows)
+        // Toggle the _expanded flag for a bet and rebuild displayItems
         onToggleRow: function (sBetId) {
-            // intentionally empty — Task 4 wires this up
+            var oListModel = this.getView().getModel("listModel");
+            var aBets = oListModel.getProperty("/bets");
+            var oBet = aBets.find(function (b) { return b.ID === sBetId; });
+            if (!oBet) { return; }
+            oBet._expanded = !oBet._expanded;
+            oListModel.setProperty("/bets", aBets);
+            oListModel.setProperty("/displayItems", this._buildDisplayItems(aBets));
         },
 
         // Fetch all bets with selections and bookmaker expanded
@@ -163,11 +186,24 @@ sap.ui.define([
             });
         },
 
-        // Flatten bets into displayItems (Task 4 splices in selection sub-rows for expanded bets)
+        // Flatten bets into displayItems; for each expanded bet, splice in selection sub-rows after it
         _buildDisplayItems: function (aBets) {
             var aFlat = [];
             aBets.forEach(function (oBet) {
                 aFlat.push(oBet);
+                if (oBet._expanded && oBet.selections && oBet.selections.length > 0) {
+                    oBet.selections.forEach(function (oSel) {
+                        aFlat.push({
+                            _type: "selection",
+                            _parentId: oBet.ID,
+                            ID: oSel.ID,
+                            pick: oSel.pick,
+                            marketType: oSel.marketType,
+                            odds: oSel.odds,
+                            result: oSel.result
+                        });
+                    });
+                }
             });
             return aFlat;
         },
