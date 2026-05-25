@@ -41,52 +41,18 @@
         </Toolbar>
 
         <!-- Bets table -->
-        <Table id="betsTable" items="{listModel>/bets}" growing="true" growingThreshold="20">
+        <Table id="betsTable" growing="true" growingThreshold="20">
             <columns>
-                <Column width="30%"><Text text="Selections"/></Column>
+                <Column width="3%"><Text text=""/></Column>
+                <Column width="27%"><Text text="Selections"/></Column>
                 <Column width="8%"><Text text="Type"/></Column>
-                <Column width="10%"><Text text="Stake"/></Column>
+                <Column width="9%"><Text text="Stake"/></Column>
                 <Column width="8%"><Text text="Odds"/></Column>
                 <Column width="12%"><Text text="Bookmaker"/></Column>
                 <Column width="10%"><Text text="Result"/></Column>
                 <Column width="12%"><Text text="Placed At"/></Column>
-                <Column width="10%"><Text text="Actions"/></Column>
+                <Column width="11%"><Text text="Actions"/></Column>
             </columns>
-            <items>
-                <ColumnListItem>
-                    <cells>
-                        <Text text="{listModel>_selectionsSummary}"/>
-                        <ObjectStatus text="{listModel>betType}"/>
-                        <Text text="{listModel>stake}"/>
-                        <Text text="{listModel>totalOdds}"/>
-                        <Text text="{listModel>_bookmakerName}"/>
-                        <ObjectStatus
-                            text="{listModel>result}"
-                            state="{listModel>_resultState}"/>
-                        <Text text="{listModel>_placedAtFormatted}"/>
-                        <l:HorizontalLayout>
-                            <Button
-                                icon="sap-icon://edit"
-                                type="Transparent"
-                                tooltip="Edit Bet"
-                                press=".onEditBet">
-                                <customData>
-                                    <core:CustomData xmlns:core="sap.ui.core" key="betId" value="{listModel>ID}"/>
-                                </customData>
-                            </Button>
-                            <Button
-                                icon="sap-icon://expand"
-                                type="Transparent"
-                                tooltip="Settle"
-                                press=".onOpenSettleDialog">
-                                <customData>
-                                    <core:CustomData xmlns:core="sap.ui.core" key="betId" value="{listModel>ID}"/>
-                                </customData>
-                            </Button>
-                        </l:HorizontalLayout>
-                    </cells>
-                </ColumnListItem>
-            </items>
         </Table>
 
     </l:VerticalLayout>
