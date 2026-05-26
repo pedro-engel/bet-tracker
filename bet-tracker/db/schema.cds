@@ -86,15 +86,15 @@ entity Bets : cuid, managed {
   tipster      : Association to Tipsters;
   bookmaker    : Association to Bookmakers;
 
-  betType      : BetType;
-  betDirection : BetDirection default 'BACK';
-  stake        : Decimal(10,2);
-  totalOdds    : Decimal(10,2);
-  potentialReturn : Decimal(10,2);
+  betType      : BetType @mandatory;
+  betDirection : BetDirection @mandatory default 'BACK';
+  stake        : Decimal(10,4) @mandatory;
+  totalOdds    : Decimal(10,4) @mandatory;
+  potentialReturn : Decimal(10,4) @mandatory;
 
   result       : BetResult default 'PENDING';
 
-  placedAt     : Timestamp;
+  placedAt     : Timestamp @mandatory;
   settledAt    : Timestamp;
 
   notes        : String(500);
@@ -114,9 +114,9 @@ entity Selections : cuid {
   competition : Association to Competitions;   // set when bet is on a tournament-level market
 
   description : String(200);  // e.g. "Neymar - Top Scorer of Copa do Brasil"
-  sport       : String(50);
-  marketType  : String(50);
-  pick        : String(100);
-  odds        : Decimal(10,2);
+  sport       : String(50) @mandatory;
+  marketType  : String(50) @mandatory;
+  pick        : String(100) @mandatory;
+  odds        : Decimal(10,4) @mandatory;
   result      : BetResult default 'PENDING';
 }
