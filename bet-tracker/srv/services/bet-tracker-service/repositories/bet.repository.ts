@@ -1,4 +1,4 @@
-import { Bets, Selections } from '#cds-models/bettracker';
+import { Bets } from '#cds-models/bettracker';
 
 const BetRepository = {
   // Inserts a new bet and returns its generated ID
