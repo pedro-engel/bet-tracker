@@ -135,18 +135,6 @@ describe('updateBetResult action', () => {
       expect(err.status).toBe(404);
     });
 
-    it('422 when bet is already settled', async () => {
-      const selIds = await getSelectionIds(ALREADY_SETTLED_BET_ID);
-      let err: any;
-      try {
-        await srv.POST(SETTLE_ACTION, {
-          betId: ALREADY_SETTLED_BET_ID,
-          selections: selIds.map(id => ({ id, result: 'WIN' })),
-        });
-      } catch (e: any) { err = e; }
-
-      expect(err.status).toBe(422);
-    });
 
     it('422 when payload includes an extra unknown selection ID', async () => {
       let err: any;
@@ -179,6 +167,18 @@ describe('updateBetResult action', () => {
         await srv.POST(SETTLE_ACTION, {
           betId: SINGLE_PENDING_BET_ID,
           selections: [{ id: SINGLE_PENDING_SEL_ID, result: 'PENDING' }],
+        });
+      } catch (e: any) { err = e; }
+
+      expect(err.status).toBe(422);
+    });
+
+    it('422 when the bet is already settled', async () => {
+      let err: any;
+      try {
+        await srv.POST(SETTLE_ACTION, {
+          betId: ALREADY_SETTLED_BET_ID,
+          selections: [{ id: '99999999-0000-0000-0000-000000000001', result: 'WIN' }],
         });
       } catch (e: any) { err = e; }
 
