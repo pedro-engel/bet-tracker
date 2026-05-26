@@ -1,3 +1,5 @@
+import { Selections } from '#cds-models/bettracker';
+
 type SelectionInput = {
   matchID?: string;
   competitionID?: string;
@@ -13,7 +15,7 @@ type SelectionResultUpdate = { id: string; result: string };
 const SelectionRepository = {
   // Inserts multiple selections linked to a bet
   async createSelections(selections: SelectionInput[], betID: string): Promise<void> {
-    await INSERT.into('bettracker.Selections').entries(
+    await INSERT.into(Selections).entries(
       selections.map(s => ({
         bet_ID         : betID,
         match_ID       : s.matchID       ?? null,
@@ -30,7 +32,7 @@ const SelectionRepository = {
   // Updates the result field for each selection in the provided list
   async updateSelectionResults(updates: SelectionResultUpdate[]): Promise<void> {
     for (const { id, result } of updates) {
-      await UPDATE('bettracker.Selections').set({ result }).where({ ID: id });
+      await UPDATE(Selections).set({ result }).where({ ID: id });
     }
   },
 };
