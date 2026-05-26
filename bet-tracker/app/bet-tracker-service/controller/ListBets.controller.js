@@ -284,12 +284,12 @@ sap.ui.define([
             var oContent = new VBox({ class: "sapUiContentPadding" });
 
             (oBet.selections || []).forEach(function (oSel) {
-                var oSelBox = new VBox({ class: "sapUiSmallMarginBottom" });
+                var oSelBox = new VBox({ class: "sapUiSmallMarginBottom" }).addStyleClass("bt-settle-item");
                 var oLabel = new Label({
                     text: oSel.pick + " (" + (oSel.marketType || "") + " @ " + oSel.odds + ")",
                     wrapping: true,
                     width: "100%"
-                });
+                }).addStyleClass("sapUiTinyMarginBottom");
                 var oSelect = new Select({ width: "100%" });
                 RESULT_OPTIONS.forEach(function (oOpt) {
                     oSelect.addItem(new Item({ key: oOpt.key, text: oOpt.text }));

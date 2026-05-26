@@ -70,3 +70,9 @@ html, body, .sapMPage, .sapMPageBgStandard {
   padding: 12px;
   margin-bottom: 8px;
 }
+
+/* ─── Settle dialog selection items ─────────────────────────────────────── */
+.bt-settle-item {
+  border-bottom: 1px solid #334155;
+  padding-bottom: 8px;
+}
