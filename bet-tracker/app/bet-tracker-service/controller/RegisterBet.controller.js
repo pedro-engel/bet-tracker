@@ -354,7 +354,7 @@ sap.ui.define([
             return oForm;
         },
 
-        // Inline team name input with Create button; sets parent select key on success
+        // Inline team name input with Create and Cancel buttons; sets parent select key on success
         _buildInlineTeamForm: function (oParentSelect) {
             var that = this;
             var oForm = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop bt-inline-form" });
@@ -380,8 +380,17 @@ sap.ui.define([
                         .catch(function (err) { MessageBox.error("Failed to create team: " + err.message); });
                 }
             });
+            var oCancelBtn = new Button({
+                text: "Cancel",
+                class: "sapUiSmallMarginBegin",
+                press: function () {
+                    oForm.setVisible(false);
+                    oNameInput.setValue("");
+                }
+            });
             oForm.addItem(oNameInput);
             oForm.addItem(oCreateBtn);
+            oForm.addItem(oCancelBtn);
             return oForm;
         },
 
