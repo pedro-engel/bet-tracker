@@ -256,3 +256,9 @@ types/error.ts           ← shared types: Warn, ReqError
 - Class-based handlers, business rules, or repositories.
 - Missing `ErrorHandling.handleError` wrapping in route hooks.
 - Multiple entities' queries in the same repository file.
+
+---
+
+## Frontend Rules (bet-tracker UI5 app)
+
+- **Never use raw HTML controls** (`sap/ui/core/HTML`) or inject plain HTML strings into the UI. All UI must be built with SAP UI5 controls and XML views only.

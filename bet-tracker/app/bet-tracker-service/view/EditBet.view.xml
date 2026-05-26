@@ -25,7 +25,7 @@
                 </Select>
                 <Button text="{i18n>btnCreateNew}" press=".onNewBookmaker" class="sapUiSmallMarginBegin"/>
             </FlexBox>
-            <l:VerticalLayout id="editNewBookmakerForm" visible="false" width="100%" class="sapUiTinyMarginTop">
+            <l:VerticalLayout id="editNewBookmakerForm" visible="false" width="100%" class="sapUiTinyMarginTop bt-inline-form">
                 <Input id="editNewBookmakerName" placeholder="{i18n>labelName}" width="75%"/>
                 <HBox class="sapUiTinyMarginTop">
                     <Button text="{i18n>btnCreate}" press=".onCreateBookmaker"/>
@@ -41,7 +41,7 @@
                 </Select>
                 <Button text="{i18n>btnCreateNew}" press=".onNewTipster" class="sapUiSmallMarginBegin"/>
             </FlexBox>
-            <l:VerticalLayout id="editNewTipsterForm" visible="false" width="100%" class="sapUiTinyMarginTop">
+            <l:VerticalLayout id="editNewTipsterForm" visible="false" width="100%" class="sapUiTinyMarginTop bt-inline-form">
                 <Input id="editNewTipsterName" placeholder="{i18n>labelName}" width="75%"/>
                 <HBox class="sapUiTinyMarginTop">
                     <Button text="{i18n>btnCreate}" press=".onCreateTipster"/>
