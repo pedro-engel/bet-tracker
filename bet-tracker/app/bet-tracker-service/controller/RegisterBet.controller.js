@@ -590,7 +590,7 @@ sap.ui.define([
                     MessageToast.show("Bet registered successfully");
                     that._initForm();
                     that._getAppController().navigateTo("list");
-                    var oListView = that.getView().getParent().getParent().getParent().getParent().byId("listView");
+                    var oListView = that._getAppController().getView().byId("listView");
                     if (oListView) { oListView.getController()._loadBets(); }
                 })
                 .catch(function (err) {

@@ -246,6 +246,7 @@ sap.ui.define([
             var oListModel = oView.getModel("listModel");
             var that = this;
 
+            this.getView().setBusy(true);
             Api.apiFetch(BASE_URL + "/Bets?$expand=selections,bookmaker&$orderby=placedAt desc")
                 .then(function (data) {
                     var aBets = (data.value || []).map(function (oBet) {
@@ -258,7 +259,9 @@ sap.ui.define([
                     });
                     oListModel.setProperty("/bets", aBets);
                     oListModel.setProperty("/displayItems", that._buildDisplayItems(aBets));
-                });
+                })
+                .catch(function (err) { MessageBox.error("Failed to filter bets: " + err.message); })
+                .finally(function () { that.getView().setBusy(false); });
         },
 
         // Open a dialog to settle a bet

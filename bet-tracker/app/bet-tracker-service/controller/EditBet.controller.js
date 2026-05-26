@@ -307,7 +307,7 @@ sap.ui.define([
                 .then(function () {
                     MessageToast.show("Bet updated");
                     that._getAppController().closeEditTab();
-                    var oListView = that.getView().getParent().getParent().getParent().getParent().byId("listView");
+                    var oListView = that._getAppController().getView().byId("listView");
                     if (oListView) { oListView.getController()._loadBets(); }
                 })
                 .catch(function (err) { MessageBox.error("Failed to save: " + err.message); })

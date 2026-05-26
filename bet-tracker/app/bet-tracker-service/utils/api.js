@@ -19,6 +19,9 @@ sap.ui.define([], function () {
                         throw new Error(sMsg);
                     });
                 }
+                if (r.status === 204 || r.headers.get("content-length") === "0") {
+                    return null;
+                }
                 return r.json();
             });
     }
