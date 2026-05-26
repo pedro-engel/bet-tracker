@@ -182,7 +182,8 @@ sap.ui.define([
             } else if (iCount === 1) {
                 sSummary = oBet.selections[0].pick || "(unnamed pick)";
             } else {
-                sSummary = iCount + " selections";
+                var sFirst = oBet.selections[0].pick || "(unnamed)";
+                sSummary = sFirst + " + " + (iCount - 1) + " more";
             }
             return Object.assign({}, oBet, {
                 _type: "bet",
