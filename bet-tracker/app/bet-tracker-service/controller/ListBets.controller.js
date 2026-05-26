@@ -113,24 +113,33 @@ sap.ui.define([
 
         // Build an indented sub-row for one selection: pick, market, odds, status pill
         _buildSelectionRow: function (sId, oSel) {
-            var oIndentBox = new VBox({
+            var oIndentBox = new HBox({
+                alignItems: "Center",
                 items: [
-                    new HBox({
-                        alignItems: "Center",
-                        items: [
-                            new Text({ text: oSel.pick || "(unnamed pick)" }).addStyleClass("sapUiSmallMarginEnd"),
-                            new Text({ text: oSel.marketType || "" }).addStyleClass("sapUiSmallMarginEnd sapUiContentLabelColor"),
-                            new Text({ text: "@ " + (oSel.odds != null ? oSel.odds : "—") }).addStyleClass("sapUiSmallMarginEnd"),
-                            new ObjectStatus({
-                                text: oSel.result || "PENDING",
-                                state: RESULT_STATES[oSel.result || "PENDING"] || "None"
-                            }).addStyleClass(RESULT_PILL_CLASSES[oSel.result] || "bt-status-pill bt-pill-pending")
-                        ]
-                    })
+                    new Text({ text: oSel.pick || "(unnamed pick)" }).addStyleClass("sapUiSmallMarginEnd"),
+                    new Text({ text: oSel.marketType || "" }).addStyleClass("sapUiSmallMarginEnd sapUiContentLabelColor"),
+                    new Text({ text: "@ " + (oSel.odds != null ? oSel.odds : "—") }).addStyleClass("sapUiSmallMarginEnd"),
+                    new ObjectStatus({
+                        text: oSel.result || "PENDING",
+                        state: RESULT_STATES[oSel.result || "PENDING"] || "None"
+                    }).addStyleClass(RESULT_PILL_CLASSES[oSel.result] || "bt-status-pill bt-pill-pending")
                 ]
             }).addStyleClass("bt-subrow-indent");
 
-            return new CustomListItem(sId, { content: [oIndentBox] });
+            // Table has 9 columns; sub-row content goes in col 2, rest are empty
+            return new ColumnListItem(sId, {
+                cells: [
+                    new Text({ text: "" }),
+                    oIndentBox,
+                    new Text({ text: "" }),
+                    new Text({ text: "" }),
+                    new Text({ text: "" }),
+                    new Text({ text: "" }),
+                    new Text({ text: "" }),
+                    new Text({ text: "" }),
+                    new Text({ text: "" })
+                ]
+            });
         },
 
         // Toggle the _expanded flag for a bet and rebuild displayItems
