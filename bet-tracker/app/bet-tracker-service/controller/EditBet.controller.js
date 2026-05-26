@@ -102,7 +102,7 @@ sap.ui.define([
             var oAppModel = this._getAppModel();
             var that = this;
 
-            var oCard = new VBox({ class: "sapUiTinyMargin sapUiSmallMarginBottom", renderType: "Bare" });
+            var oCard = new VBox({ class: "sapUiTinyMargin sapUiSmallMarginBottom bt-selection-card", renderType: "Bare" });
             oCard.addItem(new Title({ text: "Selection " + (iIdx + 1), level: "H5" }));
 
             // Match
