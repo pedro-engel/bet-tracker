@@ -1,4 +1,5 @@
 sap.ui.define([
+    "bettracker/utils/api",
     "sap/ui/core/mvc/Controller",
     "sap/m/VBox",
     "sap/m/HBox",
@@ -12,7 +13,7 @@ sap.ui.define([
     "sap/ui/layout/VerticalLayout",
     "sap/m/MessageToast",
     "sap/m/MessageBox"
-], function (Controller, VBox, HBox, Select, Input, DateTimePicker,
+], function (Api, Controller, VBox, HBox, Select, Input, DateTimePicker,
              Button, Label, Title, Item, VerticalLayout, MessageToast, MessageBox) {
     "use strict";
 
@@ -40,8 +41,8 @@ sap.ui.define([
         // Called by App.controller.openEditTab to populate the form with bet data
         loadBet: function (sBetId) {
             var that = this;
-            fetch(BASE_URL + "/Bets('" + sBetId + "')?$expand=selections($expand=match($expand=homeTeam,awayTeam,competition),competition),bookmaker,tipster,bankroll")
-                .then(function (r) { return r.json(); })
+            this.getView().setBusy(true);
+            Api.apiFetch(BASE_URL + "/Bets('" + sBetId + "')?$expand=selections($expand=match($expand=homeTeam,awayTeam,competition),competition),bookmaker,tipster,bankroll")
                 .then(function (oBet) {
                     that._currentBet = oBet;
                     that._populateHeader(oBet);
@@ -61,7 +62,8 @@ sap.ui.define([
                     });
                     that._renderSelections();
                 })
-                .catch(function (err) { MessageBox.error("Failed to load bet: " + err.message); });
+                .catch(function (err) { MessageBox.error("Failed to load bet: " + err.message); })
+                .finally(function () { that.getView().setBusy(false); });
         },
 
         // Fill header form controls from loaded bet data
@@ -227,12 +229,10 @@ sap.ui.define([
             var sName = oView.byId("editNewBookmakerName").getValue().trim();
             if (!sName) { MessageToast.show("Enter bookmaker name"); return; }
             var that = this;
-            fetch(BASE_URL + "/Bookmakers", {
+            Api.apiFetch(BASE_URL + "/Bookmakers", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: sName })
             })
-                .then(function (r) { return r.json(); })
                 .then(function (oNew) {
                     that._getAppController().reloadBookmakers();
                     var oSelect = oView.byId("editBookmaker");
@@ -260,12 +260,10 @@ sap.ui.define([
             var sName = oView.byId("editNewTipsterName").getValue().trim();
             if (!sName) { MessageToast.show("Enter tipster name"); return; }
             var that = this;
-            fetch(BASE_URL + "/Tipsters", {
+            Api.apiFetch(BASE_URL + "/Tipsters", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: sName })
             })
-                .then(function (r) { return r.json(); })
                 .then(function (oNew) {
                     that._getAppController().reloadTipsters();
                     var oSelect = oView.byId("editTipster");
@@ -300,22 +298,20 @@ sap.ui.define([
             if (oPlacedAt) { oPatch.placedAt = oPlacedAt.toISOString(); }
 
             var that = this;
-            fetch(BASE_URL + "/Bets('" + sBetId + "')", {
+            that.getView().setBusy(true);
+            Api.apiFetch(BASE_URL + "/Bets('" + sBetId + "')", {
                 method: "PATCH",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(oPatch)
             })
-                .then(function (r) {
-                    if (!r.ok) { return r.json().then(function (e) { throw new Error(e.error && e.error.message || "PATCH failed"); }); }
-                    return that._saveSelections(sBetId);
-                })
+                .then(function () { return that._saveSelections(sBetId); })
                 .then(function () {
                     MessageToast.show("Bet updated");
                     that._getAppController().closeEditTab();
                     var oListView = that.getView().getParent().getParent().getParent().getParent().byId("listView");
                     if (oListView) { oListView.getController()._loadBets(); }
                 })
-                .catch(function (err) { MessageBox.error("Failed to save: " + err.message); });
+                .catch(function (err) { MessageBox.error("Failed to save: " + err.message); })
+                .finally(function () { that.getView().setBusy(false); });
         },
 
         // Process each selection: DELETE marked, PATCH existing, POST new
@@ -324,13 +320,12 @@ sap.ui.define([
             this._selections.forEach(function (oSel) {
                 if (oSel._deleted && oSel.ID) {
                     aPromises.push(
-                        fetch(BASE_URL + "/Selections('" + oSel.ID + "')", { method: "DELETE" })
+                        Api.apiFetch(BASE_URL + "/Selections('" + oSel.ID + "')", { method: "DELETE" })
                     );
                 } else if (!oSel._deleted && oSel.ID) {
                     aPromises.push(
-                        fetch(BASE_URL + "/Selections('" + oSel.ID + "')", {
+                        Api.apiFetch(BASE_URL + "/Selections('" + oSel.ID + "')", {
                             method: "PATCH",
-                            headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({
                                 match_ID: oSel.matchId || null,
                                 competition_ID: oSel.competitionId || null,
@@ -345,9 +340,8 @@ sap.ui.define([
                     );
                 } else if (!oSel._deleted && !oSel.ID) {
                     aPromises.push(
-                        fetch(BASE_URL + "/Selections", {
+                        Api.apiFetch(BASE_URL + "/Selections", {
                             method: "POST",
-                            headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({
                                 bet_ID: sBetId,
                                 match_ID: oSel.matchId || null,

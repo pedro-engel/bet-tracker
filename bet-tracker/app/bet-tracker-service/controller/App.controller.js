@@ -1,7 +1,8 @@
 sap.ui.define([
+    "bettracker/utils/api",
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel"
-], function (Controller, JSONModel) {
+], function (Api, Controller, JSONModel) {
     "use strict";
 
     var BASE_URL = "/odata/v4/bet-tracker";
@@ -33,8 +34,7 @@ sap.ui.define([
             var oView = this.getView();
             var oAppModel = oView.getModel("appModel");
 
-            fetch(BASE_URL + "/Users?$filter=name eq 'Pedro Engel'&$top=1")
-                .then(function (r) { return r.json(); })
+            Api.apiFetch(BASE_URL + "/Users?$filter=name eq 'Pedro Engel'&$top=1")
                 .then(function (data) {
                     var aUsers = data.value || [];
                     if (aUsers.length === 0) {
@@ -43,8 +43,7 @@ sap.ui.define([
                     }
                     oAppModel.setProperty("/userId", aUsers[0].ID);
                     oAppModel.setProperty("/userLoaded", true);
-                    fetch(BASE_URL + "/Bankrolls?$filter=user_ID eq '" + aUsers[0].ID + "'")
-                        .then(function (r) { return r.json(); })
+                    return Api.apiFetch(BASE_URL + "/Bankrolls?$filter=user_ID eq '" + aUsers[0].ID + "'")
                         .then(function (d) {
                             oAppModel.setProperty("/bankrolls", d.value || []);
                         });
@@ -65,48 +64,48 @@ sap.ui.define([
                 { url: "/Competitions", key: "competitions" }
             ];
             aEndpoints.forEach(function (oEp) {
-                fetch(BASE_URL + oEp.url)
-                    .then(function (r) { return r.json(); })
+                Api.apiFetch(BASE_URL + oEp.url)
                     .then(function (d) {
                         oAppModel.setProperty("/" + oEp.key, d.value || []);
-                    });
+                    })
+                    .catch(function () {});
             });
         },
 
         // Reload helpers called by child controllers after inline entity creation
         reloadBookmakers: function () {
             var oAppModel = this.getView().getModel("appModel");
-            fetch(BASE_URL + "/Bookmakers")
-                .then(function (r) { return r.json(); })
-                .then(function (d) { oAppModel.setProperty("/bookmakers", d.value || []); });
+            Api.apiFetch(BASE_URL + "/Bookmakers")
+                .then(function (d) { oAppModel.setProperty("/bookmakers", d.value || []); })
+                .catch(function () {});
         },
 
         reloadTipsters: function () {
             var oAppModel = this.getView().getModel("appModel");
-            fetch(BASE_URL + "/Tipsters")
-                .then(function (r) { return r.json(); })
-                .then(function (d) { oAppModel.setProperty("/tipsters", d.value || []); });
+            Api.apiFetch(BASE_URL + "/Tipsters")
+                .then(function (d) { oAppModel.setProperty("/tipsters", d.value || []); })
+                .catch(function () {});
         },
 
         reloadTeams: function () {
             var oAppModel = this.getView().getModel("appModel");
-            fetch(BASE_URL + "/Teams")
-                .then(function (r) { return r.json(); })
-                .then(function (d) { oAppModel.setProperty("/teams", d.value || []); });
+            Api.apiFetch(BASE_URL + "/Teams")
+                .then(function (d) { oAppModel.setProperty("/teams", d.value || []); })
+                .catch(function () {});
         },
 
         reloadCompetitions: function () {
             var oAppModel = this.getView().getModel("appModel");
-            fetch(BASE_URL + "/Competitions")
-                .then(function (r) { return r.json(); })
-                .then(function (d) { oAppModel.setProperty("/competitions", d.value || []); });
+            Api.apiFetch(BASE_URL + "/Competitions")
+                .then(function (d) { oAppModel.setProperty("/competitions", d.value || []); })
+                .catch(function () {});
         },
 
         reloadMatches: function () {
             var oAppModel = this.getView().getModel("appModel");
-            fetch(BASE_URL + "/Matches?$expand=homeTeam,awayTeam,competition")
-                .then(function (r) { return r.json(); })
-                .then(function (d) { oAppModel.setProperty("/matches", d.value || []); });
+            Api.apiFetch(BASE_URL + "/Matches?$expand=homeTeam,awayTeam,competition")
+                .then(function (d) { oAppModel.setProperty("/matches", d.value || []); })
+                .catch(function () {});
         },
 
         // Navigate to a tab by key

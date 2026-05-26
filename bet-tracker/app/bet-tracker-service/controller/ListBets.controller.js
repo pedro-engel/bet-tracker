@@ -1,4 +1,5 @@
 sap.ui.define([
+    "bettracker/utils/api",
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
     "sap/m/Dialog",
@@ -13,7 +14,7 @@ sap.ui.define([
     "sap/m/ColumnListItem",
     "sap/m/MessageToast",
     "sap/m/MessageBox"
-], function (Controller, JSONModel, Dialog, VBox, Select, Item, Label, HBox, Button, Text, ObjectStatus, ColumnListItem, MessageToast, MessageBox) {
+], function (Api, Controller, JSONModel, Dialog, VBox, Select, Item, Label, HBox, Button, Text, ObjectStatus, ColumnListItem, MessageToast, MessageBox) {
     "use strict";
 
     var BASE_URL = "/odata/v4/bet-tracker";
@@ -154,23 +155,20 @@ sap.ui.define([
 
         // Fetch all bets with selections and bookmaker expanded
         _loadBets: function () {
-            var oView = this.getView();
-            var oListModel = oView.getModel("listModel");
             var that = this;
-
-            fetch(BASE_URL + "/Bets?$expand=selections,bookmaker&$orderby=placedAt desc")
-                .then(function (r) { return r.json(); })
+            this.getView().setBusy(true);
+            Api.apiFetch(BASE_URL + "/Bets?$expand=selections,bookmaker&$orderby=placedAt desc")
                 .then(function (data) {
                     var aBets = (data.value || []).map(function (oBet) {
                         return that._mapBet(oBet);
                     });
+                    var oListModel = that.getView().getModel("listModel");
                     oListModel.setProperty("/bets", aBets);
                     oListModel.setProperty("/displayItems", that._buildDisplayItems(aBets));
                     that._populateBookmakerFilter(aBets);
                 })
-                .catch(function (err) {
-                    MessageBox.error("Failed to load bets: " + err.message);
-                });
+                .catch(function (err) { MessageBox.error("Failed to load bets: " + err.message); })
+                .finally(function () { that.getView().setBusy(false); });
         },
 
         // Build a row-model object from a raw bet (used by _loadBets and onFilterChange)
@@ -248,8 +246,7 @@ sap.ui.define([
             var oListModel = oView.getModel("listModel");
             var that = this;
 
-            fetch(BASE_URL + "/Bets?$expand=selections,bookmaker&$orderby=placedAt desc")
-                .then(function (r) { return r.json(); })
+            Api.apiFetch(BASE_URL + "/Bets?$expand=selections,bookmaker&$orderby=placedAt desc")
                 .then(function (data) {
                     var aBets = (data.value || []).map(function (oBet) {
                         return that._mapBet(oBet);
@@ -327,15 +324,11 @@ sap.ui.define([
             });
 
             var that = this;
-            fetch(BASE_URL + "/updateBetResult", {
+            that.getView().setBusy(true);
+            Api.apiFetch(BASE_URL + "/updateBetResult", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ betId: this._currentSettleBetId, selections: aSelections })
             })
-                .then(function (r) {
-                    if (!r.ok) { return r.json().then(function (e) { throw new Error(e.error && e.error.message || "Error"); }); }
-                    return r.json();
-                })
                 .then(function () {
                     MessageToast.show("Results saved");
                     if (that._settleDialog) { that._settleDialog.destroy(); that._settleDialog = null; }
@@ -344,7 +337,8 @@ sap.ui.define([
                 })
                 .catch(function (err) {
                     MessageBox.error("Failed to save results: " + err.message);
-                });
+                })
+                .finally(function () { that.getView().setBusy(false); });
         },
 
         onCancelSettle: function () {

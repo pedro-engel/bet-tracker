@@ -1,4 +1,5 @@
 sap.ui.define([
+    "bettracker/utils/api",
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
     "sap/m/VBox",
@@ -13,7 +14,7 @@ sap.ui.define([
     "sap/ui/layout/VerticalLayout",
     "sap/m/MessageToast",
     "sap/m/MessageBox"
-], function (Controller, JSONModel, VBox, HBox, Select, Input, DateTimePicker,
+], function (Api, Controller, JSONModel, VBox, HBox, Select, Input, DateTimePicker,
              Button, Label, Title, Item, VerticalLayout, MessageToast, MessageBox) {
     "use strict";
 
@@ -308,9 +309,8 @@ sap.ui.define([
                         MessageToast.show("Please fill all match fields");
                         return;
                     }
-                    fetch(BASE_URL + "/Matches", {
+                    Api.apiFetch(BASE_URL + "/Matches", {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
                             homeTeam_ID: sHomeId,
                             awayTeam_ID: sAwayId,
@@ -318,7 +318,6 @@ sap.ui.define([
                             startTime: oStartDate.toISOString()
                         })
                     })
-                        .then(function (r) { return r.json(); })
                         .then(function (oNewMatch) {
                             that._getAppController().reloadMatches();
                             var aTeams = oAppModel.getProperty("/teams") || [];
@@ -364,12 +363,10 @@ sap.ui.define([
                 press: function () {
                     var sName = oNameInput.getValue().trim();
                     if (!sName) { MessageToast.show("Enter team name"); return; }
-                    fetch(BASE_URL + "/Teams", {
+                    Api.apiFetch(BASE_URL + "/Teams", {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ name: sName })
                     })
-                        .then(function (r) { return r.json(); })
                         .then(function (oNew) {
                             that._getAppController().reloadTeams();
                             oParentSelect.insertItem(new Item({ key: oNew.ID, text: oNew.name }), oParentSelect.getItems().length - 1);
@@ -407,16 +404,14 @@ sap.ui.define([
                 press: function () {
                     var sName = oNameInput.getValue().trim();
                     if (!sName) { MessageToast.show("Enter competition name"); return; }
-                    fetch(BASE_URL + "/Competitions", {
+                    Api.apiFetch(BASE_URL + "/Competitions", {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
                             name: sName,
                             sport: oSportInput.getValue(),
                             country: oCountryInput.getValue()
                         })
                     })
-                        .then(function (r) { return r.json(); })
                         .then(function (oNew) {
                             that._getAppController().reloadCompetitions();
                             oParentSelect.insertItem(new Item({ key: oNew.ID, text: oNew.name }), oParentSelect.getItems().length - 1);
@@ -464,12 +459,10 @@ sap.ui.define([
             var sName = oView.byId("newBookmakerName").getValue().trim();
             if (!sName) { MessageToast.show("Enter bookmaker name"); return; }
             var that = this;
-            fetch(BASE_URL + "/Bookmakers", {
+            Api.apiFetch(BASE_URL + "/Bookmakers", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: sName })
             })
-                .then(function (r) { return r.json(); })
                 .then(function (oNew) {
                     that._getAppController().reloadBookmakers();
                     var oSelect = oView.byId("regBookmaker");
@@ -497,12 +490,10 @@ sap.ui.define([
             var sName = oView.byId("newTipsterName").getValue().trim();
             if (!sName) { MessageToast.show("Enter tipster name"); return; }
             var that = this;
-            fetch(BASE_URL + "/Tipsters", {
+            Api.apiFetch(BASE_URL + "/Tipsters", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: sName })
             })
-                .then(function (r) { return r.json(); })
                 .then(function (oNew) {
                     that._getAppController().reloadTipsters();
                     var oSelect = oView.byId("regTipster");
@@ -590,15 +581,11 @@ sap.ui.define([
             };
 
             var that = this;
-            fetch(BASE_URL + "/createBet", {
+            that.getView().setBusy(true);
+            Api.apiFetch(BASE_URL + "/createBet", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(oPayload)
             })
-                .then(function (r) {
-                    if (!r.ok) { return r.json().then(function (e) { throw new Error(e.error && e.error.message || "Error"); }); }
-                    return r.json();
-                })
                 .then(function () {
                     MessageToast.show("Bet registered successfully");
                     that._initForm();
@@ -608,6 +595,9 @@ sap.ui.define([
                 })
                 .catch(function (err) {
                     MessageBox.error("Failed to save bet: " + err.message);
+                })
+                .finally(function () {
+                    that.getView().setBusy(false);
                 });
         }
     });
