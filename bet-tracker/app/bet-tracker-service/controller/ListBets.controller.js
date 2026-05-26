@@ -11,10 +11,9 @@ sap.ui.define([
     "sap/m/Text",
     "sap/m/ObjectStatus",
     "sap/m/ColumnListItem",
-    "sap/m/CustomListItem",
     "sap/m/MessageToast",
     "sap/m/MessageBox"
-], function (Controller, JSONModel, Dialog, VBox, Select, Item, Label, HBox, Button, Text, ObjectStatus, ColumnListItem, CustomListItem, MessageToast, MessageBox) {
+], function (Controller, JSONModel, Dialog, VBox, Select, Item, Label, HBox, Button, Text, ObjectStatus, ColumnListItem, MessageToast, MessageBox) {
     "use strict";
 
     var BASE_URL = "/odata/v4/bet-tracker";
