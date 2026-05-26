@@ -1,8 +1,7 @@
 sap.ui.define([
     "bettracker/utils/api",
-    "sap/ui/core/mvc/Controller",
-    "sap/ui/model/json/JSONModel"
-], function (Api, Controller, JSONModel) {
+    "sap/ui/core/mvc/Controller"
+], function (Api, Controller) {
     "use strict";
 
     var BASE_URL = "/odata/v4/bet-tracker";
@@ -11,28 +10,19 @@ sap.ui.define([
 
         // Initialize shared app state and load user + reference data
         onInit: function () {
-            var oAppModel = new JSONModel({
-                userId: null,
-                userLoaded: false,
-                activeTab: "list",
-                selectedBetId: null,
-                bankrolls: [],
-                bookmakers: [],
-                tipsters: [],
-                matches: [],
-                teams: [],
-                competitions: []
-            });
-            this.getView().setModel(oAppModel, "appModel");
-
             this._loadUser();
             this._loadReferenceData();
+        },
+
+        // Return the shared appModel registered on the component
+        _getAppModel: function () {
+            return this.getOwnerComponent().getModel("appModel");
         },
 
         // Fetch Pedro Engel user ID and their bankrolls
         _loadUser: function () {
             var oView = this.getView();
-            var oAppModel = oView.getModel("appModel");
+            var oAppModel = this._getAppModel();
 
             Api.apiFetch(BASE_URL + "/Users?$filter=name eq 'Pedro Engel'&$top=1")
                 .then(function (data) {
@@ -55,7 +45,7 @@ sap.ui.define([
 
         // Load bookmakers, tipsters, matches, teams, competitions in parallel
         _loadReferenceData: function () {
-            var oAppModel = this.getView().getModel("appModel");
+            var oAppModel = this._getAppModel();
             var aEndpoints = [
                 { url: "/Bookmakers", key: "bookmakers" },
                 { url: "/Tipsters", key: "tipsters" },
@@ -74,35 +64,35 @@ sap.ui.define([
 
         // Reload helpers called by child controllers after inline entity creation
         reloadBookmakers: function () {
-            var oAppModel = this.getView().getModel("appModel");
+            var oAppModel = this._getAppModel();
             Api.apiFetch(BASE_URL + "/Bookmakers")
                 .then(function (d) { oAppModel.setProperty("/bookmakers", d.value || []); })
                 .catch(function () {});
         },
 
         reloadTipsters: function () {
-            var oAppModel = this.getView().getModel("appModel");
+            var oAppModel = this._getAppModel();
             Api.apiFetch(BASE_URL + "/Tipsters")
                 .then(function (d) { oAppModel.setProperty("/tipsters", d.value || []); })
                 .catch(function () {});
         },
 
         reloadTeams: function () {
-            var oAppModel = this.getView().getModel("appModel");
+            var oAppModel = this._getAppModel();
             Api.apiFetch(BASE_URL + "/Teams")
                 .then(function (d) { oAppModel.setProperty("/teams", d.value || []); })
                 .catch(function () {});
         },
 
         reloadCompetitions: function () {
-            var oAppModel = this.getView().getModel("appModel");
+            var oAppModel = this._getAppModel();
             Api.apiFetch(BASE_URL + "/Competitions")
                 .then(function (d) { oAppModel.setProperty("/competitions", d.value || []); })
                 .catch(function () {});
         },
 
         reloadMatches: function () {
-            var oAppModel = this.getView().getModel("appModel");
+            var oAppModel = this._getAppModel();
             Api.apiFetch(BASE_URL + "/Matches?$expand=homeTeam,awayTeam,competition")
                 .then(function (d) { oAppModel.setProperty("/matches", d.value || []); })
                 .catch(function () {});
@@ -110,14 +100,14 @@ sap.ui.define([
 
         // Navigate to a tab by key
         navigateTo: function (sTabKey) {
-            var oAppModel = this.getView().getModel("appModel");
+            var oAppModel = this._getAppModel();
             oAppModel.setProperty("/activeTab", sTabKey);
             this.getView().byId("tabBar").setSelectedKey(sTabKey);
         },
 
         // Show edit tab, set selected bet, and load its data into the edit controller
         openEditTab: function (sBetId) {
-            var oAppModel = this.getView().getModel("appModel");
+            var oAppModel = this._getAppModel();
             oAppModel.setProperty("/selectedBetId", sBetId);
             this.getView().byId("editTab").setVisible(true);
             this.navigateTo("edit");
@@ -135,7 +125,7 @@ sap.ui.define([
 
         onTabSelect: function (oEvent) {
             var sKey = oEvent.getParameter("key");
-            this.getView().getModel("appModel").setProperty("/activeTab", sKey);
+            this._getAppModel().setProperty("/activeTab", sKey);
         }
     });
 });

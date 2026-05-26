@@ -36,7 +36,7 @@ sap.ui.define([
         },
 
         _getAppModel: function () {
-            return this.getView().getModel("appModel");
+            return this.getOwnerComponent().getModel("appModel");
         },
 
         // Reset form to initial state and set placedAt to now

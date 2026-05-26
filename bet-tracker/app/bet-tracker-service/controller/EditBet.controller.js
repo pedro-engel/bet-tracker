@@ -35,7 +35,7 @@ sap.ui.define([
         },
 
         _getAppModel: function () {
-            return this.getView().getModel("appModel");
+            return this.getOwnerComponent().getModel("appModel");
         },
 
         // Called by App.controller.openEditTab to populate the form with bet data
