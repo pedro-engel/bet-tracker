@@ -212,7 +212,7 @@ sap.ui.define([
         _buildNewMatchForm: function (iIdx, oMatchSelect) {
             var oAppModel = this._getAppModel();
             var that = this;
-            var oForm = new VerticalLayout({ class: "sapUiTinyMarginTop sapUiTinyMarginBegin" });
+            var oForm = new VerticalLayout({ class: "sapUiTinyMarginTop sapUiTinyMarginBegin bt-inline-form" });
 
             // Home Team
             var oHomeRow = new HBox({ alignItems: "Center", width: "100%" });
@@ -340,7 +340,7 @@ sap.ui.define([
         // Inline team name input with Create button; sets parent select key on success
         _buildInlineTeamForm: function (oParentSelect) {
             var that = this;
-            var oForm = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop" });
+            var oForm = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop bt-inline-form" });
             var oNameInput = new Input({ placeholder: "Team name", width: "50%" });
             var oCreateBtn = new Button({
                 text: "Create",
@@ -371,7 +371,7 @@ sap.ui.define([
         // Inline competition form with name, sport, country inputs (VBox for full-width fields)
         _buildInlineCompetitionForm: function (oParentSelect) {
             var that = this;
-            var oForm = new VerticalLayout({ class: "sapUiTinyMarginTop", width: "100%" });
+            var oForm = new VerticalLayout({ class: "sapUiTinyMarginTop bt-inline-form", width: "100%" });
             var oNameInput = new Input({ placeholder: "Competition name", width: "100%" });
             var oSportInput = new Input({ placeholder: "Sport", width: "100%", class: "sapUiTinyMarginTop" });
             var oCountryInput = new Input({ placeholder: "Country", width: "100%", class: "sapUiTinyMarginTop" });
