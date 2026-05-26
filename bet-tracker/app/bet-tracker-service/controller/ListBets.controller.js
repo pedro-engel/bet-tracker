@@ -11,10 +11,9 @@ sap.ui.define([
     "sap/m/Text",
     "sap/m/ObjectStatus",
     "sap/m/ColumnListItem",
-    "sap/m/CustomListItem",
     "sap/m/MessageToast",
     "sap/m/MessageBox"
-], function (Controller, JSONModel, Dialog, VBox, Select, Item, Label, HBox, Button, Text, ObjectStatus, ColumnListItem, CustomListItem, MessageToast, MessageBox) {
+], function (Controller, JSONModel, Dialog, VBox, Select, Item, Label, HBox, Button, Text, ObjectStatus, ColumnListItem, MessageToast, MessageBox) {
     "use strict";
 
     var BASE_URL = "/odata/v4/bet-tracker";
@@ -113,24 +112,33 @@ sap.ui.define([
 
         // Build an indented sub-row for one selection: pick, market, odds, status pill
         _buildSelectionRow: function (sId, oSel) {
-            var oIndentBox = new VBox({
+            var oIndentBox = new HBox({
+                alignItems: "Center",
                 items: [
-                    new HBox({
-                        alignItems: "Center",
-                        items: [
-                            new Text({ text: oSel.pick || "(unnamed pick)" }).addStyleClass("sapUiSmallMarginEnd"),
-                            new Text({ text: oSel.marketType || "" }).addStyleClass("sapUiSmallMarginEnd sapUiContentLabelColor"),
-                            new Text({ text: "@ " + (oSel.odds != null ? oSel.odds : "—") }).addStyleClass("sapUiSmallMarginEnd"),
-                            new ObjectStatus({
-                                text: oSel.result || "PENDING",
-                                state: RESULT_STATES[oSel.result || "PENDING"] || "None"
-                            }).addStyleClass(RESULT_PILL_CLASSES[oSel.result] || "bt-status-pill bt-pill-pending")
-                        ]
-                    })
+                    new Text({ text: oSel.pick || "(unnamed pick)" }).addStyleClass("sapUiSmallMarginEnd"),
+                    new Text({ text: oSel.marketType || "" }).addStyleClass("sapUiSmallMarginEnd sapUiContentLabelColor"),
+                    new Text({ text: "@ " + (oSel.odds != null ? oSel.odds : "—") }).addStyleClass("sapUiSmallMarginEnd"),
+                    new ObjectStatus({
+                        text: oSel.result || "PENDING",
+                        state: RESULT_STATES[oSel.result || "PENDING"] || "None"
+                    }).addStyleClass(RESULT_PILL_CLASSES[oSel.result] || "bt-status-pill bt-pill-pending")
                 ]
             }).addStyleClass("bt-subrow-indent");
 
-            return new CustomListItem(sId, { content: [oIndentBox] });
+            // Table has 9 columns; sub-row content goes in col 2, rest are empty
+            return new ColumnListItem(sId, {
+                cells: [
+                    new Text({ text: "" }),
+                    oIndentBox,
+                    new Text({ text: "" }),
+                    new Text({ text: "" }),
+                    new Text({ text: "" }),
+                    new Text({ text: "" }),
+                    new Text({ text: "" }),
+                    new Text({ text: "" }),
+                    new Text({ text: "" })
+                ]
+            });
         },
 
         // Toggle the _expanded flag for a bet and rebuild displayItems
@@ -174,7 +182,8 @@ sap.ui.define([
             } else if (iCount === 1) {
                 sSummary = oBet.selections[0].pick || "(unnamed pick)";
             } else {
-                sSummary = iCount + " selections";
+                var sFirst = oBet.selections[0].pick || "(unnamed)";
+                sSummary = sFirst + " + " + (iCount - 1) + " more";
             }
             return Object.assign({}, oBet, {
                 _type: "bet",
@@ -275,12 +284,12 @@ sap.ui.define([
             var oContent = new VBox({ class: "sapUiContentPadding" });
 
             (oBet.selections || []).forEach(function (oSel) {
-                var oSelBox = new VBox({ class: "sapUiSmallMarginBottom" });
+                var oSelBox = new VBox({ class: "sapUiSmallMarginBottom" }).addStyleClass("bt-settle-item");
                 var oLabel = new Label({
                     text: oSel.pick + " (" + (oSel.marketType || "") + " @ " + oSel.odds + ")",
                     wrapping: true,
                     width: "100%"
-                });
+                }).addStyleClass("sapUiTinyMarginBottom");
                 var oSelect = new Select({ width: "100%" });
                 RESULT_OPTIONS.forEach(function (oOpt) {
                     oSelect.addItem(new Item({ key: oOpt.key, text: oOpt.text }));

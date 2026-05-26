@@ -294,11 +294,11 @@ sap.ui.define([
             oTimeRow.addItem(oStartTime);
             oForm.addContent(oTimeRow);
 
-            // Save Match — POST to /Matches then update the parent match select
+            // Save Match — POST to /Matches then update the parent match select; Cancel hides the form and resets fields
+            var oBtnRow = new HBox({ class: "sapUiTinyMarginTop" });
             var oSaveBtn = new Button({
                 text: "Save Match",
                 type: "Emphasized",
-                class: "sapUiTinyMarginTop",
                 press: function () {
                     var sHomeId = oHomeSelect.getSelectedKey();
                     var sAwayId = oAwaySelect.getSelectedKey();
@@ -329,15 +329,32 @@ sap.ui.define([
                             oMatchSelect.setSelectedKey(oNewMatch.ID);
                             that._selections[iIdx].matchId = oNewMatch.ID;
                             oForm.setVisible(false);
+                            oHomeSelect.setSelectedKey("");
+                            oAwaySelect.setSelectedKey("");
+                            oMatchCompSelect.setSelectedKey("");
+                            oStartTime.setDateValue(null);
                         })
                         .catch(function (err) { MessageBox.error("Failed to create match: " + err.message); });
                 }
             });
-            oForm.addContent(oSaveBtn);
+            var oCancelMatchBtn = new Button({
+                text: "Cancel",
+                class: "sapUiSmallMarginBegin",
+                press: function () {
+                    oForm.setVisible(false);
+                    oHomeSelect.setSelectedKey("");
+                    oAwaySelect.setSelectedKey("");
+                    oMatchCompSelect.setSelectedKey("");
+                    oStartTime.setDateValue(null);
+                }
+            });
+            oBtnRow.addItem(oSaveBtn);
+            oBtnRow.addItem(oCancelMatchBtn);
+            oForm.addContent(oBtnRow);
             return oForm;
         },
 
-        // Inline team name input with Create button; sets parent select key on success
+        // Inline team name input with Create and Cancel buttons; sets parent select key on success
         _buildInlineTeamForm: function (oParentSelect) {
             var that = this;
             var oForm = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop bt-inline-form" });
@@ -363,8 +380,17 @@ sap.ui.define([
                         .catch(function (err) { MessageBox.error("Failed to create team: " + err.message); });
                 }
             });
+            var oCancelBtn = new Button({
+                text: "Cancel",
+                class: "sapUiSmallMarginBegin",
+                press: function () {
+                    oForm.setVisible(false);
+                    oNameInput.setValue("");
+                }
+            });
             oForm.addItem(oNameInput);
             oForm.addItem(oCreateBtn);
+            oForm.addItem(oCancelBtn);
             return oForm;
         },
 
