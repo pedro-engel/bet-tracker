@@ -262,3 +262,9 @@ types/error.ts           ← shared types: Warn, ReqError
 ## Frontend Rules (bet-tracker UI5 app)
 
 - **Never use raw HTML controls** (`sap/ui/core/HTML`) or inject plain HTML strings into the UI. All UI must be built with SAP UI5 controls and XML views only.
+
+---
+
+## Execution Preference
+
+- **Always use subagent-driven development** (`superpowers:subagent-driven-development`) when executing implementation plans. Never choose inline execution.
