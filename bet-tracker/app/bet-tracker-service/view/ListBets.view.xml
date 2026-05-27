@@ -44,12 +44,13 @@
         <Table id="betsTable" growing="true" growingThreshold="20">
             <columns>
                 <Column width="3%"><Text text=""/></Column>
-                <Column width="27%"><Text text="Selections"/></Column>
-                <Column width="8%"><Text text="Type"/></Column>
-                <Column width="9%"><Text text="Stake"/></Column>
-                <Column width="8%"><Text text="Odds"/></Column>
-                <Column width="12%"><Text text="Bookmaker"/></Column>
-                <Column width="10%"><Text text="Result"/></Column>
+                <Column width="22%"><Text text="Selections"/></Column>
+                <Column width="7%"><Text text="Type"/></Column>
+                <Column width="8%"><Text text="Stake"/></Column>
+                <Column width="7%"><Text text="Odds"/></Column>
+                <Column width="11%"><Text text="Bookmaker"/></Column>
+                <Column width="10%"><Text text="Tipster"/></Column>
+                <Column width="9%"><Text text="Result"/></Column>
                 <Column width="12%"><Text text="Placed At"/></Column>
                 <Column width="11%"><Text text="Actions"/></Column>
             </columns>

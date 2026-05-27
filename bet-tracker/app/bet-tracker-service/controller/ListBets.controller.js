@@ -86,6 +86,7 @@ sap.ui.define([
                     new Text({ text: oBet.stake }),
                     new Text({ text: oBet.totalOdds }),
                     new Text({ text: oBet._bookmakerName }),
+                    new Text({ text: oBet._tipsterName }),
                     new ObjectStatus({
                         text: oBet.result,
                         state: RESULT_STATES[oBet.result] || "None"
@@ -137,6 +138,7 @@ sap.ui.define([
                     new Text({ text: "" }),
                     new Text({ text: "" }),
                     new Text({ text: "" }),
+                    new Text({ text: "" }),
                     new Text({ text: "" })
                 ]
             });
@@ -157,7 +159,7 @@ sap.ui.define([
         _loadBets: function () {
             var that = this;
             this.getView().setBusy(true);
-            Api.apiFetch(BASE_URL + "/Bets?$expand=selections,bookmaker&$orderby=placedAt desc")
+            Api.apiFetch(BASE_URL + "/Bets?$expand=selections,bookmaker,tipster&$orderby=placedAt desc")
                 .then(function (data) {
                     var aBets = (data.value || []).map(function (oBet) {
                         return that._mapBet(oBet);
@@ -189,6 +191,7 @@ sap.ui.define([
                 _selectionCount: iCount,
                 _selectionsSummary: sSummary,
                 _bookmakerName: oBet.bookmaker ? oBet.bookmaker.name : "",
+                _tipsterName: oBet.tipster ? oBet.tipster.name : "",
                 _placedAtFormatted: oBet.placedAt ? new Date(oBet.placedAt).toLocaleDateString("pt-BR") : ""
             });
         },
@@ -247,7 +250,7 @@ sap.ui.define([
             var that = this;
 
             this.getView().setBusy(true);
-            Api.apiFetch(BASE_URL + "/Bets?$expand=selections,bookmaker&$orderby=placedAt desc")
+            Api.apiFetch(BASE_URL + "/Bets?$expand=selections,bookmaker,tipster&$orderby=placedAt desc")
                 .then(function (data) {
                     var aBets = (data.value || []).map(function (oBet) {
                         return that._mapBet(oBet);

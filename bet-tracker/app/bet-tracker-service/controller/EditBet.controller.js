@@ -69,15 +69,20 @@ sap.ui.define([
         // Fill header form controls from loaded bet data
         _populateHeader: function (oBet) {
             var oView = this.getView();
+            // Bankroll is loaded before the user can open Edit, so set it immediately
             oView.byId("editBankroll").setSelectedKey(oBet.bankroll_ID || "");
-            oView.byId("editBookmaker").setSelectedKey(oBet.bookmaker_ID || "");
-            oView.byId("editTipster").setSelectedKey(oBet.tipster_ID || "");
             oView.byId("editDirection").setSelectedKey(oBet.betDirection || "BACK");
             oView.byId("editStake").setValue(String(oBet.stake || ""));
             oView.byId("editNotes").setValue(oBet.notes || "");
             if (oBet.placedAt) {
                 oView.byId("editPlacedAt").setDateValue(new Date(oBet.placedAt));
             }
+            // Bookmakers and tipsters are loaded async — defer key selection until
+            // after the binding cycle renders the Select items
+            setTimeout(function () {
+                oView.byId("editBookmaker").setSelectedKey(oBet.bookmaker_ID || "");
+                oView.byId("editTipster").setSelectedKey(oBet.tipster_ID || "");
+            }, 0);
         },
 
         // Destroy and re-render all non-deleted selection cards
