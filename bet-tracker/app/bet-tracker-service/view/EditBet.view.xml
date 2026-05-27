@@ -49,12 +49,6 @@
                 </HBox>
             </l:VerticalLayout>
 
-            <Label text="{i18n>labelBetType}" required="true" class="sapUiTinyMarginTop"/>
-            <Select id="editBetType" width="100%" enabled="false">
-                <core:Item key="SINGLE" text="Single"/>
-                <core:Item key="MULTIPLE" text="Multiple"/>
-            </Select>
-
             <Label text="{i18n>labelDirection}" class="sapUiTinyMarginTop"/>
             <Select id="editDirection" width="100%">
                 <core:Item key="BACK" text="Back"/>
