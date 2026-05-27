@@ -69,7 +69,6 @@ sap.ui.define([
         // Fill header form controls from loaded bet data
         _populateHeader: function (oBet) {
             var oView = this.getView();
-            // Bankroll is loaded before the user can open Edit, so set it immediately
             oView.byId("editBankroll").setSelectedKey(oBet.bankroll_ID || "");
             oView.byId("editDirection").setSelectedKey(oBet.betDirection || "BACK");
             oView.byId("editStake").setValue(String(oBet.stake || ""));
@@ -77,12 +76,22 @@ sap.ui.define([
             if (oBet.placedAt) {
                 oView.byId("editPlacedAt").setDateValue(new Date(oBet.placedAt));
             }
-            // Bookmakers and tipsters are loaded async — defer key selection until
-            // after the binding cycle renders the Select items
-            setTimeout(function () {
-                oView.byId("editBookmaker").setSelectedKey(oBet.bookmaker_ID || "");
-                oView.byId("editTipster").setSelectedKey(oBet.tipster_ID || "");
-            }, 0);
+            this._setSelectKeyWhenReady(oView.byId("editBookmaker"), oBet.bookmaker_ID || "");
+            this._setSelectKeyWhenReady(oView.byId("editTipster"), oBet.tipster_ID || "");
+        },
+
+        // Poll until a bound Select has its items rendered, then apply the key
+        _setSelectKeyWhenReady: function (oSelect, sKey) {
+            if (!sKey) { return; }
+            var iAttempts = 0;
+            var fn = function () {
+                if (oSelect.getItems().length > 0) {
+                    oSelect.setSelectedKey(sKey);
+                } else if (iAttempts++ < 60) {
+                    setTimeout(fn, 50);
+                }
+            };
+            fn();
         },
 
         // Destroy and re-render all non-deleted selection cards

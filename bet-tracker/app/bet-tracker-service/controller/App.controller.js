@@ -117,6 +117,9 @@ sap.ui.define([
             oAppModel.setProperty("/selectedBetId", sBetId);
             this.getView().byId("editTab").setVisible(true);
             this.navigateTo("edit");
+            // Refresh bookmakers/tipsters so the Edit selects always have fresh items
+            this.reloadBookmakers();
+            this.reloadTipsters();
             var oEditView = this.getView().byId("editView");
             if (oEditView) {
                 oEditView.getController().loadBet(sBetId);
