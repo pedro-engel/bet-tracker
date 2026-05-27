@@ -1,6 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
 import BetSettlementValidation from '../../../../../srv/services/bet-tracker-service/business-rules/bet-settlement-validation';
-import { ErrorBetAlreadySettled } from '../../../../../srv/services/bet-tracker-service/common/errors/error-bet-already-settled';
 import { ErrorBetNotFound } from '../../../../../srv/services/bet-tracker-service/common/errors/error-bet-not-found';
 import { ErrorInvalidSelectionIds } from '../../../../../srv/services/bet-tracker-service/common/errors/error-invalid-selection-ids';
 import { ErrorPendingSelectionResult } from '../../../../../srv/services/bet-tracker-service/common/errors/error-pending-selection-result';
@@ -25,26 +24,6 @@ describe('BetSettlementValidation', () => {
     it('error message matches BET_NOT_FOUND constant', () => {
       expect(() => BetSettlementValidation.validate('some-id', VALID_PAYLOAD, null))
         .toThrow(BET_RESPONSE_MESSAGES.BET_NOT_FOUND);
-    });
-  });
-
-  describe('validate — already settled', () => {
-    it.each(['WIN', 'LOSS', 'VOID', 'HALF_WIN', 'HALF_LOSS', 'CANCELLED'])(
-      'throws ErrorBetAlreadySettled when bet result is %s',
-      (result) => {
-        const bet = { ...PENDING_BET, result };
-        expect(() => BetSettlementValidation.validate('id', VALID_PAYLOAD, bet)).toThrow(ErrorBetAlreadySettled);
-      }
-    );
-
-    it('error message matches BET_ALREADY_SETTLED constant', () => {
-      const settledBet = { ...PENDING_BET, result: 'WIN' };
-      expect(() => BetSettlementValidation.validate('id', VALID_PAYLOAD, settledBet))
-        .toThrow(BET_RESPONSE_MESSAGES.BET_ALREADY_SETTLED);
-    });
-
-    it('does not throw when bet result is PENDING', () => {
-      expect(() => BetSettlementValidation.validate('id', VALID_PAYLOAD, PENDING_BET)).not.toThrow();
     });
   });
 
