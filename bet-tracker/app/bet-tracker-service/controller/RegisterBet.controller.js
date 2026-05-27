@@ -1,4 +1,5 @@
 sap.ui.define([
+    "bettracker/utils/api",
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
     "sap/m/VBox",
@@ -13,7 +14,7 @@ sap.ui.define([
     "sap/ui/layout/VerticalLayout",
     "sap/m/MessageToast",
     "sap/m/MessageBox"
-], function (Controller, JSONModel, VBox, HBox, Select, Input, DateTimePicker,
+], function (Api, Controller, JSONModel, VBox, HBox, Select, Input, DateTimePicker,
              Button, Label, Title, Item, VerticalLayout, MessageToast, MessageBox) {
     "use strict";
 
@@ -35,7 +36,7 @@ sap.ui.define([
         },
 
         _getAppModel: function () {
-            return this.getView().getModel("appModel");
+            return this.getOwnerComponent().getModel("appModel");
         },
 
         // Reset form to initial state and set placedAt to now
@@ -95,11 +96,11 @@ sap.ui.define([
             var oAppModel = this._getAppModel();
             var that = this;
 
-            var oCard = new VBox({ class: "sapUiTinyMargin sapUiSmallMarginBottom bt-selection-card", renderType: "Bare" });
+            var oCard = new VBox({ renderType: "Bare" }).addStyleClass("sapUiTinyMargin sapUiSmallMarginBottom bt-selection-card");
             oCard.addItem(new Title({ text: "Selection " + (iIdx + 1), level: "H5" }));
 
             // Match select with inline "+ New Match" option
-            var oMatchRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+            var oMatchRow = new HBox({ alignItems: "Center", width: "100%" }).addStyleClass("sapUiTinyMarginTop");
             var oMatchSelect = new Select({ width: "100%" });
             oMatchSelect.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
             oMatchSelect.addItem(new Item({ key: "", text: "— select —" }));
@@ -125,7 +126,7 @@ sap.ui.define([
             oCard.addItem(oNewMatchForm);
 
             // Competition select with inline "+ New Competition" option
-            var oCompRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+            var oCompRow = new HBox({ alignItems: "Center", width: "100%" }).addStyleClass("sapUiTinyMarginTop");
             var oCompSelect = new Select({ width: "100%" });
             oCompSelect.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
             oCompSelect.addItem(new Item({ key: "", text: "— none —" }));
@@ -199,7 +200,7 @@ sap.ui.define([
 
         // Helper: labeled input row
         _buildLabeledInput: function (sLabel, nLabelWidth, sPlaceholder) {
-            var oRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+            var oRow = new HBox({ alignItems: "Center", width: "100%" }).addStyleClass("sapUiTinyMarginTop");
             var oLabel = new Label({ text: sLabel, width: "8rem" });
             var oInput = new Input({ width: "100%", placeholder: sPlaceholder || "" });
             oInput.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
@@ -212,7 +213,7 @@ sap.ui.define([
         _buildNewMatchForm: function (iIdx, oMatchSelect) {
             var oAppModel = this._getAppModel();
             var that = this;
-            var oForm = new VerticalLayout({ class: "sapUiTinyMarginTop sapUiTinyMarginBegin bt-inline-form" });
+            var oForm = new VerticalLayout({ width: "100%" }).addStyleClass("sapUiTinyMarginTop sapUiTinyMarginBegin bt-inline-form");
 
             // Home Team
             var oHomeRow = new HBox({ alignItems: "Center", width: "100%" });
@@ -239,7 +240,7 @@ sap.ui.define([
             oForm.addContent(oNewHomeForm);
 
             // Away Team
-            var oAwayRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+            var oAwayRow = new HBox({ alignItems: "Center", width: "100%" }).addStyleClass("sapUiTinyMarginTop");
             var oAwaySelect = new Select({ width: "100%" });
             oAwaySelect.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
             oAwaySelect.addItem(new Item({ key: "", text: "— Away Team —" }));
@@ -263,7 +264,7 @@ sap.ui.define([
             oForm.addContent(oNewAwayForm);
 
             // Competition for match
-            var oCompRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+            var oCompRow = new HBox({ alignItems: "Center", width: "100%" }).addStyleClass("sapUiTinyMarginTop");
             var oMatchCompSelect = new Select({ width: "100%" });
             oMatchCompSelect.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
             oMatchCompSelect.addItem(new Item({ key: "", text: "— Competition —" }));
@@ -287,7 +288,7 @@ sap.ui.define([
             oForm.addContent(oNewMatchCompForm);
 
             // Start Time
-            var oTimeRow = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop", width: "100%" });
+            var oTimeRow = new HBox({ alignItems: "Center", width: "100%" }).addStyleClass("sapUiTinyMarginTop");
             var oStartTime = new DateTimePicker({ width: "100%" });
             oStartTime.setLayoutData(new sap.m.FlexItemData({ growFactor: 1 }));
             oTimeRow.addItem(new Label({ text: "Start Time", width: "8rem" }));
@@ -295,7 +296,7 @@ sap.ui.define([
             oForm.addContent(oTimeRow);
 
             // Save Match — POST to /Matches then update the parent match select; Cancel hides the form and resets fields
-            var oBtnRow = new HBox({ class: "sapUiTinyMarginTop" });
+            var oBtnRow = new HBox({}).addStyleClass("sapUiTinyMarginTop");
             var oSaveBtn = new Button({
                 text: "Save Match",
                 type: "Emphasized",
@@ -308,9 +309,8 @@ sap.ui.define([
                         MessageToast.show("Please fill all match fields");
                         return;
                     }
-                    fetch(BASE_URL + "/Matches", {
+                    Api.apiFetch(BASE_URL + "/Matches", {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
                             homeTeam_ID: sHomeId,
                             awayTeam_ID: sAwayId,
@@ -318,7 +318,6 @@ sap.ui.define([
                             startTime: oStartDate.toISOString()
                         })
                     })
-                        .then(function (r) { return r.json(); })
                         .then(function (oNewMatch) {
                             that._getAppController().reloadMatches();
                             var aTeams = oAppModel.getProperty("/teams") || [];
@@ -339,7 +338,6 @@ sap.ui.define([
             });
             var oCancelMatchBtn = new Button({
                 text: "Cancel",
-                class: "sapUiSmallMarginBegin",
                 press: function () {
                     oForm.setVisible(false);
                     oHomeSelect.setSelectedKey("");
@@ -349,7 +347,7 @@ sap.ui.define([
                 }
             });
             oBtnRow.addItem(oSaveBtn);
-            oBtnRow.addItem(oCancelMatchBtn);
+            oBtnRow.addItem(oCancelMatchBtn.addStyleClass("sapUiSmallMarginBegin"));
             oForm.addContent(oBtnRow);
             return oForm;
         },
@@ -357,19 +355,17 @@ sap.ui.define([
         // Inline team name input with Create and Cancel buttons; sets parent select key on success
         _buildInlineTeamForm: function (oParentSelect) {
             var that = this;
-            var oForm = new HBox({ alignItems: "Center", class: "sapUiTinyMarginTop bt-inline-form" });
+            var oForm = new HBox({ alignItems: "Center", width: "100%" }).addStyleClass("sapUiTinyMarginTop bt-inline-form");
             var oNameInput = new Input({ placeholder: "Team name", width: "50%" });
             var oCreateBtn = new Button({
                 text: "Create",
                 press: function () {
                     var sName = oNameInput.getValue().trim();
                     if (!sName) { MessageToast.show("Enter team name"); return; }
-                    fetch(BASE_URL + "/Teams", {
+                    Api.apiFetch(BASE_URL + "/Teams", {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ name: sName })
                     })
-                        .then(function (r) { return r.json(); })
                         .then(function (oNew) {
                             that._getAppController().reloadTeams();
                             oParentSelect.insertItem(new Item({ key: oNew.ID, text: oNew.name }), oParentSelect.getItems().length - 1);
@@ -382,7 +378,6 @@ sap.ui.define([
             });
             var oCancelBtn = new Button({
                 text: "Cancel",
-                class: "sapUiSmallMarginBegin",
                 press: function () {
                     oForm.setVisible(false);
                     oNameInput.setValue("");
@@ -390,33 +385,31 @@ sap.ui.define([
             });
             oForm.addItem(oNameInput);
             oForm.addItem(oCreateBtn);
-            oForm.addItem(oCancelBtn);
+            oForm.addItem(oCancelBtn.addStyleClass("sapUiSmallMarginBegin"));
             return oForm;
         },
 
         // Inline competition form with name, sport, country inputs (VBox for full-width fields)
         _buildInlineCompetitionForm: function (oParentSelect) {
             var that = this;
-            var oForm = new VerticalLayout({ class: "sapUiTinyMarginTop bt-inline-form", width: "100%" });
+            var oForm = new VerticalLayout({ width: "100%" }).addStyleClass("sapUiTinyMarginTop bt-inline-form");
             var oNameInput = new Input({ placeholder: "Competition name", width: "100%" });
-            var oSportInput = new Input({ placeholder: "Sport", width: "100%", class: "sapUiTinyMarginTop" });
-            var oCountryInput = new Input({ placeholder: "Country", width: "100%", class: "sapUiTinyMarginTop" });
-            var oBtnRow = new HBox({ class: "sapUiTinyMarginTop" });
+            var oSportInput = new Input({ placeholder: "Sport", width: "100%" }).addStyleClass("sapUiTinyMarginTop");
+            var oCountryInput = new Input({ placeholder: "Country", width: "100%" }).addStyleClass("sapUiTinyMarginTop");
+            var oBtnRow = new HBox({}).addStyleClass("sapUiTinyMarginTop");
             var oCreateBtn = new Button({
                 text: "Create",
                 press: function () {
                     var sName = oNameInput.getValue().trim();
                     if (!sName) { MessageToast.show("Enter competition name"); return; }
-                    fetch(BASE_URL + "/Competitions", {
+                    Api.apiFetch(BASE_URL + "/Competitions", {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
                             name: sName,
                             sport: oSportInput.getValue(),
                             country: oCountryInput.getValue()
                         })
                     })
-                        .then(function (r) { return r.json(); })
                         .then(function (oNew) {
                             that._getAppController().reloadCompetitions();
                             oParentSelect.insertItem(new Item({ key: oNew.ID, text: oNew.name }), oParentSelect.getItems().length - 1);
@@ -431,7 +424,6 @@ sap.ui.define([
             });
             var oCancelBtn = new Button({
                 text: "Cancel",
-                class: "sapUiSmallMarginBegin",
                 press: function () {
                     oForm.setVisible(false);
                     oNameInput.setValue("");
@@ -440,7 +432,7 @@ sap.ui.define([
                 }
             });
             oBtnRow.addItem(oCreateBtn);
-            oBtnRow.addItem(oCancelBtn);
+            oBtnRow.addItem(oCancelBtn.addStyleClass("sapUiSmallMarginBegin"));
             oForm.addContent(oNameInput);
             oForm.addContent(oSportInput);
             oForm.addContent(oCountryInput);
@@ -464,12 +456,10 @@ sap.ui.define([
             var sName = oView.byId("newBookmakerName").getValue().trim();
             if (!sName) { MessageToast.show("Enter bookmaker name"); return; }
             var that = this;
-            fetch(BASE_URL + "/Bookmakers", {
+            Api.apiFetch(BASE_URL + "/Bookmakers", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: sName })
             })
-                .then(function (r) { return r.json(); })
                 .then(function (oNew) {
                     that._getAppController().reloadBookmakers();
                     var oSelect = oView.byId("regBookmaker");
@@ -497,12 +487,10 @@ sap.ui.define([
             var sName = oView.byId("newTipsterName").getValue().trim();
             if (!sName) { MessageToast.show("Enter tipster name"); return; }
             var that = this;
-            fetch(BASE_URL + "/Tipsters", {
+            Api.apiFetch(BASE_URL + "/Tipsters", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: sName })
             })
-                .then(function (r) { return r.json(); })
                 .then(function (oNew) {
                     that._getAppController().reloadTipsters();
                     var oSelect = oView.byId("regTipster");
@@ -590,24 +578,23 @@ sap.ui.define([
             };
 
             var that = this;
-            fetch(BASE_URL + "/createBet", {
+            that.getView().setBusy(true);
+            Api.apiFetch(BASE_URL + "/createBet", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(oPayload)
             })
-                .then(function (r) {
-                    if (!r.ok) { return r.json().then(function (e) { throw new Error(e.error && e.error.message || "Error"); }); }
-                    return r.json();
-                })
                 .then(function () {
                     MessageToast.show("Bet registered successfully");
                     that._initForm();
                     that._getAppController().navigateTo("list");
-                    var oListView = that.getView().getParent().getParent().getParent().getParent().byId("listView");
+                    var oListView = that._getAppController().getView().byId("listView");
                     if (oListView) { oListView.getController()._loadBets(); }
                 })
                 .catch(function (err) {
                     MessageBox.error("Failed to save bet: " + err.message);
+                })
+                .finally(function () {
+                    that.getView().setBusy(false);
                 });
         }
     });

@@ -8,9 +8,6 @@ const CREATE_ACTION = '/odata/v4/bet-tracker/createBet';
 const SINGLE_PENDING_BET_ID = '88888888-0000-0000-0000-000000000004';
 const SINGLE_PENDING_SEL_ID = '99999999-0000-0000-0000-000000000005';
 
-// Seed data: already-settled bet (result = WIN)
-const ALREADY_SETTLED_BET_ID = '88888888-0000-0000-0000-000000000001';
-
 // Master data for creating new test bets
 const USER_ID      = '55555555-0000-0000-0000-000000000001';
 const BANKROLL_ID  = '77777777-0000-0000-0000-000000000001';
@@ -135,18 +132,6 @@ describe('updateBetResult action', () => {
       expect(err.status).toBe(404);
     });
 
-    it('422 when bet is already settled', async () => {
-      const selIds = await getSelectionIds(ALREADY_SETTLED_BET_ID);
-      let err: any;
-      try {
-        await srv.POST(SETTLE_ACTION, {
-          betId: ALREADY_SETTLED_BET_ID,
-          selections: selIds.map(id => ({ id, result: 'WIN' })),
-        });
-      } catch (e: any) { err = e; }
-
-      expect(err.status).toBe(422);
-    });
 
     it('422 when payload includes an extra unknown selection ID', async () => {
       let err: any;

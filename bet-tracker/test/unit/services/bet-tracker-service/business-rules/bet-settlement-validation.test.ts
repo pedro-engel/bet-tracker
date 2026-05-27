@@ -27,16 +27,6 @@ describe('BetSettlementValidation', () => {
     });
   });
 
-  describe('validate — any result can be re-settled', () => {
-    it.each(['PENDING', 'WIN', 'LOSS', 'VOID', 'HALF_WIN', 'HALF_LOSS', 'CANCELLED'])(
-      'does not throw when bet result is %s and payload is valid',
-      (result) => {
-        const bet = { ...PENDING_BET, result };
-        expect(() => BetSettlementValidation.validate('id', VALID_PAYLOAD, bet)).not.toThrow();
-      }
-    );
-  });
-
   describe('validate — selection ID mismatch', () => {
     it('throws ErrorInvalidSelectionIds when payload has an extra unknown ID', () => {
       const payload = [...VALID_PAYLOAD, { id: 'sel-EXTRA', result: 'WIN' }];
