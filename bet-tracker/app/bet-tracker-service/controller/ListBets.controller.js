@@ -281,20 +281,22 @@ sap.ui.define([
                 { key: "HALF_LOSS",  text: "Half Loss" },
                 { key: "CANCELLED",  text: "Cancelled" }
             ];
-            var oContent = new VBox({ class: "sapUiContentPadding" });
+            var oContent = new VBox({}).addStyleClass("sapUiContentPadding");
 
             (oBet.selections || []).forEach(function (oSel) {
-                var oSelBox = new VBox({ class: "sapUiSmallMarginBottom" }).addStyleClass("bt-settle-item");
+                var oSelBox = new VBox({}).addStyleClass("sapUiSmallMarginBottom bt-settle-item");
                 var oLabel = new Label({
                     text: oSel.pick + " (" + (oSel.marketType || "") + " @ " + oSel.odds + ")",
                     wrapping: true,
                     width: "100%"
                 }).addStyleClass("sapUiTinyMarginBottom");
-                var oSelect = new Select({ width: "100%" });
+                var oSelect = new Select({ width: "100%", forceSelection: false });
+                oSelect.addItem(new Item({ key: "", text: "— Select result —" }));
                 RESULT_OPTIONS.forEach(function (oOpt) {
                     oSelect.addItem(new Item({ key: oOpt.key, text: oOpt.text }));
                 });
-                oSelect.setSelectedKey(oSel.result || "WIN");
+                // Use existing result as default; for unsettled bets leave blank so user must choose
+                oSelect.setSelectedKey(oSel.result || "");
                 oSelBox.addItem(oLabel);
                 oSelBox.addItem(oSelect);
                 oContent.addItem(oSelBox);

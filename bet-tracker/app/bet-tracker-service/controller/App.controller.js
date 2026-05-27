@@ -19,10 +19,11 @@ sap.ui.define([
             return this.getOwnerComponent().getModel("appModel");
         },
 
-        // Fetch Pedro Engel user ID and their bankrolls
-        _loadUser: function () {
+        // Fetch Pedro Engel user ID and their bankrolls; retries once after 2s on transient failure
+        _loadUser: function (bRetry) {
             var oView = this.getView();
             var oAppModel = this._getAppModel();
+            var that = this;
 
             Api.apiFetch(BASE_URL + "/Users?$filter=name eq 'Pedro Engel'&$top=1")
                 .then(function (data) {
@@ -33,13 +34,18 @@ sap.ui.define([
                     }
                     oAppModel.setProperty("/userId", aUsers[0].ID);
                     oAppModel.setProperty("/userLoaded", true);
+                    oView.byId("userErrorStrip").setVisible(false);
                     return Api.apiFetch(BASE_URL + "/Bankrolls?$filter=user_ID eq '" + aUsers[0].ID + "'")
                         .then(function (d) {
                             oAppModel.setProperty("/bankrolls", d.value || []);
                         });
                 })
                 .catch(function () {
-                    oView.byId("userErrorStrip").setVisible(true);
+                    if (!bRetry) {
+                        setTimeout(function () { that._loadUser(true); }, 2000);
+                    } else {
+                        oView.byId("userErrorStrip").setVisible(true);
+                    }
                 });
         },
 
