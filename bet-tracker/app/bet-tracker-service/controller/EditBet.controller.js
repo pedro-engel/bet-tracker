@@ -308,7 +308,7 @@ sap.ui.define([
                 bankroll_ID: oView.byId("editBankroll").getSelectedKey(),
                 bookmaker_ID: oView.byId("editBookmaker").getSelectedKey(),
                 tipster_ID: oView.byId("editTipster").getSelectedKey() || null,
-                betType: oView.byId("editBetType").getSelectedKey(),
+                betType: iActiveCount === 1 ? "SINGLE" : "MULTIPLE",
                 betDirection: oView.byId("editDirection").getSelectedKey(),
                 stake: parseFloat(oView.byId("editStake").getValue()),
                 notes: oView.byId("editNotes").getValue()
