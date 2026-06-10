@@ -3,7 +3,8 @@
     "watch": "cds watch",
     "watch:clean": "cds watch --profile clean",
     "deploy": "cds deploy --to sqlite",
-    "test": "jest --runInBand --silent"
+    "test": "jest --runInBand --silent",
+    "start:frontend": "cd app/bet-tracker-react && npm run dev"
   },
   "devDependencies": {
     "@cap-js/cds-test": "^1.0.1",

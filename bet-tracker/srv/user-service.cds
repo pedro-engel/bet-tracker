@@ -81,7 +81,6 @@ service BetTrackerService {
     tipsterID     : UUID,
     bookmakerID   : UUID,
     betType       : db.BetType,
-    betDirection  : db.BetDirection,
     stake         : Decimal(10,2),
     placedAt      : Timestamp,
     notes         : String(500),

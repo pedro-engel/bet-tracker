@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useBets, type BetFilters } from '../hooks/useBets'
+import FilterBar from '../components/FilterBar'
+import BetRow from '../components/BetRow'
+import Button from '../components/Button'
+import styles from './ListBets.module.css'
+
+// Column template shared between header and each BetRow — no separate actions column
+const COLUMNS = '18px minmax(140px,1fr) 80px 110px 110px 70px 70px 80px 80px 140px'
+
+const HEADERS = [
+  '', 'SELECTION', 'TYPE', 'BOOKMAKER', 'TIPSTER',
+  'STAKE', 'ODDS', 'RETURN', 'RESULT', 'DATE'
+]
+
+// Main bets listing page with filter bar, expandable rows, and settle/edit actions
+export default function ListBets() {
+  const navigate = useNavigate()
+  const [filters, setFilters] = useState<BetFilters>({})
+  const { bets, allBets, isLoading, isError } = useBets(filters)
+
+  if (isLoading) {
+    return (
+      <div className={styles.state}>
+        <span className={styles.stateText}>LOADING BETS...</span>
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className={styles.state}>
+        <span className={styles.stateError}>ERROR LOADING BETS</span>
+        <span className={styles.stateHint}>Ensure CAP backend is running on port 4004</span>
+      </div>
+    )
+  }
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.pageHeader}>
+        <div className={styles.titleRow}>
+          <h1 className={styles.title}>BET TRACKER</h1>
+          <span className={styles.count}>{bets.length} / {allBets.length}</span>
+        </div>
+        <div className={styles.headerActions}>
+          <FilterBar filters={filters} onChange={setFilters} bets={allBets} />
+          <Button variant="primary" size="sm" onClick={() => navigate('/create')}>
+            + NEW BET
+          </Button>
+        </div>
+      </div>
+
+      <div className={styles.tableWrapper} data-testid="bets-table">
+        <div
+          className={styles.tableHeader}
+          style={{ gridTemplateColumns: COLUMNS }}
+        >
+          {HEADERS.map((h, i) => (
+            <span key={i} className={styles.headerCell}>{h}</span>
+          ))}
+        </div>
+
+        {bets.length === 0 ? (
+          <div className={styles.empty}>
+            <span className={styles.emptyText}>NO BETS FOUND</span>
+            {Object.values(filters).some(Boolean) && (
+              <span className={styles.emptyHint}>Try clearing the filters</span>
+            )}
+          </div>
+        ) : (
+          bets.map(bet => (
+            <BetRow key={bet.ID} bet={bet} columns={COLUMNS} />
+          ))
+        )}
+      </div>
+    </div>
+  )
+}

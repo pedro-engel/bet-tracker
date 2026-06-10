@@ -1,0 +1,12 @@
+.root {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.main {
+  overflow-y: auto;
+  padding: 0;
+  background: var(--bg-base);
+}
