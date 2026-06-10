@@ -50,10 +50,11 @@ export async function fetchMatches(): Promise<Match[]> {
   return res?.value ?? []
 }
 
-// Fetch all bets with selections, bookmaker, and tipster expanded
-export async function fetchBets(): Promise<Bet[]> {
+// Fetch bets, optionally scoped to a specific bankroll
+export async function fetchBets(bankrollId?: string): Promise<Bet[]> {
+  const filter = bankrollId ? `&$filter=bankroll_ID eq '${bankrollId}'` : ''
   const res = await apiFetch<ODataList<Bet>>(
-    '/Bets?$expand=selections,bookmaker,tipster&$orderby=placedAt desc'
+    `/Bets?$expand=selections,bookmaker,tipster&$orderby=placedAt desc${filter}`
   )
   return res?.value ?? []
 }

@@ -4,6 +4,7 @@ import { useUser } from '../hooks/useUser'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { useCreateBet } from '../hooks/useMutations'
 import { usePostBookmaker, usePostTipster } from '../hooks/useMutations'
+import { useBankroll } from '../context/BankrollContext'
 import type { BetType, Bookmaker, Tipster } from '../api/types'
 import Input from '../components/Input'
 import SelectInput from '../components/SelectInput'
@@ -32,7 +33,8 @@ function nowLocal() {
 // Multi-step form to create a new bet with dynamic selections
 export default function CreateBet() {
   const navigate = useNavigate()
-  const { userId, bankrolls } = useUser()
+  const { userId } = useUser()
+  const { activeBankroll } = useBankroll()
   const { bookmakers: remoteBookmakers, tipsters: remoteTipsters } = useReferenceData()
   const createBetMutation = useCreateBet()
   const postBookmaker = usePostBookmaker()
@@ -41,7 +43,6 @@ export default function CreateBet() {
   const [betType, setBetType] = useState<BetType>('SINGLE')
   const [bookmarkerId, setBookmakerId] = useState('')
   const [tipsterId, setTipsterId] = useState('')
-  const [bankrollId, setBankrollId] = useState('')
   const [stake, setStake] = useState('')
   const [placedAt, setPlacedAt] = useState(nowLocal())
   const [notes, setNotes] = useState('')
@@ -59,11 +60,6 @@ export default function CreateBet() {
     if (pedro && !tipsterId) setTipsterId(pedro.ID)
   }, [remoteTipsters.length])
 
-  // Auto-select first bankroll
-  useEffect(() => {
-    if (bankrolls.length > 0 && !bankrollId) setBankrollId(bankrolls[0].ID)
-  }, [bankrolls.length])
-
   const addSelection = () => setSelections(prev => [...prev, { ...EMPTY_SELECTION }])
   const removeSelection = (i: number) => setSelections(prev => prev.filter((_, idx) => idx !== i))
   const updateSelection = (i: number, data: SelectionData) =>
@@ -73,7 +69,6 @@ export default function CreateBet() {
   const validate = () => {
     const errs: string[] = []
     if (!bookmarkerId) errs.push('Bookmaker is required')
-    if (!bankrollId) errs.push('Bankroll is required')
     if (!stake || parseFloat(stake) <= 0) errs.push('Stake must be greater than 0')
     selections.forEach((s, i) => {
       if (!s.pick.trim()) errs.push(`Selection ${i + 1}: Pick is required`)
@@ -90,7 +85,7 @@ export default function CreateBet() {
 
     await createBetMutation.mutateAsync({
       userID: userId!,
-      bankrollID: bankrollId,
+      bankrollID: activeBankroll!.ID,
       tipsterID: tipsterId || undefined,
       bookmakerID: bookmarkerId,
       betType,
@@ -200,11 +195,6 @@ export default function CreateBet() {
                 )}
               </InlineCreateForm>
             </div>
-
-            <SelectInput label="Bankroll *" value={bankrollId} onChange={e => setBankrollId(e.target.value)}>
-              <option value="">Select bankroll</option>
-              {bankrolls.map(b => <option key={b.ID} value={b.ID}>{b.name} ({b.currency})</option>)}
-            </SelectInput>
 
             <div className={styles.grid2}>
               <Input label="Stake *" type="number" step="0.01" min="0.01" value={stake} onChange={e => setStake(e.target.value)} placeholder="100.00" />

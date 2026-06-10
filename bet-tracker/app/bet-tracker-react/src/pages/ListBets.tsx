@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBets, type BetFilters } from '../hooks/useBets'
+import { useBankroll } from '../context/BankrollContext'
 import FilterBar from '../components/FilterBar'
 import BetRow from '../components/BetRow'
 import Button from '../components/Button'
@@ -18,7 +19,8 @@ const HEADERS = [
 export default function ListBets() {
   const navigate = useNavigate()
   const [filters, setFilters] = useState<BetFilters>({})
-  const { bets, allBets, isLoading, isError } = useBets(filters)
+  const { activeBankroll } = useBankroll()
+  const { bets, allBets, isLoading, isError } = useBets(filters, activeBankroll?.ID)
 
   if (isLoading) {
     return (
@@ -42,6 +44,9 @@ export default function ListBets() {
       <div className={styles.pageHeader}>
         <div className={styles.titleRow}>
           <h1 className={styles.title}>BET TRACKER</h1>
+          {activeBankroll && (
+            <span className={styles.bankrollBadge}>{activeBankroll.name}</span>
+          )}
           <span className={styles.count}>{bets.length} / {allBets.length}</span>
         </div>
         <div className={styles.headerActions}>

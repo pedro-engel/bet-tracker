@@ -121,3 +121,14 @@
   font-size: 0.75rem;
   color: var(--text-muted);
 }
+
+.bankrollBadge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px 8px;
+  align-self: center;
+}
