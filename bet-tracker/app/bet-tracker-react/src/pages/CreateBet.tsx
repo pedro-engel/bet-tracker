@@ -132,7 +132,6 @@ export default function CreateBet() {
               <SelectInput label="Type *" value={betType} onChange={e => setBetType(e.target.value as BetType)}>
                 <option value="SINGLE">SINGLE</option>
                 <option value="MULTIPLE">MULTIPLE</option>
-                <option value="SYSTEM">SYSTEM</option>
               </SelectInput>
             </div>
 
