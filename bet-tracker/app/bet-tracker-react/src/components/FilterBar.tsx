@@ -5,7 +5,7 @@ import Button from './Button'
 import styles from './FilterBar.module.css'
 
 const ALL_RESULTS: BetResult[] = ['PENDING', 'WIN', 'LOSS', 'VOID', 'HALF_WIN', 'HALF_LOSS', 'CANCELLED']
-const ALL_TYPES: BetType[] = ['SINGLE', 'MULTIPLE', 'SYSTEM']
+const ALL_TYPES: BetType[] = ['SINGLE', 'MULTIPLE']
 
 interface Props {
   filters: BetFilters

@@ -41,7 +41,7 @@ export default function ListBets() {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <div className={styles.titleRow}>
-          <h1 className={styles.title}>BET LEDGER</h1>
+          <h1 className={styles.title}>BET TRACKER</h1>
           <span className={styles.count}>{bets.length} / {allBets.length}</span>
         </div>
         <div className={styles.headerActions}>
