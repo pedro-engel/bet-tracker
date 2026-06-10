@@ -2,6 +2,7 @@ import { apiFetch } from './client'
 import type {
   Bet,
   Selection,
+  Bankroll,
   Bookmaker,
   Tipster,
   Team,
@@ -123,5 +124,19 @@ export async function postMatch(data: {
     body: JSON.stringify(data),
   })
   if (!res) throw new Error('postMatch returned no data')
+  return res
+}
+
+// Create a new bankroll for the given user
+export async function postBankroll(data: {
+  name: string
+  currency: string
+  user_ID: string
+}): Promise<Bankroll> {
+  const res = await apiFetch<Bankroll>('/Bankrolls', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+  if (!res) throw new Error('postBankroll returned no data')
   return res
 }

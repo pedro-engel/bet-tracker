@@ -11,6 +11,7 @@ import {
   postTeam,
   postCompetition,
   postMatch,
+  postBankroll,
 } from '../api/mutations'
 
 // All write mutations with automatic cache invalidation on success
@@ -93,5 +94,13 @@ export function usePostMatch() {
   return useMutation({
     mutationFn: postMatch,
     onSuccess: () => qc.invalidateQueries({ queryKey: ['matches'] }),
+  })
+}
+
+export function usePostBankroll() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: postBankroll,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['bankrolls'] }),
   })
 }

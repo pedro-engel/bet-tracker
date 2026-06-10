@@ -1,14 +1,23 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBankroll } from '../context/BankrollContext'
 import { useUser } from '../hooks/useUser'
+import { usePostBankroll } from '../hooks/useMutations'
 import styles from './BankrollPicker.module.css'
+
+const CURRENCIES = ['BRL', 'USD', 'EUR', 'GBP', 'ARS']
 
 // Full-screen bankroll selector shown when no active bankroll is set
 export default function BankrollPicker() {
   const { setActiveBankroll } = useBankroll()
-  const { bankrolls, isLoading } = useUser()
+  const { userId, bankrolls, isLoading } = useUser()
   const navigate = useNavigate()
+  const postBankroll = usePostBankroll()
+
+  const [showCreate, setShowCreate] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [newCurrency, setNewCurrency] = useState('BRL')
+  const [createError, setCreateError] = useState('')
 
   // Auto-select if there is only one bankroll
   useEffect(() => {
@@ -21,6 +30,23 @@ export default function BankrollPicker() {
   const handleSelect = (bankroll: (typeof bankrolls)[0]) => {
     setActiveBankroll(bankroll)
     navigate('/', { replace: true })
+  }
+
+  const handleCreate = async () => {
+    if (!newName.trim()) { setCreateError('Name is required'); return }
+    if (!userId) { setCreateError('User not loaded'); return }
+    setCreateError('')
+    try {
+      const created = await postBankroll.mutateAsync({
+        name: newName.trim(),
+        currency: newCurrency,
+        user_ID: userId,
+      })
+      setActiveBankroll(created)
+      navigate('/', { replace: true })
+    } catch (e) {
+      setCreateError((e as Error).message)
+    }
   }
 
   return (
@@ -38,18 +64,81 @@ export default function BankrollPicker() {
         {isLoading ? (
           <div className={styles.loading}>Loading bankrolls...</div>
         ) : (
-          <div className={styles.grid}>
-            {bankrolls.map(b => (
-              <button
-                key={b.ID}
-                className={styles.card}
-                onClick={() => handleSelect(b)}
-              >
-                <span className={styles.cardName}>{b.name}</span>
-                <span className={styles.cardCurrency}>{b.currency}</span>
-              </button>
-            ))}
-          </div>
+          <>
+            {bankrolls.length > 0 && (
+              <div className={styles.grid}>
+                {bankrolls.map(b => (
+                  <button
+                    key={b.ID}
+                    className={styles.card}
+                    onClick={() => handleSelect(b)}
+                  >
+                    <span className={styles.cardName}>{b.name}</span>
+                    <span className={styles.cardCurrency}>{b.currency}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className={styles.createSection}>
+              {!showCreate ? (
+                <button
+                  className={styles.createTrigger}
+                  onClick={() => setShowCreate(true)}
+                >
+                  + NEW BANKROLL
+                </button>
+              ) : (
+                <div className={styles.createForm}>
+                  <div className={styles.createTitle}>NEW BANKROLL</div>
+                  <div className={styles.createFields}>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel}>NAME</label>
+                      <input
+                        className={styles.input}
+                        type="text"
+                        placeholder="e.g. Main Bankroll"
+                        value={newName}
+                        onChange={e => setNewName(e.target.value)}
+                        onKeyDown={e => e.key === 'Enter' && handleCreate()}
+                        autoFocus
+                      />
+                    </div>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel}>CURRENCY</label>
+                      <select
+                        className={styles.select}
+                        value={newCurrency}
+                        onChange={e => setNewCurrency(e.target.value)}
+                      >
+                        {CURRENCIES.map(c => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  {createError && (
+                    <span className={styles.error}>{createError}</span>
+                  )}
+                  <div className={styles.createActions}>
+                    <button
+                      className={styles.cancelBtn}
+                      onClick={() => { setShowCreate(false); setNewName(''); setCreateError('') }}
+                    >
+                      CANCEL
+                    </button>
+                    <button
+                      className={styles.submitBtn}
+                      onClick={handleCreate}
+                      disabled={postBankroll.isPending || !newName.trim()}
+                    >
+                      {postBankroll.isPending ? 'CREATING...' : 'CREATE & SELECT'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
         )}
       </div>
     </div>
