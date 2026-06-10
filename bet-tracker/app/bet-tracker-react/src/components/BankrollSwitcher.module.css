@@ -42,6 +42,19 @@
   letter-spacing: 0.06em;
 }
 
+.capitalRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.capital {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
 .changeBtn {
   font-family: var(--font-ui);
   font-size: 0.65rem;

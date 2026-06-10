@@ -17,6 +17,7 @@ export default function BankrollPicker() {
   const [showCreate, setShowCreate] = useState(false)
   const [newName, setNewName] = useState('')
   const [newCurrency, setNewCurrency] = useState('BRL')
+  const [initialCapital, setInitialCapital] = useState(0)
   const [createError, setCreateError] = useState('')
 
   // Auto-select if there is only one bankroll
@@ -41,6 +42,7 @@ export default function BankrollPicker() {
         name: newName.trim(),
         currency: newCurrency,
         user_ID: userId,
+        initialCapital,
       })
       setActiveBankroll(created)
       navigate('/', { replace: true })
@@ -74,7 +76,14 @@ export default function BankrollPicker() {
                     onClick={() => handleSelect(b)}
                   >
                     <span className={styles.cardName}>{b.name}</span>
-                    <span className={styles.cardCurrency}>{b.currency}</span>
+                    <div className={styles.cardMeta}>
+                      <span className={styles.cardCurrency}>{b.currency}</span>
+                      {b.currentCapital !== undefined && (
+                        <span className={styles.cardCapital}>
+                          {Number(b.currentCapital).toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      )}
+                    </div>
                   </button>
                 ))}
               </div>
@@ -117,13 +126,25 @@ export default function BankrollPicker() {
                       </select>
                     </div>
                   </div>
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel}>INITIAL CAPITAL</label>
+                    <input
+                      className={styles.input}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={initialCapital || ''}
+                      onChange={e => setInitialCapital(parseFloat(e.target.value) || 0)}
+                    />
+                  </div>
                   {createError && (
                     <span className={styles.error}>{createError}</span>
                   )}
                   <div className={styles.createActions}>
                     <button
                       className={styles.cancelBtn}
-                      onClick={() => { setShowCreate(false); setNewName(''); setCreateError('') }}
+                      onClick={() => { setShowCreate(false); setNewName(''); setInitialCapital(0); setCreateError('') }}
                     >
                       CANCEL
                     </button>

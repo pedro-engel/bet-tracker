@@ -170,4 +170,104 @@ describe('updateBetResult action', () => {
       expect(err.status).toBe(422);
     });
   });
+
+  describe('capital updates on settlement', () => {
+    // Creates a fresh SINGLE bet and returns its ID and selection ID
+    async function createSingleBet(stake: number, odds: number): Promise<{ betId: string; selId: string }> {
+      const { data } = await srv.POST(CREATE_ACTION, {
+        userID: USER_ID, bankrollID: BANKROLL_ID, tipsterID: TIPSTER_ID, bookmakerID: BOOKMAKER_ID,
+        betType: 'SINGLE', stake, placedAt: '2026-06-01T10:00:00Z',
+        selections: [
+          { matchID: MATCH_ID_1, sport: 'Futebol', marketType: 'Match Winner', pick: 'Home', odds },
+        ],
+      });
+      const selIds = await getSelectionIds(data.ID);
+      return { betId: data.ID, selId: selIds[0] };
+    }
+
+    // Fetches the current capital of the test bankroll
+    async function getBankrollCapital(): Promise<number> {
+      const { data } = await srv.GET(`/odata/v4/bet-tracker/Bankrolls('${BANKROLL_ID}')`);
+      return Number(data.currentCapital);
+    }
+
+    it('WIN: increases currentCapital by potentialReturn - stake', async () => {
+      const stake = 100;
+      const odds = 2.5;
+      const potentialReturn = stake * odds; // 250
+      const { betId, selId } = await createSingleBet(stake, odds);
+      const capitalBefore = await getBankrollCapital();
+
+      await srv.POST(SETTLE_ACTION, { betId, selections: [{ id: selId, result: 'WIN' }] });
+
+      const capitalAfter = await getBankrollCapital();
+      expect(capitalAfter).toBeCloseTo(capitalBefore + (potentialReturn - stake), 2);
+    });
+
+    it('LOSS: decreases currentCapital by stake', async () => {
+      const stake = 50;
+      const odds = 1.8;
+      const { betId, selId } = await createSingleBet(stake, odds);
+      const capitalBefore = await getBankrollCapital();
+
+      await srv.POST(SETTLE_ACTION, { betId, selections: [{ id: selId, result: 'LOSS' }] });
+
+      const capitalAfter = await getBankrollCapital();
+      expect(capitalAfter).toBeCloseTo(capitalBefore - stake, 2);
+    });
+
+    it('VOID: leaves currentCapital unchanged', async () => {
+      const { betId, selId } = await createSingleBet(75, 2.0);
+      const capitalBefore = await getBankrollCapital();
+
+      await srv.POST(SETTLE_ACTION, { betId, selections: [{ id: selId, result: 'VOID' }] });
+
+      const capitalAfter = await getBankrollCapital();
+      expect(capitalAfter).toBeCloseTo(capitalBefore, 2);
+    });
+
+    it('re-settlement WIN→LOSS: reverses WIN delta and applies LOSS delta', async () => {
+      const stake = 80;
+      const odds = 2.0;
+      const potentialReturn = stake * odds; // 160
+      const { betId, selId } = await createSingleBet(stake, odds);
+      const capitalBefore = await getBankrollCapital();
+
+      // First settle as WIN
+      await srv.POST(SETTLE_ACTION, { betId, selections: [{ id: selId, result: 'WIN' }] });
+      const afterWin = await getBankrollCapital();
+      expect(afterWin).toBeCloseTo(capitalBefore + (potentialReturn - stake), 2);
+
+      // Re-settle as LOSS
+      await srv.POST(SETTLE_ACTION, { betId, selections: [{ id: selId, result: 'LOSS' }] });
+      const afterLoss = await getBankrollCapital();
+      // Should be: capitalBefore - stake (WIN reversed, LOSS applied)
+      expect(afterLoss).toBeCloseTo(capitalBefore - stake, 2);
+    });
+
+    it('HALF_WIN: increases currentCapital by half the profit', async () => {
+      const stake = 100;
+      const odds = 2.0;
+      const potentialReturn = stake * odds; // 200
+      const { betId, selId } = await createSingleBet(stake, odds);
+      const capitalBefore = await getBankrollCapital();
+
+      await srv.POST(SETTLE_ACTION, { betId, selections: [{ id: selId, result: 'HALF_WIN' }] });
+
+      const capitalAfter = await getBankrollCapital();
+      expect(capitalAfter).toBeCloseTo(capitalBefore + (potentialReturn - stake) / 2, 2);
+    });
+
+    it('HALF_LOSS: decreases currentCapital by half the stake', async () => {
+      const stake = 60;
+      const odds = 1.9;
+      const { betId, selId } = await createSingleBet(stake, odds);
+      const capitalBefore = await getBankrollCapital();
+
+      await srv.POST(SETTLE_ACTION, { betId, selections: [{ id: selId, result: 'HALF_LOSS' }] });
+
+      const capitalAfter = await getBankrollCapital();
+      expect(capitalAfter).toBeCloseTo(capitalBefore - stake / 2, 2);
+    });
+  });
 });

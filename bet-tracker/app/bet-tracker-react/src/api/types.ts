@@ -12,6 +12,8 @@ export interface Bankroll {
   name: string
   currency: string
   user_ID?: string
+  initialCapital?: number
+  currentCapital?: number
 }
 
 export interface Bookmaker {

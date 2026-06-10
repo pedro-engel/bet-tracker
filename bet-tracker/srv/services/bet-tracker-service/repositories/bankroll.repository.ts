@@ -24,6 +24,14 @@ const BankrollRepository = {
     const rows = await SELECT.from(Bookmakers).where({ ID: { in: ids } }) || [];
     return Object.fromEntries(rows.map((b: any) => [b.ID, b.name]));
   },
+
+  // Applies a capital delta to the bankroll's currentCapital (positive = increase, negative = decrease)
+  async updateCurrentCapital(bankrollId: string, delta: number): Promise<void> {
+    const bankroll = await SELECT.one.from(Bankrolls).columns('currentCapital').where({ ID: bankrollId });
+    if (!bankroll) return;
+    const newCapital = Number(bankroll.currentCapital ?? 0) + delta;
+    await UPDATE(Bankrolls).set({ currentCapital: newCapital }).where({ ID: bankrollId });
+  },
 };
 
 export { BankrollRepository };

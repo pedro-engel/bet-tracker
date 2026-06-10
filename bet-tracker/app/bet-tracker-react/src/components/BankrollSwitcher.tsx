@@ -12,7 +12,14 @@ export default function BankrollSwitcher() {
       <div className={styles.info}>
         <span className={styles.label}>BANKROLL</span>
         <span className={styles.name}>{activeBankroll.name}</span>
-        <span className={styles.currency}>{activeBankroll.currency}</span>
+        <div className={styles.capitalRow}>
+          <span className={styles.currency}>{activeBankroll.currency}</span>
+          {activeBankroll.currentCapital !== undefined && (
+            <span className={styles.capital}>
+              {Number(activeBankroll.currentCapital).toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
+          )}
+        </div>
       </div>
       <button
         className={styles.changeBtn}

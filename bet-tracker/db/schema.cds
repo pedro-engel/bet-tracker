@@ -9,7 +9,6 @@ using { cuid, managed } from '@sap/cds/common';
 type BetType : String enum {
   SINGLE;
   MULTIPLE;
-  SYSTEM;
 };
 
 type BetResult : String enum {
@@ -34,10 +33,12 @@ entity Users : cuid, managed {
 }
 
 entity Bankrolls : cuid, managed {
-  user     : Association to Users;
-  name     : String(100);
-  currency : String(3) default 'BRL';
-  bets     : Composition of many Bets on bets.bankroll = $self;
+  user           : Association to Users;
+  name           : String(100);
+  currency       : String(3) default 'BRL';
+  initialCapital : Decimal(14,2) default 0;
+  currentCapital : Decimal(14,2) default 0;
+  bets           : Composition of many Bets on bets.bankroll = $self;
 }
 
 entity Tipsters : cuid {

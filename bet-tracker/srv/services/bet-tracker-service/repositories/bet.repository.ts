@@ -24,6 +24,13 @@ const BetRepository = {
   async settleBet(id: string, result: string, settledAt: string): Promise<void> {
     await UPDATE(Bets).set({ result, settledAt }).where({ ID: id });
   },
+
+  // Fetches the minimal financial fields needed for capital delta calculation
+  async getBetFinancials(id: string): Promise<{ result: string; stake: number; potentialReturn: number; bankroll_ID: string } | null> {
+    return await SELECT.one.from(Bets)
+      .columns('result', 'stake', 'potentialReturn', 'bankroll_ID')
+      .where({ ID: id }) || null;
+  },
 };
 
 export { BetRepository };

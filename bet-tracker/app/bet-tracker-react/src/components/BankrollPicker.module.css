@@ -110,6 +110,20 @@
   letter-spacing: 0.08em;
 }
 
+.cardMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cardCapital {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
 /* Create section */
 
 .createSection {

@@ -132,6 +132,7 @@ export async function postBankroll(data: {
   name: string
   currency: string
   user_ID: string
+  initialCapital: number
 }): Promise<Bankroll> {
   const res = await apiFetch<Bankroll>('/Bankrolls', {
     method: 'POST',
