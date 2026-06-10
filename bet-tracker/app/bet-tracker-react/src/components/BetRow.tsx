@@ -17,7 +17,7 @@ function formatDate(ts: string) {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
 }
 
-// Expandable bet row with toggle for selection sub-rows and settle/edit actions
+// Clicking a row opens the settle dialog; expand toggle and edit button stop propagation
 export default function BetRow({ bet, columns }: Props) {
   const [expanded, setExpanded] = useState(false)
   const [settling, setSettling] = useState(false)
@@ -35,10 +35,11 @@ export default function BetRow({ bet, columns }: Props) {
         className={[styles.row, expanded ? styles.rowExpanded : ''].join(' ')}
         style={{ gridTemplateColumns: columns }}
         data-testid="bet-row"
+        onClick={() => setSettling(true)}
       >
         <button
           className={styles.toggle}
-          onClick={() => setExpanded(v => !v)}
+          onClick={e => { e.stopPropagation(); setExpanded(v => !v) }}
           title={expanded ? 'Collapse' : 'Expand'}
         >
           {expanded ? '▾' : '▸'}
@@ -54,15 +55,9 @@ export default function BetRow({ bet, columns }: Props) {
         <span className={styles.date}>{formatDate(bet.placedAt)}</span>
         <div className={styles.actions}>
           <button
-            className={styles.settleBtn}
-            onClick={() => setSettling(true)}
-            data-testid="settle-btn"
-          >
-            [SETTLE]
-          </button>
-          <button
             className={styles.editBtn}
-            onClick={() => navigate(`/update/${bet.ID}`)}
+            onClick={e => { e.stopPropagation(); navigate(`/update/${bet.ID}`) }}
+            data-testid="edit-btn"
           >
             [EDIT]
           </button>

@@ -7,6 +7,7 @@
   background: var(--bg-surface);
   transition: background 0.1s;
   min-height: 40px;
+  cursor: pointer;
 }
 
 .row:hover {
@@ -79,23 +80,6 @@
   display: flex;
   gap: 6px;
   justify-content: flex-end;
-}
-
-.settleBtn {
-  background: none;
-  border: none;
-  color: var(--accent);
-  font-family: var(--font-ui);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  padding: 2px 4px;
-  transition: color 0.15s;
-}
-
-.settleBtn:hover {
-  color: var(--accent-dim);
 }
 
 .editBtn {
