@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import BankrollSwitcher from './BankrollSwitcher'
 import styles from './Nav.module.css'
 
 const links = [
@@ -6,7 +7,7 @@ const links = [
   { to: '/create', label: 'NEW BET', icon: '+' },
 ]
 
-// Left sidebar navigation with accent highlight on active route
+// Left sidebar navigation with bankroll switcher and accent highlight on active route
 export default function Nav() {
   return (
     <nav className={styles.nav}>
@@ -14,6 +15,7 @@ export default function Nav() {
         <span className={styles.brandAccent}>BET</span>
         <span className={styles.brandText}>TRACKER</span>
       </div>
+      <BankrollSwitcher />
       <div className={styles.links}>
         {links.map((link) => (
           <NavLink

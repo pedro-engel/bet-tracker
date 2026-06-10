@@ -8,11 +8,11 @@ export interface BetFilters {
   betType?: BetType | ''
 }
 
-// Fetches all bets and applies client-side filters
-export function useBets(filters: BetFilters = {}) {
+// Fetches bets scoped to bankrollId and applies client-side filters
+export function useBets(filters: BetFilters = {}, bankrollId?: string) {
   const query = useQuery({
-    queryKey: ['bets'],
-    queryFn: fetchBets,
+    queryKey: ['bets', bankrollId],
+    queryFn: () => fetchBets(bankrollId),
   })
 
   const filtered = (query.data ?? []).filter((bet: Bet) => {
