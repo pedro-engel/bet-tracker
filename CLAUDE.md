@@ -67,6 +67,8 @@ The inspiration for this app is to something like https://app.bet-analytix.com/b
 cd bet-tracker
 cds watch
 # Serves on http://localhost:4004
+npm run start:frontend
+# Runs the Vite dev server on port 5173
 ```
 
 ### Architecture
@@ -259,9 +261,15 @@ types/error.ts           ← shared types: Warn, ReqError
 
 ---
 
-## Frontend Rules (bet-tracker UI5 app)
+## Frontend Rules (bet-tracker React app)
 
-- **Never use raw HTML controls** (`sap/ui/core/HTML`) or inject plain HTML strings into the UI. All UI must be built with SAP UI5 controls and XML views only.
+- The React app lives at `bet-tracker/app/bet-tracker-react/`
+- Run with `npm run start:frontend` from the `bet-tracker/` directory (requires `cds watch` already running on port 4004)
+- Vite proxies `/odata` to the CAP server — never hardcode `localhost:4004` in frontend code
+- All API calls go through `src/api/client.ts` — never use fetch directly in components
+- All data fetching uses TanStack Query hooks in `src/hooks/` — never fetch in useEffect
+- Custom CSS only (no UI library) — all design tokens live in `src/styles/tokens.css`
+- Playwright E2E tests live in `app/bet-tracker-react/tests/`
 
 ---
 

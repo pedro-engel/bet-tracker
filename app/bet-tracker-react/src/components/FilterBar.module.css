@@ -1,0 +1,10 @@
+.bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.clearWrapper {
+  padding-bottom: 2px;
+}

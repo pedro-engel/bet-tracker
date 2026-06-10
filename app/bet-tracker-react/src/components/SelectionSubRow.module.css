@@ -1,0 +1,45 @@
+.row {
+  display: grid;
+  grid-template-columns: 28px 1fr 120px 140px 60px 80px;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 16px 6px 48px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-base);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.index {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.match {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.market {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pick {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.odds {
+  font-family: var(--font-mono);
+  color: var(--accent-dim);
+  text-align: right;
+}
