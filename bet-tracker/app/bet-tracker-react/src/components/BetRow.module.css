@@ -70,16 +70,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+.dateCell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
 .date {
   font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--text-muted);
-}
-
-.actions {
-  display: flex;
-  gap: 6px;
-  justify-content: flex-end;
 }
 
 .editBtn {
@@ -93,6 +94,7 @@
   cursor: pointer;
   padding: 2px 4px;
   transition: color 0.15s;
+  flex-shrink: 0;
 }
 
 .editBtn:hover {

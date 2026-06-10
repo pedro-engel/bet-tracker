@@ -6,12 +6,12 @@ import BetRow from '../components/BetRow'
 import Button from '../components/Button'
 import styles from './ListBets.module.css'
 
-// Column template shared between header and each BetRow
-const COLUMNS = '18px minmax(140px,1fr) 80px 110px 110px 70px 70px 80px 80px 80px 120px'
+// Column template shared between header and each BetRow — no separate actions column
+const COLUMNS = '18px minmax(140px,1fr) 80px 110px 110px 70px 70px 80px 80px 140px'
 
 const HEADERS = [
   '', 'SELECTION', 'TYPE', 'BOOKMAKER', 'TIPSTER',
-  'STAKE', 'ODDS', 'RETURN', 'RESULT', 'DATE', 'ACTIONS'
+  'STAKE', 'ODDS', 'RETURN', 'RESULT', 'DATE'
 ]
 
 // Main bets listing page with filter bar, expandable rows, and settle/edit actions

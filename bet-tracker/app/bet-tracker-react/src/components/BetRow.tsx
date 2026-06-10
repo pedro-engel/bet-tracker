@@ -52,8 +52,8 @@ export default function BetRow({ bet, columns }: Props) {
         <span className={styles.number}>{Number(bet.totalOdds).toFixed(2)}</span>
         <span className={styles.number}>{Number(bet.potentialReturn).toFixed(2)}</span>
         <StatusPill result={bet.result} />
-        <span className={styles.date}>{formatDate(bet.placedAt)}</span>
-        <div className={styles.actions}>
+        <div className={styles.dateCell}>
+          <span className={styles.date}>{formatDate(bet.placedAt)}</span>
           <button
             className={styles.editBtn}
             onClick={e => { e.stopPropagation(); navigate(`/update/${bet.ID}`) }}
