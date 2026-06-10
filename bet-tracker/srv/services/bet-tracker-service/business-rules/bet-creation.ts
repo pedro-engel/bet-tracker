@@ -18,7 +18,6 @@ type CreateBetInput = {
   tipsterID: string;
   bookmakerID: string;
   betType: string;
-  betDirection: string;
   stake: number;
   placedAt: string;
   notes?: string;
@@ -28,7 +27,7 @@ type CreateBetInput = {
 const BetCreation = {
   async create(data: CreateBetInput): Promise<unknown> {
     const { userID, bankrollID, tipsterID, bookmakerID,
-            betType, betDirection, stake, placedAt, notes, selections } = data;
+            betType, stake, placedAt, notes, selections } = data;
 
     BetValidation.validateSelections(selections);
     BetValidation.validateStake(stake);
@@ -42,7 +41,6 @@ const BetCreation = {
       tipster_ID   : tipsterID,
       bookmaker_ID : bookmakerID,
       betType,
-      betDirection,
       stake,
       totalOdds,
       potentialReturn,

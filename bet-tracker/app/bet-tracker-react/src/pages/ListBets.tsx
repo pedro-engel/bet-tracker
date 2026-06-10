@@ -7,10 +7,10 @@ import Button from '../components/Button'
 import styles from './ListBets.module.css'
 
 // Column template shared between header and each BetRow
-const COLUMNS = '18px minmax(140px,1fr) 80px 50px 110px 110px 70px 70px 80px 80px 80px 120px'
+const COLUMNS = '18px minmax(140px,1fr) 80px 110px 110px 70px 70px 80px 80px 80px 120px'
 
 const HEADERS = [
-  '', 'SELECTION', 'TYPE', 'DIR', 'BOOKMAKER', 'TIPSTER',
+  '', 'SELECTION', 'TYPE', 'BOOKMAKER', 'TIPSTER',
   'STAKE', 'ODDS', 'RETURN', 'RESULT', 'DATE', 'ACTIONS'
 ]
 

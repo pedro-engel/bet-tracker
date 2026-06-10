@@ -12,11 +12,6 @@ type BetType : String enum {
   SYSTEM;
 };
 
-type BetDirection : String enum {
-  BACK;
-  LAY;
-};
-
 type BetResult : String enum {
   PENDING;
   WIN;
@@ -87,7 +82,6 @@ entity Bets : cuid, managed {
   bookmaker    : Association to Bookmakers;
 
   betType      : BetType @mandatory;
-  betDirection : BetDirection @mandatory default 'BACK';
   stake        : Decimal(10,4) @mandatory;
   totalOdds    : Decimal(10,4) @mandatory;
   potentialReturn : Decimal(10,4) @mandatory;

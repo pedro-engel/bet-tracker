@@ -52,15 +52,6 @@
   text-transform: uppercase;
 }
 
-.dir {
-  font-family: var(--font-ui);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  text-transform: uppercase;
-}
-
 .text {
   font-family: var(--font-mono);
   font-size: 0.8rem;

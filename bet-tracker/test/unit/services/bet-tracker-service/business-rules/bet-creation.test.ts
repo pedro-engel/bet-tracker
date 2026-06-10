@@ -16,7 +16,6 @@ const BASE_INPUT = {
   tipsterID   : 'tipster-1',
   bookmakerID : 'bookmaker-1',
   betType     : 'SINGLE',
-  betDirection: 'BACK',
   stake       : 50,
   placedAt    : '2026-05-14T10:00:00Z',
 };

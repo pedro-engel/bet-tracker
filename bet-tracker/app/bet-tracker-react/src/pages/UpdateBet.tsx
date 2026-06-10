@@ -5,7 +5,7 @@ import { useBet } from '../hooks/useBet'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { useUser } from '../hooks/useUser'
 import { patchBet, patchSelection, postSelection, deleteSelection } from '../api/mutations'
-import type { BetDirection, BetResult, Bet, Selection } from '../api/types'
+import type { BetResult, Selection } from '../api/types'
 import SelectInput from '../components/SelectInput'
 import Input from '../components/Input'
 import Button from '../components/Button'
@@ -46,7 +46,6 @@ export default function UpdateBet() {
   const { bookmakers, tipsters } = useReferenceData()
   const { bankrolls } = useUser()
 
-  const [betDirection, setBetDirection] = useState<BetDirection>('BACK')
   const [bookmarkerId, setBookmakerId] = useState('')
   const [tipsterId, setTipsterId] = useState('')
   const [bankrollId, setBankrollId] = useState('')
@@ -60,7 +59,6 @@ export default function UpdateBet() {
   // Pre-fill form when bet data loads
   useEffect(() => {
     if (!bet) return
-    setBetDirection(bet.betDirection)
     setBookmakerId(bet.bookmaker_ID ?? bet.bookmaker?.ID ?? '')
     setTipsterId(bet.tipster_ID ?? bet.tipster?.ID ?? '')
     setBankrollId(bet.bankroll_ID ?? bet.bankroll?.ID ?? '')
@@ -135,7 +133,6 @@ export default function UpdateBet() {
     try {
       // 1. PATCH bet header
       await patchBet(id!, {
-        betDirection,
         bookmaker_ID: bookmarkerId,
         tipster_ID: tipsterId || undefined,
         bankroll_ID: bankrollId,
@@ -226,11 +223,7 @@ export default function UpdateBet() {
         {/* Header fields */}
         <div className={styles.section}>
           <div className={styles.sectionLabel}>BET DETAILS</div>
-          <div className={styles.grid2}>
-            <SelectInput label="Direction" value={betDirection} onChange={e => setBetDirection(e.target.value as BetDirection)}>
-              <option value="BACK">BACK</option>
-              <option value="LAY">LAY</option>
-            </SelectInput>
+          <div>
             <SelectInput label="Bookmaker *" value={bookmarkerId} onChange={e => setBookmakerId(e.target.value)}>
               <option value="">Select bookmaker</option>
               {bookmakers.map(b => <option key={b.ID} value={b.ID}>{b.name}</option>)}

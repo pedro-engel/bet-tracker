@@ -1,5 +1,4 @@
 export type BetType = 'SINGLE' | 'MULTIPLE' | 'SYSTEM'
-export type BetDirection = 'BACK' | 'LAY'
 export type BetResult = 'PENDING' | 'WIN' | 'LOSS' | 'VOID' | 'HALF_WIN' | 'HALF_LOSS' | 'CANCELLED'
 
 export interface User {
@@ -66,7 +65,6 @@ export interface Selection {
 export interface Bet {
   ID: string
   betType: BetType
-  betDirection: BetDirection
   stake: number
   totalOdds: number
   potentialReturn: number
@@ -90,7 +88,6 @@ export interface CreateBetPayload {
   tipsterID?: string
   bookmakerID: string
   betType: BetType
-  betDirection: BetDirection
   stake: number
   placedAt: string
   notes?: string

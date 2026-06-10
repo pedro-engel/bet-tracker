@@ -14,7 +14,6 @@ const VALID_DATA = {
   tipsterID: 'tipster-1',
   bookmakerID: 'bookmaker-1',
   betType: 'SINGLE',
-  betDirection: 'BACK',
   stake: 10,
   placedAt: '2026-01-01T00:00:00.000Z',
   selections: [{ sport: 'football', marketType: '1X2', pick: '1', odds: 1.8 }],

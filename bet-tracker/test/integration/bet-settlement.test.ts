@@ -34,7 +34,7 @@ describe('updateBetResult action', () => {
   async function createMultipleBet(): Promise<{ betId: string; selIds: string[] }> {
     const { data } = await srv.POST(CREATE_ACTION, {
       userID: USER_ID, bankrollID: BANKROLL_ID, tipsterID: TIPSTER_ID, bookmakerID: BOOKMAKER_ID,
-      betType: 'MULTIPLE', betDirection: 'BACK', stake: 30, placedAt: '2026-05-18T10:00:00Z',
+      betType: 'MULTIPLE', stake: 30, placedAt: '2026-05-18T10:00:00Z',
       selections: [
         { matchID: MATCH_ID_1, sport: 'Futebol', marketType: 'Match Winner', pick: 'Team A', odds: 2.00 },
         { matchID: MATCH_ID_2, sport: 'Futebol', marketType: 'Match Winner', pick: 'Team B', odds: 2.10 },

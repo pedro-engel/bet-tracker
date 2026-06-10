@@ -45,7 +45,6 @@ export default function BetRow({ bet, columns }: Props) {
         </button>
         <span className={styles.desc}>{desc}</span>
         <span className={styles.badge}>{bet.betType}</span>
-        <span className={styles.dir}>{bet.betDirection}</span>
         <span className={styles.text}>{bet.bookmaker?.name ?? '—'}</span>
         <span className={styles.text}>{bet.tipster?.name ?? '—'}</span>
         <span className={styles.number}>{Number(bet.stake).toFixed(2)}</span>

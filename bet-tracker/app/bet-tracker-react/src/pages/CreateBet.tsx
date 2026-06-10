@@ -4,7 +4,7 @@ import { useUser } from '../hooks/useUser'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { useCreateBet } from '../hooks/useMutations'
 import { usePostBookmaker, usePostTipster } from '../hooks/useMutations'
-import type { BetType, BetDirection, Bookmaker, Tipster } from '../api/types'
+import type { BetType, Bookmaker, Tipster } from '../api/types'
 import Input from '../components/Input'
 import SelectInput from '../components/SelectInput'
 import Button from '../components/Button'
@@ -39,7 +39,6 @@ export default function CreateBet() {
   const postTipster = usePostTipster()
 
   const [betType, setBetType] = useState<BetType>('SINGLE')
-  const [betDirection, setBetDirection] = useState<BetDirection>('BACK')
   const [bookmarkerId, setBookmakerId] = useState('')
   const [tipsterId, setTipsterId] = useState('')
   const [bankrollId, setBankrollId] = useState('')
@@ -95,7 +94,6 @@ export default function CreateBet() {
       tipsterID: tipsterId || undefined,
       bookmakerID: bookmarkerId,
       betType,
-      betDirection,
       stake: parseFloat(stake),
       placedAt: new Date(placedAt).toISOString(),
       notes: notes || undefined,
@@ -135,15 +133,11 @@ export default function CreateBet() {
           {/* Step 1 — Bet header */}
           <div className={styles.section}>
             <div className={styles.sectionLabel}>01 — BET DETAILS</div>
-            <div className={styles.grid2}>
+            <div>
               <SelectInput label="Type *" value={betType} onChange={e => setBetType(e.target.value as BetType)}>
                 <option value="SINGLE">SINGLE</option>
                 <option value="MULTIPLE">MULTIPLE</option>
                 <option value="SYSTEM">SYSTEM</option>
-              </SelectInput>
-              <SelectInput label="Direction *" value={betDirection} onChange={e => setBetDirection(e.target.value as BetDirection)}>
-                <option value="BACK">BACK</option>
-                <option value="LAY">LAY</option>
               </SelectInput>
             </div>
 
