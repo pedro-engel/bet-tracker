@@ -5,7 +5,7 @@ import { useReferenceData } from '../hooks/useReferenceData'
 import { useCreateBet } from '../hooks/useMutations'
 import { usePostBookmaker, usePostTipster } from '../hooks/useMutations'
 import { useBankroll } from '../context/BankrollContext'
-import type { BetType, Bookmaker, Tipster } from '../api/types'
+import type { BetType } from '../api/types'
 import Input from '../components/Input'
 import SelectInput from '../components/SelectInput'
 import Button from '../components/Button'
@@ -47,12 +47,10 @@ export default function CreateBet() {
   const [placedAt, setPlacedAt] = useState(nowLocal())
   const [notes, setNotes] = useState('')
   const [selections, setSelections] = useState<SelectionData[]>([{ ...EMPTY_SELECTION }])
-  const [localBookmakers, setLocalBookmakers] = useState<Bookmaker[]>([])
-  const [localTipsters, setLocalTipsters] = useState<Tipster[]>([])
   const [errors, setErrors] = useState<string[]>([])
 
-  const allBookmakers = [...remoteBookmakers, ...localBookmakers]
-  const allTipsters = [...remoteTipsters, ...localTipsters]
+  const allBookmakers = remoteBookmakers
+  const allTipsters = remoteTipsters
 
   // Auto-select Pedro Engel tipster on mount
   useEffect(() => {
@@ -153,7 +151,6 @@ export default function CreateBet() {
                           const val = (e.target as HTMLInputElement).value.trim()
                           if (!val) return
                           const bk = await postBookmaker.mutateAsync(val)
-                          setLocalBookmakers(prev => [...prev, bk])
                           setBookmakerId(bk.ID)
                           close()
                         }
@@ -183,7 +180,6 @@ export default function CreateBet() {
                           const val = (e.target as HTMLInputElement).value.trim()
                           if (!val) return
                           const tp = await postTipster.mutateAsync(val)
-                          setLocalTipsters(prev => [...prev, tp])
                           setTipsterId(tp.ID)
                           close()
                         }
