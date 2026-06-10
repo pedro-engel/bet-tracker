@@ -5,16 +5,20 @@ import { useUser } from '../hooks/useUser'
 interface BankrollContextValue {
   activeBankroll: Bankroll | null
   setActiveBankroll: (b: Bankroll | null) => void
+  userId: string | null
+  bankrolls: Bankroll[]
 }
 
 const BankrollContext = createContext<BankrollContextValue>({
   activeBankroll: null,
   setActiveBankroll: () => {},
+  userId: null,
+  bankrolls: [],
 })
 
-// Provides the active bankroll to the whole app, persisted in localStorage
+// Provides the active bankroll and user identity to the whole app, persisted in localStorage
 export function BankrollProvider({ children }: { children: React.ReactNode }) {
-  const { bankrolls, isLoading } = useUser()
+  const { userId, bankrolls, isLoading } = useUser()
   const [activeBankroll, setActiveBankrollState] = useState<Bankroll | null>(null)
 
   // Once bankrolls load, resolve the stored ID to a full Bankroll object
@@ -41,7 +45,7 @@ export function BankrollProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <BankrollContext.Provider value={{ activeBankroll, setActiveBankroll }}>
+    <BankrollContext.Provider value={{ activeBankroll, setActiveBankroll, userId, bankrolls }}>
       {children}
     </BankrollContext.Provider>
   )

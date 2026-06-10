@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBankroll } from '../context/BankrollContext'
-import { useUser } from '../hooks/useUser'
 import { usePostBankroll } from '../hooks/useMutations'
 import styles from './BankrollPicker.module.css'
 
@@ -9,8 +8,9 @@ const CURRENCIES = ['BRL', 'USD', 'EUR', 'GBP', 'ARS']
 
 // Full-screen bankroll selector shown when no active bankroll is set
 export default function BankrollPicker() {
-  const { setActiveBankroll } = useBankroll()
-  const { userId, bankrolls, isLoading } = useUser()
+  // Read userId and bankrolls from context — same query instance, already loaded
+  const { setActiveBankroll, userId, bankrolls } = useBankroll()
+  const isLoading = userId === null && bankrolls.length === 0
   const navigate = useNavigate()
   const postBankroll = usePostBankroll()
 
