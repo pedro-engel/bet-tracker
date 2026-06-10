@@ -2,12 +2,19 @@ import { NavLink } from 'react-router-dom'
 import BankrollSwitcher from './BankrollSwitcher'
 import styles from './Nav.module.css'
 
-const links = [
+const mainLinks = [
   { to: '/', label: 'LIST BETS', icon: '▤' },
   { to: '/create', label: 'NEW BET', icon: '+' },
 ]
 
-// Left sidebar navigation with bankroll switcher and accent highlight on active route
+const refLinks = [
+  { to: '/bookmakers', label: 'BOOKMAKERS', icon: '◈' },
+  { to: '/tipsters', label: 'TIPSTERS', icon: '◉' },
+  { to: '/teams', label: 'TEAMS', icon: '◎' },
+  { to: '/competitions', label: 'COMPETITIONS', icon: '◇' },
+]
+
+// Left sidebar navigation with bankroll switcher, main links, and grouped reference data links
 export default function Nav() {
   return (
     <nav className={styles.nav}>
@@ -17,13 +24,28 @@ export default function Nav() {
       </div>
       <BankrollSwitcher />
       <div className={styles.links}>
-        {links.map((link) => (
+        {mainLinks.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}
             end={link.to === '/'}
             className={({ isActive }) =>
               [styles.link, isActive ? styles.active : ''].join(' ')
+            }
+          >
+            <span className={styles.icon}>{link.icon}</span>
+            <span>{link.label}</span>
+          </NavLink>
+        ))}
+      </div>
+      <div className={styles.refSection}>
+        <span className={styles.refLabel}>REFERENCE DATA</span>
+        {refLinks.map((link) => (
+          <NavLink
+            key={link.to}
+            to={link.to}
+            className={({ isActive }) =>
+              [styles.link, styles.refLink, isActive ? styles.active : ''].join(' ')
             }
           >
             <span className={styles.icon}>{link.icon}</span>

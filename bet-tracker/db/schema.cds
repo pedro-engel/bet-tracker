@@ -41,10 +41,12 @@ entity Bankrolls : cuid, managed {
   bets           : Composition of many Bets on bets.bankroll = $self;
 }
 
+@assert.unique: {name: [name]}
 entity Tipsters : cuid {
   name : String(100);
 }
 
+@assert.unique: {name: [name]}
 entity Bookmakers : cuid {
   name : String(100);
 }
@@ -55,6 +57,7 @@ entity Competitions : cuid {
   country : String(50);
 }
 
+@assert.unique: {name: [name]}
 entity Teams : cuid {
   name : String(100);
 }

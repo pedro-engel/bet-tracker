@@ -12,6 +12,10 @@ import {
   postCompetition,
   postMatch,
   postBankroll,
+  patchBookmaker,
+  patchTipster,
+  patchTeam,
+  patchCompetition,
 } from '../api/mutations'
 
 // All write mutations with automatic cache invalidation on success
@@ -102,5 +106,41 @@ export function usePostBankroll() {
   return useMutation({
     mutationFn: postBankroll,
     onSuccess: () => qc.invalidateQueries({ queryKey: ['bankrolls'] }),
+  })
+}
+
+// Rename an existing bookmaker
+export function usePatchBookmaker() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => patchBookmaker(id, name),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['bookmakers'] }),
+  })
+}
+
+// Rename an existing tipster
+export function usePatchTipster() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => patchTipster(id, name),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['tipsters'] }),
+  })
+}
+
+// Rename an existing team
+export function usePatchTeam() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => patchTeam(id, name),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['teams'] }),
+  })
+}
+
+// Update name, sport, or country on an existing competition
+export function usePatchCompetition() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: { name?: string; sport?: string; country?: string } }) => patchCompetition(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['competitions'] }),
   })
 }

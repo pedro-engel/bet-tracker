@@ -76,3 +76,23 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
+.refSection {
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.refLabel {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 8px 20px 4px;
+}
+
+.refLink {
+  font-size: 0.72rem;
+}

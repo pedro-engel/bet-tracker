@@ -141,3 +141,35 @@ export async function postBankroll(data: {
   if (!res) throw new Error('postBankroll returned no data')
   return res
 }
+
+// Update a bookmaker's name
+export async function patchBookmaker(id: string, name: string): Promise<void> {
+  await apiFetch(`/Bookmakers('${id}')`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  })
+}
+
+// Update a tipster's name
+export async function patchTipster(id: string, name: string): Promise<void> {
+  await apiFetch(`/Tipsters('${id}')`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  })
+}
+
+// Update a team's name
+export async function patchTeam(id: string, name: string): Promise<void> {
+  await apiFetch(`/Teams('${id}')`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  })
+}
+
+// Update a competition's name, sport, and country
+export async function patchCompetition(id: string, data: { name?: string; sport?: string; country?: string }): Promise<void> {
+  await apiFetch(`/Competitions('${id}')`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  })
+}
