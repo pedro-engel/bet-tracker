@@ -14,8 +14,8 @@ import InlineCreateForm from '../components/InlineCreateForm'
 import styles from './CreateBet.module.css'
 
 const EMPTY_SELECTION: SelectionData = {
-  sport: '',
-  marketType: '',
+  sportId: '',
+  marketId: '',
   pick: '',
   odds: '',
   matchId: '',
@@ -94,8 +94,8 @@ export default function CreateBet() {
         matchID: s.matchId || undefined,
         competitionID: s.competitionId || undefined,
         description: s.description || undefined,
-        sport: s.sport || 'Football',
-        marketType: s.marketType || 'Match Winner',
+        sportID: s.sportId,
+        marketID: s.marketId,
         pick: s.pick,
         odds: parseFloat(s.odds),
       })),

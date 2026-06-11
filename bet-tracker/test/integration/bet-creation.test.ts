@@ -10,6 +10,11 @@ const BOOKMAKER_ID   = '44444444-0000-0000-0000-000000000001';
 const MATCH_ID       = '66666666-0000-0000-0000-000000000001';
 const COMPETITION_ID = '22222222-0000-0000-0000-000000000001';
 
+const SPORT_ID_FOOTBALL   = 'aaaaaaaa-0000-0000-0000-000000000001';
+const MARKET_MATCH_WINNER = 'bbbbbbbb-0000-0000-0000-000000000001';
+const MARKET_BOTH_TEAMS   = 'bbbbbbbb-0000-0000-0000-000000000003';
+const MARKET_TOP_SCORER   = 'bbbbbbbb-0000-0000-0000-000000000004';
+
 describe('createBet action', () => {
   const srv = cds.test(__dirname + '/../..', '--in-memory');
 
@@ -28,7 +33,7 @@ describe('createBet action', () => {
       placedAt     : '2026-05-14T10:00:00Z',
       notes        : 'Test single bet',
       selections   : [
-        { matchID: MATCH_ID, sport: 'Futebol', marketType: 'Match Winner', pick: 'Real Madrid', odds: 1.85 },
+        { matchID: MATCH_ID, sportID: SPORT_ID_FOOTBALL, marketID: MARKET_MATCH_WINNER, pick: 'Real Madrid', odds: 1.85 },
       ],
     });
 
@@ -48,9 +53,9 @@ describe('createBet action', () => {
       stake        : 40,
       placedAt     : '2026-05-14T11:00:00Z',
       selections   : [
-        { matchID: MATCH_ID,                               sport: 'Futebol', marketType: 'Match Winner',        pick: 'Real Madrid', odds: 2.00 },
-        { matchID: '66666666-0000-0000-0000-000000000002', sport: 'Futebol', marketType: 'Match Winner',        pick: 'PSG',         odds: 2.10 },
-        { matchID: '66666666-0000-0000-0000-000000000003', sport: 'Futebol', marketType: 'Both Teams to Score', pick: 'Yes',         odds: 1.75 },
+        { matchID: MATCH_ID,                               sportID: SPORT_ID_FOOTBALL, marketID: MARKET_MATCH_WINNER, pick: 'Real Madrid', odds: 2.00 },
+        { matchID: '66666666-0000-0000-0000-000000000002', sportID: SPORT_ID_FOOTBALL, marketID: MARKET_MATCH_WINNER, pick: 'PSG',         odds: 2.10 },
+        { matchID: '66666666-0000-0000-0000-000000000003', sportID: SPORT_ID_FOOTBALL, marketID: MARKET_BOTH_TEAMS,   pick: 'Yes',         odds: 1.75 },
       ],
     });
 
@@ -74,8 +79,8 @@ describe('createBet action', () => {
         {
           competitionID : COMPETITION_ID,
           description   : 'Mbappe - Top Scorer UCL',
-          sport         : 'Futebol',
-          marketType    : 'Top Scorer',
+          sportID       : SPORT_ID_FOOTBALL,
+          marketID      : MARKET_TOP_SCORER,
           pick          : 'Kylian Mbappe',
           odds          : 8.00,
         },
@@ -119,7 +124,7 @@ describe('createBet action', () => {
         stake        : 0,
         placedAt     : '2026-05-14T14:00:00Z',
         selections   : [
-          { matchID: MATCH_ID, sport: 'Futebol', marketType: 'Match Winner', pick: 'Juventus', odds: 1.65 },
+          { matchID: MATCH_ID, sportID: SPORT_ID_FOOTBALL, marketID: MARKET_MATCH_WINNER, pick: 'Juventus', odds: 1.65 },
         ],
       });
     } catch (error: any) {

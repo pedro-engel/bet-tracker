@@ -16,6 +16,10 @@ import {
   patchTipster,
   patchTeam,
   patchCompetition,
+  postSport,
+  postMarket,
+  patchSport,
+  patchMarket,
 } from '../api/mutations'
 
 // All write mutations with automatic cache invalidation on success
@@ -142,5 +146,37 @@ export function usePatchCompetition() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: { name?: string; sport?: string; country?: string } }) => patchCompetition(id, data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['competitions'] }),
+  })
+}
+
+export function usePostSport() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: postSport,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['sports'] }),
+  })
+}
+
+export function usePostMarket() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: postMarket,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['markets'] }),
+  })
+}
+
+export function usePatchSport() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => patchSport(id, name),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['sports'] }),
+  })
+}
+
+export function usePatchMarket() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => patchMarket(id, name),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['markets'] }),
   })
 }

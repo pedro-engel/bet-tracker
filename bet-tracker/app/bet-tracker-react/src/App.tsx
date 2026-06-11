@@ -11,6 +11,8 @@ import BookmakersPage from './pages/BookmakersPage'
 import TipstersPage from './pages/TipstersPage'
 import TeamsPage from './pages/TeamsPage'
 import CompetitionsPage from './pages/CompetitionsPage'
+import SportsPage from './pages/SportsPage'
+import MarketsPage from './pages/MarketsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,6 +38,8 @@ function AppContent() {
           <Route path="/tipsters" element={<TipstersPage />} />
           <Route path="/teams" element={<TeamsPage />} />
           <Route path="/competitions" element={<CompetitionsPage />} />
+          <Route path="/sports" element={<SportsPage />} />
+          <Route path="/markets" element={<MarketsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>

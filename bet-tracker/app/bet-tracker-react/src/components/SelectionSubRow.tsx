@@ -17,7 +17,7 @@ export default function SelectionSubRow({ selection, index }: Props) {
     <div className={styles.row}>
       <span className={styles.index}>{String(index + 1).padStart(2, '0')}</span>
       <span className={styles.match}>{matchLabel}</span>
-      <span className={styles.market}>{selection.marketType}</span>
+      <span className={styles.market}>{selection.market?.name ?? '—'}</span>
       <span className={styles.pick}>{selection.pick}</span>
       <span className={styles.odds}>{Number(selection.odds).toFixed(2)}</span>
       <StatusPill result={selection.result} />

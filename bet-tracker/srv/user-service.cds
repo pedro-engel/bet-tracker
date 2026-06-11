@@ -73,6 +73,8 @@ service BetTrackerService {
   entity Tipsters     as projection on db.Tipsters;
   entity Matches      as projection on db.Matches;
   entity Teams        as projection on db.Teams;
+  entity Sports       as projection on db.Sports;
+  entity Markets      as projection on db.Markets;
   entity Competitions as projection on db.Competitions;
 
   action createBet(
@@ -88,8 +90,8 @@ service BetTrackerService {
       matchID       : UUID;
       competitionID : UUID;
       description   : String(200);
-      sport         : String(50);
-      marketType    : String(50);
+      sportID       : UUID;
+      marketID      : UUID;
       pick          : String(100);
       odds          : Decimal(10,2);
     }

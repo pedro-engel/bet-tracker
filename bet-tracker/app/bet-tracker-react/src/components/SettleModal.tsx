@@ -70,7 +70,7 @@ export default function SettleModal({ bet, onClose }: Props) {
             {selections.map(sel => (
               <div key={sel.ID} className={styles.selRow}>
                 <span className={styles.selPick}>{sel.pick}</span>
-                <span className={styles.selMarket}>{sel.marketType}</span>
+                <span className={styles.selMarket}>{sel.market?.name ?? '—'}</span>
                 <SelectInput
                   value={results[sel.ID]}
                   onChange={e => setResult(sel.ID, e.target.value as BetResult)}

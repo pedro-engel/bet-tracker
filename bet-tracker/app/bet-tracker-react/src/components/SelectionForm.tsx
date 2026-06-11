@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Match, Competition } from '../api/types'
 import { useReferenceData } from '../hooks/useReferenceData'
+import { usePostSport, usePostMarket } from '../hooks/useMutations'
 import Input from './Input'
 import SelectInput from './SelectInput'
 import Button from './Button'
@@ -9,8 +10,8 @@ import InlineCompetitionForm from './InlineCompetitionForm'
 import styles from './SelectionForm.module.css'
 
 export interface SelectionData {
-  sport: string
-  marketType: string
+  sportId: string
+  marketId: string
   pick: string
   odds: string
   matchId: string
@@ -26,19 +27,43 @@ interface Props {
   showRemove?: boolean
 }
 
-// Single selection form card with inline match and competition creation
+// Single selection form card with sport/market dropdowns and inline match/competition creation
 export default function SelectionForm({ index, data, onChange, onRemove, showRemove }: Props) {
-  const { matches, competitions } = useReferenceData()
+  const { matches, competitions, sports, markets } = useReferenceData()
+  const postSport = usePostSport()
+  const postMarket = usePostMarket()
   const [localMatches, setLocalMatches] = useState<Match[]>([])
   const [localComps, setLocalComps] = useState<Competition[]>([])
   const [showNewMatch, setShowNewMatch] = useState(false)
   const [showNewComp, setShowNewComp] = useState(false)
+  const [newSportName, setNewSportName] = useState('')
+  const [showNewSport, setShowNewSport] = useState(false)
+  const [newMarketName, setNewMarketName] = useState('')
+  const [showNewMarket, setShowNewMarket] = useState(false)
 
   const allMatches = [...matches, ...localMatches]
   const allComps = [...competitions, ...localComps]
 
   const set = (k: keyof SelectionData) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     onChange({ ...data, [k]: e.target.value })
+
+  // Save a new sport inline and pre-select it
+  const handleNewSport = async () => {
+    if (!newSportName.trim()) return
+    const s = await postSport.mutateAsync(newSportName.trim())
+    onChange({ ...data, sportId: s.ID })
+    setNewSportName('')
+    setShowNewSport(false)
+  }
+
+  // Save a new market inline and pre-select it
+  const handleNewMarket = async () => {
+    if (!newMarketName.trim()) return
+    const m = await postMarket.mutateAsync(newMarketName.trim())
+    onChange({ ...data, marketId: m.ID })
+    setNewMarketName('')
+    setShowNewMarket(false)
+  }
 
   return (
     <div className={styles.card}>
@@ -53,8 +78,64 @@ export default function SelectionForm({ index, data, onChange, onRemove, showRem
       </div>
 
       <div className={styles.grid}>
-        <Input label="Sport" value={data.sport} onChange={set('sport')} placeholder="Football" />
-        <Input label="Market Type" value={data.marketType} onChange={set('marketType')} placeholder="Match Winner" />
+        <div className={styles.fieldWithInline}>
+          <SelectInput
+            label="Sport *"
+            value={data.sportId}
+            onChange={set('sportId')}
+          >
+            <option value="">Select sport</option>
+            {sports.map(s => <option key={s.ID} value={s.ID}>{s.name}</option>)}
+          </SelectInput>
+          {!showNewSport ? (
+            <button type="button" className={styles.inlineTrigger} onClick={() => setShowNewSport(true)}>
+              + NEW SPORT
+            </button>
+          ) : (
+            <div className={styles.miniInline}>
+              <input
+                className={styles.miniInput}
+                value={newSportName}
+                onChange={e => setNewSportName(e.target.value)}
+                placeholder="e.g. Football"
+                autoFocus
+                onKeyDown={e => e.key === 'Enter' && handleNewSport()}
+              />
+              <button type="button" className={styles.miniSave} onClick={handleNewSport}>✓</button>
+              <button type="button" className={styles.miniCancel} onClick={() => { setShowNewSport(false); setNewSportName('') }}>✕</button>
+            </div>
+          )}
+        </div>
+
+        <div className={styles.fieldWithInline}>
+          <SelectInput
+            label="Market *"
+            value={data.marketId}
+            onChange={set('marketId')}
+          >
+            <option value="">Select market</option>
+            {markets.map(m => <option key={m.ID} value={m.ID}>{m.name}</option>)}
+          </SelectInput>
+          {!showNewMarket ? (
+            <button type="button" className={styles.inlineTrigger} onClick={() => setShowNewMarket(true)}>
+              + NEW MARKET
+            </button>
+          ) : (
+            <div className={styles.miniInline}>
+              <input
+                className={styles.miniInput}
+                value={newMarketName}
+                onChange={e => setNewMarketName(e.target.value)}
+                placeholder="e.g. Match Winner"
+                autoFocus
+                onKeyDown={e => e.key === 'Enter' && handleNewMarket()}
+              />
+              <button type="button" className={styles.miniSave} onClick={handleNewMarket}>✓</button>
+              <button type="button" className={styles.miniCancel} onClick={() => { setShowNewMarket(false); setNewMarketName('') }}>✕</button>
+            </div>
+          )}
+        </div>
+
         <Input label="Pick *" value={data.pick} onChange={set('pick')} placeholder="Home Win" />
         <Input label="Odds *" type="number" step="0.01" min="1" value={data.odds} onChange={set('odds')} placeholder="2.10" />
       </div>
@@ -74,8 +155,7 @@ export default function SelectionForm({ index, data, onChange, onRemove, showRem
           ))}
         </SelectInput>
         {!showNewMatch && (
-          <button type="button" className={styles.inlineTrigger}
-            onClick={() => setShowNewMatch(true)}>+ NEW MATCH</button>
+          <button type="button" className={styles.inlineTrigger} onClick={() => setShowNewMatch(true)}>+ NEW MATCH</button>
         )}
         {showNewMatch && (
           <div className={styles.inlinePanel}>
@@ -102,8 +182,7 @@ export default function SelectionForm({ index, data, onChange, onRemove, showRem
           {allComps.map(c => <option key={c.ID} value={c.ID}>{c.name}</option>)}
         </SelectInput>
         {!showNewComp && !data.matchId && (
-          <button type="button" className={styles.inlineTrigger}
-            onClick={() => setShowNewComp(true)}>+ NEW COMPETITION</button>
+          <button type="button" className={styles.inlineTrigger} onClick={() => setShowNewComp(true)}>+ NEW COMPETITION</button>
         )}
         {showNewComp && (
           <div className={styles.inlinePanel}>

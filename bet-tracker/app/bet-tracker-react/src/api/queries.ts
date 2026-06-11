@@ -1,5 +1,5 @@
 import { apiFetch } from './client'
-import type { User, Bankroll, Bookmaker, Tipster, Team, Competition, Match, Bet } from './types'
+import type { User, Bankroll, Bookmaker, Tipster, Team, Competition, Match, Bet, Sport, Market } from './types'
 
 interface ODataList<T> {
   value: T[]
@@ -50,11 +50,23 @@ export async function fetchMatches(): Promise<Match[]> {
   return res?.value ?? []
 }
 
+// Fetch all sports
+export async function fetchSports(): Promise<Sport[]> {
+  const res = await apiFetch<ODataList<Sport>>('/Sports')
+  return res?.value ?? []
+}
+
+// Fetch all markets
+export async function fetchMarkets(): Promise<Market[]> {
+  const res = await apiFetch<ODataList<Market>>('/Markets')
+  return res?.value ?? []
+}
+
 // Fetch bets, optionally scoped to a specific bankroll
 export async function fetchBets(bankrollId?: string): Promise<Bet[]> {
   const filter = bankrollId ? `&$filter=bankroll_ID eq '${bankrollId}'` : ''
   const res = await apiFetch<ODataList<Bet>>(
-    `/Bets?$expand=selections,bookmaker,tipster&$orderby=placedAt desc${filter}`
+    `/Bets?$expand=selections($expand=sport,market),bookmaker,tipster&$orderby=placedAt desc${filter}`
   )
   return res?.value ?? []
 }
@@ -62,7 +74,7 @@ export async function fetchBets(bankrollId?: string): Promise<Bet[]> {
 // Fetch a single bet with full nested expansion
 export async function fetchBet(id: string): Promise<Bet> {
   const res = await apiFetch<Bet>(
-    `/Bets('${id}')?$expand=selections($expand=match($expand=homeTeam,awayTeam,competition),competition),bookmaker,tipster,bankroll`
+    `/Bets('${id}')?$expand=selections($expand=match($expand=homeTeam,awayTeam,competition),competition,sport,market),bookmaker,tipster,bankroll`
   )
   if (!res) throw new Error(`Bet ${id} not found`)
   return res

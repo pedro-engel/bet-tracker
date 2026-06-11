@@ -62,6 +62,16 @@ entity Teams : cuid {
   name : String(100);
 }
 
+@assert.unique: {name: [name]}
+entity Sports : cuid {
+  name : String(100);
+}
+
+@assert.unique: {name: [name]}
+entity Markets : cuid {
+  name : String(100);
+}
+
 
 /* =======================
    MATCHES
@@ -112,8 +122,8 @@ entity Selections : cuid {
   competition : Association to Competitions;   // set when bet is on a tournament-level market
 
   description : String(200);  // e.g. "Neymar - Top Scorer of Copa do Brasil"
-  sport       : String(50) @mandatory;
-  marketType  : String(50) @mandatory;
+  sport       : Association to Sports;
+  market      : Association to Markets;
   pick        : String(100) @mandatory;
   odds        : Decimal(10,4) @mandatory;
   result      : BetResult default 'PENDING';

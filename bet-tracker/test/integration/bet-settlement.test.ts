@@ -17,6 +17,9 @@ const MATCH_ID_1   = '66666666-0000-0000-0000-000000000001';
 const MATCH_ID_2   = '66666666-0000-0000-0000-000000000002';
 const MATCH_ID_3   = '66666666-0000-0000-0000-000000000003';
 
+const SPORT_ID_FOOTBALL   = 'aaaaaaaa-0000-0000-0000-000000000001';
+const MARKET_MATCH_WINNER = 'bbbbbbbb-0000-0000-0000-000000000001';
+
 describe('updateBetResult action', () => {
   const srv = cds.test(__dirname + '/../..', '--in-memory');
 
@@ -36,9 +39,9 @@ describe('updateBetResult action', () => {
       userID: USER_ID, bankrollID: BANKROLL_ID, tipsterID: TIPSTER_ID, bookmakerID: BOOKMAKER_ID,
       betType: 'MULTIPLE', stake: 30, placedAt: '2026-05-18T10:00:00Z',
       selections: [
-        { matchID: MATCH_ID_1, sport: 'Futebol', marketType: 'Match Winner', pick: 'Team A', odds: 2.00 },
-        { matchID: MATCH_ID_2, sport: 'Futebol', marketType: 'Match Winner', pick: 'Team B', odds: 2.10 },
-        { matchID: MATCH_ID_3, sport: 'Futebol', marketType: 'Match Winner', pick: 'Team C', odds: 1.75 },
+        { matchID: MATCH_ID_1, sportID: SPORT_ID_FOOTBALL, marketID: MARKET_MATCH_WINNER, pick: 'Team A', odds: 2.00 },
+        { matchID: MATCH_ID_2, sportID: SPORT_ID_FOOTBALL, marketID: MARKET_MATCH_WINNER, pick: 'Team B', odds: 2.10 },
+        { matchID: MATCH_ID_3, sportID: SPORT_ID_FOOTBALL, marketID: MARKET_MATCH_WINNER, pick: 'Team C', odds: 1.75 },
       ],
     });
     const selIds = await getSelectionIds(data.ID);
@@ -178,7 +181,7 @@ describe('updateBetResult action', () => {
         userID: USER_ID, bankrollID: BANKROLL_ID, tipsterID: TIPSTER_ID, bookmakerID: BOOKMAKER_ID,
         betType: 'SINGLE', stake, placedAt: '2026-06-01T10:00:00Z',
         selections: [
-          { matchID: MATCH_ID_1, sport: 'Futebol', marketType: 'Match Winner', pick: 'Home', odds },
+          { matchID: MATCH_ID_1, sportID: SPORT_ID_FOOTBALL, marketID: MARKET_MATCH_WINNER, pick: 'Home', odds },
         ],
       });
       const selIds = await getSelectionIds(data.ID);

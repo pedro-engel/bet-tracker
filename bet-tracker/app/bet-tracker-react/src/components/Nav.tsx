@@ -12,6 +12,8 @@ const refLinks = [
   { to: '/tipsters', label: 'TIPSTERS', icon: '◉' },
   { to: '/teams', label: 'TEAMS', icon: '◎' },
   { to: '/competitions', label: 'COMPETITIONS', icon: '◇' },
+  { to: '/sports', label: 'SPORTS', icon: '⊕' },
+  { to: '/markets', label: 'MARKETS', icon: '⊞' },
 ]
 
 // Left sidebar navigation with bankroll switcher, main links, and grouped reference data links

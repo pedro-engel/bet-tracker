@@ -4,8 +4,8 @@ type SelectionInput = {
   matchID?: string;
   competitionID?: string;
   description?: string;
-  sport: string;
-  marketType: string;
+  sportID: string;
+  marketID: string;
   pick: string;
   odds: number;
 };
@@ -21,8 +21,8 @@ const SelectionRepository = {
         match_ID       : s.matchID       ?? null,
         competition_ID : s.competitionID ?? null,
         description    : s.description   ?? null,
-        sport          : s.sport,
-        marketType     : s.marketType,
+        sport_ID       : s.sportID,
+        market_ID      : s.marketID,
         pick           : s.pick,
         odds           : s.odds,
       }))

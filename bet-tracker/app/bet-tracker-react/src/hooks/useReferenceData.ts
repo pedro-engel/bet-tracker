@@ -5,6 +5,8 @@ import {
   fetchTeams,
   fetchCompetitions,
   fetchMatches,
+  fetchSports,
+  fetchMarkets,
 } from '../api/queries'
 
 const STALE = 5 * 60 * 1000
@@ -41,18 +43,34 @@ export function useReferenceData() {
     staleTime: STALE,
   })
 
+  const sports = useQuery({
+    queryKey: ['sports'],
+    queryFn: fetchSports,
+    staleTime: STALE,
+  })
+
+  const markets = useQuery({
+    queryKey: ['markets'],
+    queryFn: fetchMarkets,
+    staleTime: STALE,
+  })
+
   return {
     bookmakers: bookmakers.data ?? [],
     tipsters: tipsters.data ?? [],
     teams: teams.data ?? [],
     competitions: competitions.data ?? [],
     matches: matches.data ?? [],
+    sports: sports.data ?? [],
+    markets: markets.data ?? [],
     isLoading:
       bookmakers.isLoading ||
       tipsters.isLoading ||
       teams.isLoading ||
       competitions.isLoading ||
-      matches.isLoading,
+      matches.isLoading ||
+      sports.isLoading ||
+      markets.isLoading,
   }
 }
 

@@ -6,8 +6,8 @@ type SelectionInput = {
   matchID?: string;
   competitionID?: string;
   description?: string;
-  sport: string;
-  marketType: string;
+  sportID: string;
+  marketID: string;
   pick: string;
   odds: number;
 };

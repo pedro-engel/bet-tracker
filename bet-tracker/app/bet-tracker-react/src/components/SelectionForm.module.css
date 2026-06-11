@@ -69,3 +69,52 @@
   border-radius: 3px;
   padding: 12px;
 }
+
+.fieldWithInline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.miniInline {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.miniInput {
+  flex: 1;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 4px 8px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.miniInput:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.miniSave {
+  background: var(--accent);
+  border: none;
+  border-radius: 3px;
+  color: var(--bg-base);
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 4px 8px;
+  font-weight: 600;
+}
+
+.miniCancel {
+  background: none;
+  border: 1px solid var(--border-active);
+  border-radius: 3px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 4px 8px;
+}

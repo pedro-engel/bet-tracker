@@ -8,6 +8,8 @@ import type {
   Team,
   Competition,
   Match,
+  Sport,
+  Market,
   CreateBetPayload,
   UpdateBetResultPayload,
 } from './types'
@@ -171,5 +173,41 @@ export async function patchCompetition(id: string, data: { name?: string; sport?
   await apiFetch(`/Competitions('${id}')`, {
     method: 'PATCH',
     body: JSON.stringify(data),
+  })
+}
+
+// Create a new sport
+export async function postSport(name: string): Promise<Sport> {
+  const res = await apiFetch<Sport>('/Sports', {
+    method: 'POST',
+    body: JSON.stringify({ name }),
+  })
+  if (!res) throw new Error('postSport returned no data')
+  return res
+}
+
+// Create a new market
+export async function postMarket(name: string): Promise<Market> {
+  const res = await apiFetch<Market>('/Markets', {
+    method: 'POST',
+    body: JSON.stringify({ name }),
+  })
+  if (!res) throw new Error('postMarket returned no data')
+  return res
+}
+
+// Update a sport's name
+export async function patchSport(id: string, name: string): Promise<void> {
+  await apiFetch(`/Sports('${id}')`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  })
+}
+
+// Update a market's name
+export async function patchMarket(id: string, name: string): Promise<void> {
+  await apiFetch(`/Markets('${id}')`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
   })
 }

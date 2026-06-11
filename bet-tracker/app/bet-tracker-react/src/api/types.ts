@@ -31,6 +31,16 @@ export interface Team {
   name: string
 }
 
+export interface Sport {
+  ID: string
+  name: string
+}
+
+export interface Market {
+  ID: string
+  name: string
+}
+
 export interface Competition {
   ID: string
   name: string
@@ -55,8 +65,10 @@ export interface Selection {
   match_ID?: string
   competition_ID?: string
   description?: string
-  sport: string
-  marketType: string
+  sport_ID?: string
+  sport?: Sport
+  market_ID?: string
+  market?: Market
   pick: string
   odds: number
   result: BetResult
@@ -97,8 +109,8 @@ export interface CreateBetPayload {
     matchID?: string
     competitionID?: string
     description?: string
-    sport: string
-    marketType: string
+    sportID: string
+    marketID: string
     pick: string
     odds: number
   }>
