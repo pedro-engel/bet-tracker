@@ -55,6 +55,11 @@
   color: var(--text-primary);
 }
 
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
 .changeBtn {
   font-family: var(--font-ui);
   font-size: 0.65rem;
@@ -71,5 +76,24 @@
 
 .changeBtn:hover {
   color: var(--accent-dim);
+  text-decoration: underline;
+}
+
+.settingsBtn {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition: color 0.15s;
+}
+
+.settingsBtn:hover {
+  color: var(--text-secondary);
   text-decoration: underline;
 }

@@ -41,35 +41,41 @@ entity Bankrolls : cuid, managed {
   bets           : Composition of many Bets on bets.bankroll = $self;
 }
 
-@assert.unique: {name: [name]}
+@assert.unique: {namePerBankroll: [bankroll, name]}
 entity Tipsters : cuid {
-  name : String(100);
+  bankroll : Association to Bankrolls;
+  name     : String(100);
 }
 
-@assert.unique: {name: [name]}
+@assert.unique: {namePerBankroll: [bankroll, name]}
 entity Bookmakers : cuid {
-  name : String(100);
+  bankroll : Association to Bankrolls;
+  name     : String(100);
 }
 
 entity Competitions : cuid {
-  name    : String(100);
-  sport   : String(50);
-  country : String(50);
+  bankroll : Association to Bankrolls;
+  name     : String(100);
+  sport    : String(50);
+  country  : String(50);
 }
 
-@assert.unique: {name: [name]}
+@assert.unique: {namePerBankroll: [bankroll, name]}
 entity Teams : cuid {
-  name : String(100);
+  bankroll : Association to Bankrolls;
+  name     : String(100);
 }
 
-@assert.unique: {name: [name]}
+@assert.unique: {namePerBankroll: [bankroll, name]}
 entity Sports : cuid {
-  name : String(100);
+  bankroll : Association to Bankrolls;
+  name     : String(100);
 }
 
-@assert.unique: {name: [name]}
+@assert.unique: {namePerBankroll: [bankroll, name]}
 entity Markets : cuid {
-  name : String(100);
+  bankroll : Association to Bankrolls;
+  name     : String(100);
 }
 
 
@@ -78,6 +84,7 @@ entity Markets : cuid {
    ======================= */
 
 entity Matches : cuid {
+  bankroll    : Association to Bankrolls;
   homeTeam    : Association to Teams;
   awayTeam    : Association to Teams;
   competition : Association to Competitions;

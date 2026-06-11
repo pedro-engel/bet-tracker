@@ -35,7 +35,7 @@ export default function CreateBet() {
   const navigate = useNavigate()
   const { userId } = useUser()
   const { activeBankroll } = useBankroll()
-  const { bookmakers: remoteBookmakers, tipsters: remoteTipsters } = useReferenceData()
+  const { bookmakers: remoteBookmakers, tipsters: remoteTipsters } = useReferenceData(activeBankroll?.ID)
   const createBetMutation = useCreateBet()
   const postBookmaker = usePostBookmaker()
   const postTipster = usePostTipster()
@@ -150,7 +150,7 @@ export default function CreateBet() {
                           e.preventDefault()
                           const val = (e.target as HTMLInputElement).value.trim()
                           if (!val) return
-                          const bk = await postBookmaker.mutateAsync(val)
+                          const bk = await postBookmaker.mutateAsync({ name: val, bankrollId: activeBankroll!.ID })
                           setBookmakerId(bk.ID)
                           close()
                         }
@@ -179,7 +179,7 @@ export default function CreateBet() {
                           e.preventDefault()
                           const val = (e.target as HTMLInputElement).value.trim()
                           if (!val) return
-                          const tp = await postTipster.mutateAsync(val)
+                          const tp = await postTipster.mutateAsync({ name: val, bankrollId: activeBankroll!.ID })
                           setTipsterId(tp.ID)
                           close()
                         }

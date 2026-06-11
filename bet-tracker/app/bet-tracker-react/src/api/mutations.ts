@@ -71,30 +71,30 @@ export async function deleteSelection(id: string): Promise<void> {
 }
 
 // Create a new bookmaker inline
-export async function postBookmaker(name: string): Promise<Bookmaker> {
+export async function postBookmaker(name: string, bankrollId: string): Promise<Bookmaker> {
   const res = await apiFetch<Bookmaker>('/Bookmakers', {
     method: 'POST',
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, bankroll_ID: bankrollId }),
   })
   if (!res) throw new Error('postBookmaker returned no data')
   return res
 }
 
 // Create a new tipster inline
-export async function postTipster(name: string): Promise<Tipster> {
+export async function postTipster(name: string, bankrollId: string): Promise<Tipster> {
   const res = await apiFetch<Tipster>('/Tipsters', {
     method: 'POST',
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, bankroll_ID: bankrollId }),
   })
   if (!res) throw new Error('postTipster returned no data')
   return res
 }
 
 // Create a new team inline
-export async function postTeam(name: string): Promise<Team> {
+export async function postTeam(name: string, bankrollId: string): Promise<Team> {
   const res = await apiFetch<Team>('/Teams', {
     method: 'POST',
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, bankroll_ID: bankrollId }),
   })
   if (!res) throw new Error('postTeam returned no data')
   return res
@@ -105,10 +105,11 @@ export async function postCompetition(data: {
   name: string
   sport: string
   country: string
+  bankrollId: string
 }): Promise<Competition> {
   const res = await apiFetch<Competition>('/Competitions', {
     method: 'POST',
-    body: JSON.stringify(data),
+    body: JSON.stringify({ name: data.name, sport: data.sport, country: data.country, bankroll_ID: data.bankrollId }),
   })
   if (!res) throw new Error('postCompetition returned no data')
   return res
@@ -120,10 +121,17 @@ export async function postMatch(data: {
   awayTeam_ID: string
   competition_ID: string
   startTime: string
+  bankrollId: string
 }): Promise<Match> {
   const res = await apiFetch<Match>('/Matches', {
     method: 'POST',
-    body: JSON.stringify(data),
+    body: JSON.stringify({
+      homeTeam_ID: data.homeTeam_ID,
+      awayTeam_ID: data.awayTeam_ID,
+      competition_ID: data.competition_ID,
+      startTime: data.startTime,
+      bankroll_ID: data.bankrollId,
+    }),
   })
   if (!res) throw new Error('postMatch returned no data')
   return res
@@ -177,20 +185,20 @@ export async function patchCompetition(id: string, data: { name?: string; sport?
 }
 
 // Create a new sport
-export async function postSport(name: string): Promise<Sport> {
+export async function postSport(name: string, bankrollId: string): Promise<Sport> {
   const res = await apiFetch<Sport>('/Sports', {
     method: 'POST',
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, bankroll_ID: bankrollId }),
   })
   if (!res) throw new Error('postSport returned no data')
   return res
 }
 
 // Create a new market
-export async function postMarket(name: string): Promise<Market> {
+export async function postMarket(name: string, bankrollId: string): Promise<Market> {
   const res = await apiFetch<Market>('/Markets', {
     method: 'POST',
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, bankroll_ID: bankrollId }),
   })
   if (!res) throw new Error('postMarket returned no data')
   return res
@@ -209,5 +217,13 @@ export async function patchMarket(id: string, name: string): Promise<void> {
   await apiFetch(`/Markets('${id}')`, {
     method: 'PATCH',
     body: JSON.stringify({ name }),
+  })
+}
+
+// Update bankroll settings
+export async function patchBankroll(id: string, data: { name?: string; currency?: string; initialCapital?: number }): Promise<void> {
+  await apiFetch(`/Bankrolls('${id}')`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
   })
 }

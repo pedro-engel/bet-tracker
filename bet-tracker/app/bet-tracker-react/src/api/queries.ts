@@ -23,42 +23,49 @@ export async function fetchBankrolls(userId: string): Promise<Bankroll[]> {
   return res?.value ?? []
 }
 
-export async function fetchBookmakers(): Promise<Bookmaker[]> {
-  const res = await apiFetch<ODataList<Bookmaker>>('/Bookmakers')
+export async function fetchBookmakers(bankrollId?: string): Promise<Bookmaker[]> {
+  const filter = bankrollId ? `?$filter=bankroll_ID eq '${bankrollId}'` : ''
+  const res = await apiFetch<ODataList<Bookmaker>>(`/Bookmakers${filter}`)
   return res?.value ?? []
 }
 
-export async function fetchTipsters(): Promise<Tipster[]> {
-  const res = await apiFetch<ODataList<Tipster>>('/Tipsters')
+export async function fetchTipsters(bankrollId?: string): Promise<Tipster[]> {
+  const filter = bankrollId ? `?$filter=bankroll_ID eq '${bankrollId}'` : ''
+  const res = await apiFetch<ODataList<Tipster>>(`/Tipsters${filter}`)
   return res?.value ?? []
 }
 
-export async function fetchTeams(): Promise<Team[]> {
-  const res = await apiFetch<ODataList<Team>>('/Teams')
+export async function fetchTeams(bankrollId?: string): Promise<Team[]> {
+  const filter = bankrollId ? `?$filter=bankroll_ID eq '${bankrollId}'` : ''
+  const res = await apiFetch<ODataList<Team>>(`/Teams${filter}`)
   return res?.value ?? []
 }
 
-export async function fetchCompetitions(): Promise<Competition[]> {
-  const res = await apiFetch<ODataList<Competition>>('/Competitions')
+export async function fetchCompetitions(bankrollId?: string): Promise<Competition[]> {
+  const filter = bankrollId ? `?$filter=bankroll_ID eq '${bankrollId}'` : ''
+  const res = await apiFetch<ODataList<Competition>>(`/Competitions${filter}`)
   return res?.value ?? []
 }
 
-export async function fetchMatches(): Promise<Match[]> {
+export async function fetchMatches(bankrollId?: string): Promise<Match[]> {
+  const filter = bankrollId ? `&$filter=bankroll_ID eq '${bankrollId}'` : ''
   const res = await apiFetch<ODataList<Match>>(
-    '/Matches?$expand=homeTeam,awayTeam,competition'
+    `/Matches?$expand=homeTeam,awayTeam,competition${filter}`
   )
   return res?.value ?? []
 }
 
 // Fetch all sports
-export async function fetchSports(): Promise<Sport[]> {
-  const res = await apiFetch<ODataList<Sport>>('/Sports')
+export async function fetchSports(bankrollId?: string): Promise<Sport[]> {
+  const filter = bankrollId ? `?$filter=bankroll_ID eq '${bankrollId}'` : ''
+  const res = await apiFetch<ODataList<Sport>>(`/Sports${filter}`)
   return res?.value ?? []
 }
 
 // Fetch all markets
-export async function fetchMarkets(): Promise<Market[]> {
-  const res = await apiFetch<ODataList<Market>>('/Markets')
+export async function fetchMarkets(bankrollId?: string): Promise<Market[]> {
+  const filter = bankrollId ? `?$filter=bankroll_ID eq '${bankrollId}'` : ''
+  const res = await apiFetch<ODataList<Market>>(`/Markets${filter}`)
   return res?.value ?? []
 }
 

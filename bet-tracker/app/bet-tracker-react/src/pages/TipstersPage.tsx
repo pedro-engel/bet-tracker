@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { usePostTipster, usePatchTipster } from '../hooks/useMutations'
+import { useBankroll } from '../context/BankrollContext'
 import type { Tipster } from '../api/types'
 import Input from '../components/Input'
 import Button from '../components/Button'
 import styles from './ReferencePage.module.css'
 
 // Modal for creating or editing a tipster by name
-function TipsterModal({ item, onClose }: { item: Tipster | null; onClose: () => void }) {
+function TipsterModal({ item, bankrollId, onClose }: { item: Tipster | null; bankrollId: string; onClose: () => void }) {
   const [name, setName] = useState(item?.name ?? '')
   const [error, setError] = useState('')
   const create = usePostTipster()
@@ -20,9 +21,9 @@ function TipsterModal({ item, onClose }: { item: Tipster | null; onClose: () => 
     setError('')
     try {
       if (item) {
-        await patch.mutateAsync({ id: item.ID, name: name.trim() })
+        await patch.mutateAsync({ id: item.ID, name: name.trim(), bankrollId })
       } else {
-        await create.mutateAsync(name.trim())
+        await create.mutateAsync({ name: name.trim(), bankrollId })
       }
       onClose()
     } catch (e) {
@@ -69,7 +70,8 @@ function TipsterModal({ item, onClose }: { item: Tipster | null; onClose: () => 
 
 // Tipsters reference page — list with click-to-edit
 export default function TipstersPage() {
-  const { tipsters, isLoading } = useReferenceData()
+  const { activeBankroll } = useBankroll()
+  const { tipsters, isLoading } = useReferenceData(activeBankroll?.ID)
   const [editing, setEditing] = useState<Tipster | null | undefined>(undefined)
   // undefined = modal closed, null = create mode, Tipster = edit mode
 
@@ -109,7 +111,7 @@ export default function TipstersPage() {
       </div>
 
       {editing !== undefined && (
-        <TipsterModal item={editing} onClose={() => setEditing(undefined)} />
+        <TipsterModal item={editing} bankrollId={activeBankroll?.ID ?? ''} onClose={() => setEditing(undefined)} />
       )}
     </div>
   )

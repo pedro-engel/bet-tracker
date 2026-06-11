@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { usePostCompetition } from '../hooks/useMutations'
+import { useBankroll } from '../context/BankrollContext'
 import Input from './Input'
 import Button from './Button'
 import styles from './InlineEntityForm.module.css'
@@ -13,6 +14,7 @@ interface Props {
 export default function InlineCompetitionForm({ onCreated, onCancel }: Props) {
   const [form, setForm] = useState({ name: '', sport: '', country: '' })
   const mutation = usePostCompetition()
+  const { activeBankroll } = useBankroll()
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm(prev => ({ ...prev, [k]: e.target.value }))
@@ -23,6 +25,7 @@ export default function InlineCompetitionForm({ onCreated, onCancel }: Props) {
       name: form.name.trim(),
       sport: form.sport.trim(),
       country: form.country.trim(),
+      bankrollId: activeBankroll!.ID,
     })
     onCreated(comp.ID, comp.name)
   }

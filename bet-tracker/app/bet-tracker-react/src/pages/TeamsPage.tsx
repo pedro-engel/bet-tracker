@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { usePostTeam, usePatchTeam } from '../hooks/useMutations'
+import { useBankroll } from '../context/BankrollContext'
 import type { Team } from '../api/types'
 import Input from '../components/Input'
 import Button from '../components/Button'
 import styles from './ReferencePage.module.css'
 
-function TeamModal({ item, onClose }: { item: Team | null; onClose: () => void }) {
+function TeamModal({ item, bankrollId, onClose }: { item: Team | null; bankrollId: string; onClose: () => void }) {
   const [name, setName] = useState(item?.name ?? '')
   const [error, setError] = useState('')
   const create = usePostTeam()
@@ -20,9 +21,9 @@ function TeamModal({ item, onClose }: { item: Team | null; onClose: () => void }
     setError('')
     try {
       if (item) {
-        await patch.mutateAsync({ id: item.ID, name: name.trim() })
+        await patch.mutateAsync({ id: item.ID, name: name.trim(), bankrollId })
       } else {
-        await create.mutateAsync(name.trim())
+        await create.mutateAsync({ name: name.trim(), bankrollId })
       }
       onClose()
     } catch (e) {
@@ -69,7 +70,8 @@ function TeamModal({ item, onClose }: { item: Team | null; onClose: () => void }
 
 // Teams reference page — list with click-to-edit
 export default function TeamsPage() {
-  const { teams, isLoading } = useReferenceData()
+  const { activeBankroll } = useBankroll()
+  const { teams, isLoading } = useReferenceData(activeBankroll?.ID)
   const [editing, setEditing] = useState<Team | null | undefined>(undefined)
 
   return (
@@ -108,7 +110,7 @@ export default function TeamsPage() {
       </div>
 
       {editing !== undefined && (
-        <TeamModal item={editing} onClose={() => setEditing(undefined)} />
+        <TeamModal item={editing} bankrollId={activeBankroll?.ID ?? ''} onClose={() => setEditing(undefined)} />
       )}
     </div>
   )

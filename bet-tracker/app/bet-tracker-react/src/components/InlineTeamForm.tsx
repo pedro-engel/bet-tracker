@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { usePostTeam } from '../hooks/useMutations'
+import { useBankroll } from '../context/BankrollContext'
 import Input from './Input'
 import Button from './Button'
 import styles from './InlineEntityForm.module.css'
@@ -13,10 +14,11 @@ interface Props {
 export default function InlineTeamForm({ onCreated, onCancel }: Props) {
   const [name, setName] = useState('')
   const mutation = usePostTeam()
+  const { activeBankroll } = useBankroll()
 
   const submit = async () => {
     if (!name.trim()) return
-    const team = await mutation.mutateAsync(name.trim())
+    const team = await mutation.mutateAsync({ name: name.trim(), bankrollId: activeBankroll!.ID })
     onCreated(team.ID, team.name)
   }
 

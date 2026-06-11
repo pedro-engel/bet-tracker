@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { useBankroll } from '../context/BankrollContext'
+import BankrollSettingsModal from './BankrollSettingsModal'
 import styles from './BankrollSwitcher.module.css'
 
-// Shows the active bankroll name and a button to switch to a different one
+// Shows the active bankroll name and buttons to switch or edit it
 export default function BankrollSwitcher() {
   const { activeBankroll, setActiveBankroll } = useBankroll()
+  const [showSettings, setShowSettings] = useState(false)
 
   if (!activeBankroll) return null
 
@@ -21,13 +24,15 @@ export default function BankrollSwitcher() {
           )}
         </div>
       </div>
-      <button
-        className={styles.changeBtn}
-        onClick={() => setActiveBankroll(null)}
-        title="Switch bankroll"
-      >
-        [CHANGE]
-      </button>
+      <div className={styles.actions}>
+        <button className={styles.changeBtn} onClick={() => setActiveBankroll(null)}>
+          [CHANGE]
+        </button>
+        <button className={styles.settingsBtn} onClick={() => setShowSettings(true)}>
+          [SETTINGS]
+        </button>
+      </div>
+      {showSettings && <BankrollSettingsModal onClose={() => setShowSettings(false)} />}
     </div>
   )
 }

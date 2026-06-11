@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { usePostCompetition, usePatchCompetition } from '../hooks/useMutations'
+import { useBankroll } from '../context/BankrollContext'
 import type { Competition } from '../api/types'
 import Input from '../components/Input'
 import Button from '../components/Button'
 import styles from './ReferencePage.module.css'
 
-function CompetitionModal({ item, onClose }: { item: Competition | null; onClose: () => void }) {
+function CompetitionModal({ item, bankrollId, onClose }: { item: Competition | null; bankrollId: string; onClose: () => void }) {
   const [name, setName] = useState(item?.name ?? '')
   const [sport, setSport] = useState(item?.sport ?? '')
   const [country, setCountry] = useState(item?.country ?? '')
@@ -22,9 +23,9 @@ function CompetitionModal({ item, onClose }: { item: Competition | null; onClose
     setError('')
     try {
       if (item) {
-        await patch.mutateAsync({ id: item.ID, data: { name: name.trim(), sport: sport.trim(), country: country.trim() } })
+        await patch.mutateAsync({ id: item.ID, data: { name: name.trim(), sport: sport.trim(), country: country.trim() }, bankrollId })
       } else {
-        await create.mutateAsync({ name: name.trim(), sport: sport.trim(), country: country.trim() })
+        await create.mutateAsync({ name: name.trim(), sport: sport.trim(), country: country.trim(), bankrollId })
       }
       onClose()
     } catch (e) {
@@ -73,7 +74,8 @@ function CompetitionModal({ item, onClose }: { item: Competition | null; onClose
 
 // Competitions reference page — list with click-to-edit
 export default function CompetitionsPage() {
-  const { competitions, isLoading } = useReferenceData()
+  const { activeBankroll } = useBankroll()
+  const { competitions, isLoading } = useReferenceData(activeBankroll?.ID)
   const [editing, setEditing] = useState<Competition | null | undefined>(undefined)
 
   // Column layout: name takes remaining space, fixed widths for sport/country
@@ -119,7 +121,7 @@ export default function CompetitionsPage() {
       </div>
 
       {editing !== undefined && (
-        <CompetitionModal item={editing} onClose={() => setEditing(undefined)} />
+        <CompetitionModal item={editing} bankrollId={activeBankroll?.ID ?? ''} onClose={() => setEditing(undefined)} />
       )}
     </div>
   )

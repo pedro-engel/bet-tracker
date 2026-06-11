@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { usePostSport, usePatchSport } from '../hooks/useMutations'
+import { useBankroll } from '../context/BankrollContext'
 import type { Sport } from '../api/types'
 import Input from '../components/Input'
 import Button from '../components/Button'
 import styles from './ReferencePage.module.css'
 
 // Modal for creating or editing a sport
-function SportModal({ item, onClose }: { item: Sport | null; onClose: () => void }) {
+function SportModal({ item, bankrollId, onClose }: { item: Sport | null; bankrollId: string; onClose: () => void }) {
   const [name, setName] = useState(item?.name ?? '')
   const [error, setError] = useState('')
   const create = usePostSport()
@@ -21,9 +22,9 @@ function SportModal({ item, onClose }: { item: Sport | null; onClose: () => void
     setError('')
     try {
       if (item) {
-        await patch.mutateAsync({ id: item.ID, name: name.trim() })
+        await patch.mutateAsync({ id: item.ID, name: name.trim(), bankrollId })
       } else {
-        await create.mutateAsync(name.trim())
+        await create.mutateAsync({ name: name.trim(), bankrollId })
       }
       onClose()
     } catch (e) {
@@ -63,7 +64,8 @@ function SportModal({ item, onClose }: { item: Sport | null; onClose: () => void
 
 // Reference page listing all sports with click-to-edit and new sport creation
 export default function SportsPage() {
-  const { sports, isLoading } = useReferenceData()
+  const { activeBankroll } = useBankroll()
+  const { sports, isLoading } = useReferenceData(activeBankroll?.ID)
   const [editing, setEditing] = useState<Sport | null | undefined>(undefined)
 
   return (
@@ -91,7 +93,7 @@ export default function SportsPage() {
           ))
         )}
       </div>
-      {editing !== undefined && <SportModal item={editing} onClose={() => setEditing(undefined)} />}
+      {editing !== undefined && <SportModal item={editing} bankrollId={activeBankroll?.ID ?? ''} onClose={() => setEditing(undefined)} />}
     </div>
   )
 }

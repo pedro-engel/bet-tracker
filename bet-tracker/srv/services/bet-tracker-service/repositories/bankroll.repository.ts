@@ -32,6 +32,11 @@ const BankrollRepository = {
     const newCapital = Number(bankroll.currentCapital ?? 0) + delta;
     await UPDATE(Bankrolls).set({ currentCapital: newCapital }).where({ ID: bankrollId });
   },
+
+  // Updates bankroll settings (name, currency, initialCapital)
+  async updateBankroll(id: string, data: { name?: string; currency?: string; initialCapital?: number }): Promise<void> {
+    await UPDATE(Bankrolls).set(data).where({ ID: id });
+  },
 };
 
 export { BankrollRepository };

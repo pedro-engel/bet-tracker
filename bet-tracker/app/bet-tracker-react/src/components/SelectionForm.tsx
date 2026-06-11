@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Match, Competition } from '../api/types'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { usePostSport, usePostMarket } from '../hooks/useMutations'
+import { useBankroll } from '../context/BankrollContext'
 import Input from './Input'
 import SelectInput from './SelectInput'
 import Button from './Button'
@@ -29,7 +30,8 @@ interface Props {
 
 // Single selection form card with sport/market dropdowns and inline match/competition creation
 export default function SelectionForm({ index, data, onChange, onRemove, showRemove }: Props) {
-  const { matches, competitions, sports, markets } = useReferenceData()
+  const { activeBankroll } = useBankroll()
+  const { matches, competitions, sports, markets } = useReferenceData(activeBankroll?.ID)
   const postSport = usePostSport()
   const postMarket = usePostMarket()
   const [localMatches, setLocalMatches] = useState<Match[]>([])
@@ -50,7 +52,7 @@ export default function SelectionForm({ index, data, onChange, onRemove, showRem
   // Save a new sport inline and pre-select it
   const handleNewSport = async () => {
     if (!newSportName.trim()) return
-    const s = await postSport.mutateAsync(newSportName.trim())
+    const s = await postSport.mutateAsync({ name: newSportName.trim(), bankrollId: activeBankroll!.ID })
     onChange({ ...data, sportId: s.ID })
     setNewSportName('')
     setShowNewSport(false)
@@ -59,7 +61,7 @@ export default function SelectionForm({ index, data, onChange, onRemove, showRem
   // Save a new market inline and pre-select it
   const handleNewMarket = async () => {
     if (!newMarketName.trim()) return
-    const m = await postMarket.mutateAsync(newMarketName.trim())
+    const m = await postMarket.mutateAsync({ name: newMarketName.trim(), bankrollId: activeBankroll!.ID })
     onChange({ ...data, marketId: m.ID })
     setNewMarketName('')
     setShowNewMarket(false)

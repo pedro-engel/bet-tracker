@@ -11,48 +11,57 @@ import {
 
 const STALE = 5 * 60 * 1000
 
-// Loads all reference lookup data in parallel, 5-minute cache
-export function useReferenceData() {
+// Loads all reference data scoped to the active bankroll
+export function useReferenceData(bankrollId?: string) {
+  const enabled = !!bankrollId
+
   const bookmakers = useQuery({
-    queryKey: ['bookmakers'],
-    queryFn: fetchBookmakers,
+    queryKey: ['bookmakers', bankrollId],
+    queryFn: () => fetchBookmakers(bankrollId),
     staleTime: STALE,
+    enabled,
   })
 
   const tipsters = useQuery({
-    queryKey: ['tipsters'],
-    queryFn: fetchTipsters,
+    queryKey: ['tipsters', bankrollId],
+    queryFn: () => fetchTipsters(bankrollId),
     staleTime: STALE,
+    enabled,
   })
 
   const teams = useQuery({
-    queryKey: ['teams'],
-    queryFn: fetchTeams,
+    queryKey: ['teams', bankrollId],
+    queryFn: () => fetchTeams(bankrollId),
     staleTime: STALE,
+    enabled,
   })
 
   const competitions = useQuery({
-    queryKey: ['competitions'],
-    queryFn: fetchCompetitions,
+    queryKey: ['competitions', bankrollId],
+    queryFn: () => fetchCompetitions(bankrollId),
     staleTime: STALE,
+    enabled,
   })
 
   const matches = useQuery({
-    queryKey: ['matches'],
-    queryFn: fetchMatches,
+    queryKey: ['matches', bankrollId],
+    queryFn: () => fetchMatches(bankrollId),
     staleTime: STALE,
+    enabled,
   })
 
   const sports = useQuery({
-    queryKey: ['sports'],
-    queryFn: fetchSports,
+    queryKey: ['sports', bankrollId],
+    queryFn: () => fetchSports(bankrollId),
     staleTime: STALE,
+    enabled,
   })
 
   const markets = useQuery({
-    queryKey: ['markets'],
-    queryFn: fetchMarkets,
+    queryKey: ['markets', bankrollId],
+    queryFn: () => fetchMarkets(bankrollId),
     staleTime: STALE,
+    enabled,
   })
 
   return {
@@ -74,14 +83,14 @@ export function useReferenceData() {
   }
 }
 
-// Hook to get queryClient for manual invalidations
-export function useRefDataInvalidator() {
+// Hook to get queryClient for manual invalidations (pass bankrollId to scope correctly)
+export function useRefDataInvalidator(bankrollId?: string) {
   const queryClient = useQueryClient()
   return {
-    invalidateBookmakers: () => queryClient.invalidateQueries({ queryKey: ['bookmakers'] }),
-    invalidateTipsters: () => queryClient.invalidateQueries({ queryKey: ['tipsters'] }),
-    invalidateTeams: () => queryClient.invalidateQueries({ queryKey: ['teams'] }),
-    invalidateCompetitions: () => queryClient.invalidateQueries({ queryKey: ['competitions'] }),
-    invalidateMatches: () => queryClient.invalidateQueries({ queryKey: ['matches'] }),
+    invalidateBookmakers: () => queryClient.invalidateQueries({ queryKey: ['bookmakers', bankrollId] }),
+    invalidateTipsters: () => queryClient.invalidateQueries({ queryKey: ['tipsters', bankrollId] }),
+    invalidateTeams: () => queryClient.invalidateQueries({ queryKey: ['teams', bankrollId] }),
+    invalidateCompetitions: () => queryClient.invalidateQueries({ queryKey: ['competitions', bankrollId] }),
+    invalidateMatches: () => queryClient.invalidateQueries({ queryKey: ['matches', bankrollId] }),
   }
 }

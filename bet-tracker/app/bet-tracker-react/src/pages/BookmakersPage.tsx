@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { usePostBookmaker, usePatchBookmaker } from '../hooks/useMutations'
+import { useBankroll } from '../context/BankrollContext'
 import type { Bookmaker } from '../api/types'
 import Input from '../components/Input'
 import Button from '../components/Button'
@@ -10,9 +11,11 @@ import styles from './ReferencePage.module.css'
 // Modal for creating or editing a bookmaker by name
 function BookmakerModal({
   item,
+  bankrollId,
   onClose,
 }: {
   item: Bookmaker | null  // null = create mode
+  bankrollId: string
   onClose: () => void
 }) {
   const [name, setName] = useState(item?.name ?? '')
@@ -26,9 +29,9 @@ function BookmakerModal({
     setError('')
     try {
       if (item) {
-        await patch.mutateAsync({ id: item.ID, name: name.trim() })
+        await patch.mutateAsync({ id: item.ID, name: name.trim(), bankrollId })
       } else {
-        await create.mutateAsync(name.trim())
+        await create.mutateAsync({ name: name.trim(), bankrollId })
       }
       onClose()
     } catch (e) {
@@ -75,7 +78,8 @@ function BookmakerModal({
 
 // Bookmakers reference page — list with click-to-edit
 export default function BookmakersPage() {
-  const { bookmakers, isLoading } = useReferenceData()
+  const { activeBankroll } = useBankroll()
+  const { bookmakers, isLoading } = useReferenceData(activeBankroll?.ID)
   const [editing, setEditing] = useState<Bookmaker | null | undefined>(undefined)
   // undefined = modal closed, null = create mode, Bookmaker = edit mode
 
@@ -115,7 +119,7 @@ export default function BookmakersPage() {
       </div>
 
       {editing !== undefined && (
-        <BookmakerModal item={editing} onClose={() => setEditing(undefined)} />
+        <BookmakerModal item={editing} bankrollId={activeBankroll?.ID ?? ''} onClose={() => setEditing(undefined)} />
       )}
     </div>
   )

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Team, Competition, Match } from '../api/types'
 import { usePostMatch } from '../hooks/useMutations'
 import { useReferenceData } from '../hooks/useReferenceData'
+import { useBankroll } from '../context/BankrollContext'
 import Input from './Input'
 import SelectInput from './SelectInput'
 import Button from './Button'
@@ -16,7 +17,8 @@ interface Props {
 
 // Inline form to create a new match with nested inline team/competition creation
 export default function InlineMatchForm({ onCreated, onCancel }: Props) {
-  const { teams, competitions } = useReferenceData()
+  const { activeBankroll } = useBankroll()
+  const { teams, competitions } = useReferenceData(activeBankroll?.ID)
   const mutation = usePostMatch()
 
   const [homeTeamId, setHomeTeamId] = useState('')
@@ -39,6 +41,7 @@ export default function InlineMatchForm({ onCreated, onCancel }: Props) {
       awayTeam_ID: awayTeamId,
       competition_ID: competitionId,
       startTime,
+      bankrollId: activeBankroll!.ID,
     })
     onCreated(match)
   }

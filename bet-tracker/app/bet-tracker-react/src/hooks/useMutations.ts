@@ -20,6 +20,7 @@ import {
   postMarket,
   patchSport,
   patchMarket,
+  patchBankroll,
 } from '../api/mutations'
 
 // All write mutations with automatic cache invalidation on success
@@ -68,40 +69,40 @@ export function useDeleteSelection() {
 export function usePostBookmaker() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: postBookmaker,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['bookmakers'] }),
+    mutationFn: ({ name, bankrollId }: { name: string; bankrollId: string }) => postBookmaker(name, bankrollId),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['bookmakers', vars.bankrollId] }),
   })
 }
 
 export function usePostTipster() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: postTipster,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['tipsters'] }),
+    mutationFn: ({ name, bankrollId }: { name: string; bankrollId: string }) => postTipster(name, bankrollId),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['tipsters', vars.bankrollId] }),
   })
 }
 
 export function usePostTeam() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: postTeam,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['teams'] }),
+    mutationFn: ({ name, bankrollId }: { name: string; bankrollId: string }) => postTeam(name, bankrollId),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['teams', vars.bankrollId] }),
   })
 }
 
 export function usePostCompetition() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: postCompetition,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['competitions'] }),
+    mutationFn: (data: { name: string; sport: string; country: string; bankrollId: string }) => postCompetition(data),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['competitions', vars.bankrollId] }),
   })
 }
 
 export function usePostMatch() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: postMatch,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['matches'] }),
+    mutationFn: (data: { homeTeam_ID: string; awayTeam_ID: string; competition_ID: string; startTime: string; bankrollId: string }) => postMatch(data),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['matches', vars.bankrollId] }),
   })
 }
 
@@ -117,8 +118,8 @@ export function usePostBankroll() {
 export function usePatchBookmaker() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) => patchBookmaker(id, name),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['bookmakers'] }),
+    mutationFn: ({ id, name }: { id: string; name: string; bankrollId?: string }) => patchBookmaker(id, name),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['bookmakers', vars.bankrollId] }),
   })
 }
 
@@ -126,8 +127,8 @@ export function usePatchBookmaker() {
 export function usePatchTipster() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) => patchTipster(id, name),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['tipsters'] }),
+    mutationFn: ({ id, name }: { id: string; name: string; bankrollId?: string }) => patchTipster(id, name),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['tipsters', vars.bankrollId] }),
   })
 }
 
@@ -135,8 +136,8 @@ export function usePatchTipster() {
 export function usePatchTeam() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) => patchTeam(id, name),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['teams'] }),
+    mutationFn: ({ id, name }: { id: string; name: string; bankrollId?: string }) => patchTeam(id, name),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['teams', vars.bankrollId] }),
   })
 }
 
@@ -144,39 +145,48 @@ export function usePatchTeam() {
 export function usePatchCompetition() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: { name?: string; sport?: string; country?: string } }) => patchCompetition(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['competitions'] }),
+    mutationFn: ({ id, data }: { id: string; data: { name?: string; sport?: string; country?: string }; bankrollId?: string }) => patchCompetition(id, data),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['competitions', vars.bankrollId] }),
   })
 }
 
 export function usePostSport() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: postSport,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['sports'] }),
+    mutationFn: ({ name, bankrollId }: { name: string; bankrollId: string }) => postSport(name, bankrollId),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['sports', vars.bankrollId] }),
   })
 }
 
 export function usePostMarket() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: postMarket,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['markets'] }),
+    mutationFn: ({ name, bankrollId }: { name: string; bankrollId: string }) => postMarket(name, bankrollId),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['markets', vars.bankrollId] }),
   })
 }
 
 export function usePatchSport() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) => patchSport(id, name),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['sports'] }),
+    mutationFn: ({ id, name }: { id: string; name: string; bankrollId?: string }) => patchSport(id, name),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['sports', vars.bankrollId] }),
   })
 }
 
 export function usePatchMarket() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) => patchMarket(id, name),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['markets'] }),
+    mutationFn: ({ id, name }: { id: string; name: string; bankrollId?: string }) => patchMarket(id, name),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['markets', vars.bankrollId] }),
+  })
+}
+
+// Update name or currency on an existing bankroll
+export function usePatchBankroll() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: { name?: string; currency?: string; initialCapital?: number } }) => patchBankroll(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['bankrolls'] }),
   })
 }

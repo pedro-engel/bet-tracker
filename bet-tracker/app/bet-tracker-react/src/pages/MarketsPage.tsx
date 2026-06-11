@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { usePostMarket, usePatchMarket } from '../hooks/useMutations'
+import { useBankroll } from '../context/BankrollContext'
 import type { Market } from '../api/types'
 import Input from '../components/Input'
 import Button from '../components/Button'
 import styles from './ReferencePage.module.css'
 
 // Modal for creating or editing a market
-function MarketModal({ item, onClose }: { item: Market | null; onClose: () => void }) {
+function MarketModal({ item, bankrollId, onClose }: { item: Market | null; bankrollId: string; onClose: () => void }) {
   const [name, setName] = useState(item?.name ?? '')
   const [error, setError] = useState('')
   const create = usePostMarket()
@@ -21,9 +22,9 @@ function MarketModal({ item, onClose }: { item: Market | null; onClose: () => vo
     setError('')
     try {
       if (item) {
-        await patch.mutateAsync({ id: item.ID, name: name.trim() })
+        await patch.mutateAsync({ id: item.ID, name: name.trim(), bankrollId })
       } else {
-        await create.mutateAsync(name.trim())
+        await create.mutateAsync({ name: name.trim(), bankrollId })
       }
       onClose()
     } catch (e) {
@@ -63,7 +64,8 @@ function MarketModal({ item, onClose }: { item: Market | null; onClose: () => vo
 
 // Reference page listing all markets with click-to-edit and new market creation
 export default function MarketsPage() {
-  const { markets, isLoading } = useReferenceData()
+  const { activeBankroll } = useBankroll()
+  const { markets, isLoading } = useReferenceData(activeBankroll?.ID)
   const [editing, setEditing] = useState<Market | null | undefined>(undefined)
 
   return (
@@ -91,7 +93,7 @@ export default function MarketsPage() {
           ))
         )}
       </div>
-      {editing !== undefined && <MarketModal item={editing} onClose={() => setEditing(undefined)} />}
+      {editing !== undefined && <MarketModal item={editing} bankrollId={activeBankroll?.ID ?? ''} onClose={() => setEditing(undefined)} />}
     </div>
   )
 }
