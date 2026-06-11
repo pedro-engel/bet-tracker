@@ -76,8 +76,8 @@ export default function CompetitionsPage() {
   const { competitions, isLoading } = useReferenceData()
   const [editing, setEditing] = useState<Competition | null | undefined>(undefined)
 
-  // Column layout: name takes remaining space, fixed widths for sport/country/id
-  const COLS = '1fr 100px 100px 100px'
+  // Column layout: name takes remaining space, fixed widths for sport/country
+  const COLS = '1fr 120px 120px'
 
   return (
     <div className={styles.page}>
@@ -96,7 +96,6 @@ export default function CompetitionsPage() {
           <span className={styles.headerCell}>NAME</span>
           <span className={styles.headerCell}>SPORT</span>
           <span className={styles.headerCell}>COUNTRY</span>
-          <span className={styles.headerCell}>ID</span>
         </div>
 
         {isLoading ? (
@@ -114,7 +113,6 @@ export default function CompetitionsPage() {
               <span className={styles.name}>{c.name}</span>
               <span className={styles.meta}>{c.sport}</span>
               <span className={styles.meta}>{c.country}</span>
-              <span className={styles.id}>{c.ID.slice(0, 8)}…</span>
             </div>
           ))
         )}

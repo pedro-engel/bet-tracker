@@ -85,9 +85,8 @@ export default function TeamsPage() {
       </div>
 
       <div className={styles.tableWrapper}>
-        <div className={styles.tableHeader} style={{ gridTemplateColumns: '1fr 120px' }}>
+        <div className={styles.tableHeader} style={{ gridTemplateColumns: '1fr' }}>
           <span className={styles.headerCell}>NAME</span>
-          <span className={styles.headerCell}>ID</span>
         </div>
 
         {isLoading ? (
@@ -99,11 +98,10 @@ export default function TeamsPage() {
             <div
               key={t.ID}
               className={styles.row}
-              style={{ gridTemplateColumns: '1fr 120px' }}
+              style={{ gridTemplateColumns: '1fr' }}
               onClick={() => setEditing(t)}
             >
               <span className={styles.name}>{t.name}</span>
-              <span className={styles.id}>{t.ID.slice(0, 8)}…</span>
             </div>
           ))
         )}

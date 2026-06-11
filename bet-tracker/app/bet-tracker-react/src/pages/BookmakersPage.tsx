@@ -92,9 +92,8 @@ export default function BookmakersPage() {
       </div>
 
       <div className={styles.tableWrapper}>
-        <div className={styles.tableHeader} style={{ gridTemplateColumns: '1fr 120px' }}>
+        <div className={styles.tableHeader} style={{ gridTemplateColumns: '1fr' }}>
           <span className={styles.headerCell}>NAME</span>
-          <span className={styles.headerCell}>ID</span>
         </div>
 
         {isLoading ? (
@@ -106,11 +105,10 @@ export default function BookmakersPage() {
             <div
               key={b.ID}
               className={styles.row}
-              style={{ gridTemplateColumns: '1fr 120px' }}
+              style={{ gridTemplateColumns: '1fr' }}
               onClick={() => setEditing(b)}
             >
               <span className={styles.name}>{b.name}</span>
-              <span className={styles.id}>{b.ID.slice(0, 8)}…</span>
             </div>
           ))
         )}

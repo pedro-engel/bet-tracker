@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import BankrollSwitcher from './BankrollSwitcher'
 import styles from './Nav.module.css'
@@ -16,8 +17,10 @@ const refLinks = [
   { to: '/markets', label: 'MARKETS', icon: '⊞' },
 ]
 
-// Left sidebar navigation with bankroll switcher, main links, and grouped reference data links
+// Left sidebar navigation with bankroll switcher, main links, and collapsible reference data links
 export default function Nav() {
+  const [refOpen, setRefOpen] = useState(true)
+
   return (
     <nav className={styles.nav}>
       <div className={styles.brand}>
@@ -41,8 +44,11 @@ export default function Nav() {
         ))}
       </div>
       <div className={styles.refSection}>
-        <span className={styles.refLabel}>REFERENCE DATA</span>
-        {refLinks.map((link) => (
+        <button className={styles.refToggle} onClick={() => setRefOpen(v => !v)}>
+          <span className={styles.refLabel}>REFERENCE DATA</span>
+          <span className={styles.refChevron}>{refOpen ? '▾' : '▸'}</span>
+        </button>
+        {refOpen && refLinks.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}

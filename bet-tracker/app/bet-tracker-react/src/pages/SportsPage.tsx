@@ -76,9 +76,8 @@ export default function SportsPage() {
         <Button variant="primary" size="sm" onClick={() => setEditing(null)}>+ NEW</Button>
       </div>
       <div className={styles.tableWrapper}>
-        <div className={styles.tableHeader} style={{ gridTemplateColumns: '1fr 120px' }}>
+        <div className={styles.tableHeader} style={{ gridTemplateColumns: '1fr' }}>
           <span className={styles.headerCell}>NAME</span>
-          <span className={styles.headerCell}>ID</span>
         </div>
         {isLoading ? (
           <div className={styles.state}><span className={styles.stateText}>LOADING...</span></div>
@@ -86,9 +85,8 @@ export default function SportsPage() {
           <div className={styles.empty}><span className={styles.emptyText}>NO SPORTS YET</span></div>
         ) : (
           sports.map(s => (
-            <div key={s.ID} className={styles.row} style={{ gridTemplateColumns: '1fr 120px' }} onClick={() => setEditing(s)}>
+            <div key={s.ID} className={styles.row} style={{ gridTemplateColumns: '1fr' }} onClick={() => setEditing(s)}>
               <span className={styles.name}>{s.name}</span>
-              <span className={styles.id}>{s.ID.slice(0, 8)}…</span>
             </div>
           ))
         )}

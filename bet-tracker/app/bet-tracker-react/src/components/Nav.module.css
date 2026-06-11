@@ -84,13 +84,34 @@
   flex-direction: column;
 }
 
+.refToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 20px 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+}
+
 .refLabel {
   font-family: var(--font-mono);
   font-size: 0.58rem;
   letter-spacing: 0.12em;
   color: var(--text-muted);
   text-transform: uppercase;
-  padding: 8px 20px 4px;
+}
+
+.refChevron {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  transition: color 0.15s;
+}
+
+.refToggle:hover .refLabel,
+.refToggle:hover .refChevron {
+  color: var(--text-secondary);
 }
 
 .refLink {
