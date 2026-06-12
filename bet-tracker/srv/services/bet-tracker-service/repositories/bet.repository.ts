@@ -31,6 +31,11 @@ const BetRepository = {
       .columns('result', 'stake', 'potentialReturn', 'bankroll_ID')
       .where({ ID: id }) || null;
   },
+
+  // Deletes a bet by ID
+  async deleteBet(id: string): Promise<void> {
+    await DELETE.from(Bets).where({ ID: id });
+  },
 };
 
 export { BetRepository };

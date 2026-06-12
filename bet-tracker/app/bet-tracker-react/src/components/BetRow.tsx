@@ -4,6 +4,7 @@ import type { Bet } from '../api/types'
 import StatusPill from './StatusPill'
 import SelectionSubRow from './SelectionSubRow'
 import SettleModal from './SettleModal'
+import { useDeleteBet } from '../hooks/useMutations'
 import styles from './BetRow.module.css'
 
 interface Props {
@@ -22,6 +23,7 @@ export default function BetRow({ bet, columns }: Props) {
   const [expanded, setExpanded] = useState(false)
   const [settling, setSettling] = useState(false)
   const navigate = useNavigate()
+  const deleteBet = useDeleteBet()
   const selCount = bet.selections?.length ?? 0
 
   const desc =
@@ -60,6 +62,18 @@ export default function BetRow({ bet, columns }: Props) {
             data-testid="edit-btn"
           >
             [EDIT]
+          </button>
+          <button
+            className={styles.deleteBtn}
+            onClick={e => {
+              e.stopPropagation()
+              if (window.confirm('Delete this bet and all its selections?')) {
+                deleteBet.mutate(bet.ID)
+              }
+            }}
+            data-testid="delete-btn"
+          >
+            [DELETE]
           </button>
         </div>
       </div>

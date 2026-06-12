@@ -6,6 +6,7 @@ import {
   patchSelection,
   postSelection,
   deleteSelection,
+  deleteBet,
   postBookmaker,
   postTipster,
   postTeam,
@@ -251,5 +252,13 @@ export function useDeleteMarket() {
   return useMutation({
     mutationFn: ({ id, bankrollId }: { id: string; bankrollId: string }) => deleteMarket(id),
     onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['markets', vars.bankrollId] }),
+  })
+}
+
+export function useDeleteBet() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => deleteBet(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['bets'] }),
   })
 }

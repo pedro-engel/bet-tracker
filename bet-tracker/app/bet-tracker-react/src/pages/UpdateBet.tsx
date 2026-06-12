@@ -5,6 +5,7 @@ import { useBet } from '../hooks/useBet'
 import { useReferenceData } from '../hooks/useReferenceData'
 import { useUser } from '../hooks/useUser'
 import { patchBet, patchSelection, postSelection, deleteSelection } from '../api/mutations'
+import { useDeleteBet } from '../hooks/useMutations'
 import type { BetResult, Selection } from '../api/types'
 import SelectInput from '../components/SelectInput'
 import Input from '../components/Input'
@@ -45,6 +46,7 @@ export default function UpdateBet() {
   const { data: bet, isLoading, isError } = useBet(id)
   const { bookmakers, tipsters } = useReferenceData()
   const { bankrolls } = useUser()
+  const deleteBet = useDeleteBet()
 
   const [bookmarkerId, setBookmakerId] = useState('')
   const [tipsterId, setTipsterId] = useState('')
@@ -307,6 +309,17 @@ export default function UpdateBet() {
 
         <div className={styles.submitRow}>
           <Button variant="ghost" onClick={() => navigate('/')}>CANCEL</Button>
+          <Button
+            variant="danger"
+            size="md"
+            onClick={() => {
+              if (window.confirm('Delete this bet and all its selections?')) {
+                deleteBet.mutate(id!, { onSuccess: () => navigate('/') })
+              }
+            }}
+          >
+            DELETE BET
+          </Button>
           <Button variant="primary" size="md" onClick={handleSave} disabled={saving}>
             {saving ? 'SAVING...' : 'SAVE CHANGES'}
           </Button>

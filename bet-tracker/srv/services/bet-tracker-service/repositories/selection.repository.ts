@@ -35,6 +35,11 @@ const SelectionRepository = {
       await UPDATE(Selections).set({ result }).where({ ID: id });
     }
   },
+
+  // Deletes all selections belonging to a bet
+  async deleteSelectionsForBet(betId: string): Promise<void> {
+    await DELETE.from(Selections).where({ bet_ID: betId });
+  },
 };
 
 export { SelectionRepository };

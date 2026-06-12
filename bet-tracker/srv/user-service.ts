@@ -3,6 +3,8 @@ import { ErrorHandling } from './error-handling/error-handling';
 import OnCreateBetHandler from './services/bet-tracker-service/handler/on/create-bet.handler';
 import OnUpdateBetResultHandler from './services/bet-tracker-service/handler/on/update-bet-result.handler';
 import GetBankrollStatsHandler from './services/bet-tracker-service/handler/on/get-bankroll-stats.handler';
+import { BetRepository } from './services/bet-tracker-service/repositories/bet.repository';
+import { SelectionRepository } from './services/bet-tracker-service/repositories/selection.repository';
 import { TeamRepository } from './services/bet-tracker-service/repositories/team.repository';
 import { MatchRepository } from './services/bet-tracker-service/repositories/match.repository';
 import { ErrorTeamInUse } from './services/bet-tracker-service/common/errors/error-team-in-use';
@@ -39,6 +41,16 @@ module.exports = (srv: Service) => {
     try {
       const bankrollID: string = req.params[0].ID;
       return await GetBankrollStatsHandler.get(bankrollID);
+    } catch (error: any) {
+      ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
+    }
+  });
+
+  srv.on('DELETE', 'Bets', async (req: any) => {
+    try {
+      const id: string = req.params[0].ID;
+      await SelectionRepository.deleteSelectionsForBet(id);
+      await BetRepository.deleteBet(id);
     } catch (error: any) {
       ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
     }

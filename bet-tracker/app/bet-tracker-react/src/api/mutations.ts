@@ -262,3 +262,8 @@ export async function deleteSport(id: string): Promise<void> {
 export async function deleteMarket(id: string): Promise<void> {
   await apiFetch(`/Markets('${id}')`, { method: 'DELETE' })
 }
+
+// Delete a bet and all its selections by ID
+export async function deleteBet(id: string): Promise<void> {
+  await apiFetch(`/Bets('${id}')`, { method: 'DELETE' })
+}
