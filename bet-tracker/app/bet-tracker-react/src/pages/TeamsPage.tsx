@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReferenceData } from '../hooks/useReferenceData'
-import { usePostTeam, usePatchTeam } from '../hooks/useMutations'
+import { usePostTeam, usePatchTeam, useDeleteTeam } from '../hooks/useMutations'
 import { useBankroll } from '../context/BankrollContext'
 import type { Team } from '../api/types'
 import Input from '../components/Input'
@@ -13,7 +13,8 @@ function TeamModal({ item, bankrollId, onClose }: { item: Team | null; bankrollI
   const [error, setError] = useState('')
   const create = usePostTeam()
   const patch = usePatchTeam()
-  const isPending = create.isPending || patch.isPending
+  const del = useDeleteTeam()
+  const isPending = create.isPending || patch.isPending || del.isPending
 
   // Save team — create or patch depending on whether item exists
   const handleSave = async () => {
@@ -25,6 +26,17 @@ function TeamModal({ item, bankrollId, onClose }: { item: Team | null; bankrollI
       } else {
         await create.mutateAsync({ name: name.trim(), bankrollId })
       }
+      onClose()
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+
+  // Delete team — blocked by backend if team is used in matches
+  const handleDelete = async () => {
+    setError('')
+    try {
+      await del.mutateAsync({ id: item!.ID, bankrollId })
       onClose()
     } catch (e) {
       setError((e as Error).message)
@@ -56,11 +68,20 @@ function TeamModal({ item, bankrollId, onClose }: { item: Team | null; bankrollI
               onKeyDown={e => e.key === 'Enter' && handleSave()} />
             {error && <span className={styles.error}>{error}</span>}
           </div>
-          <div className={styles.modalActions}>
-            <Button variant="ghost" size="sm" onClick={onClose}>CANCEL</Button>
-            <Button variant="primary" size="sm" onClick={handleSave} disabled={isPending}>
-              {isPending ? 'SAVING...' : 'SAVE'}
-            </Button>
+          <div className={styles.modalActions} style={{ justifyContent: 'space-between' }}>
+            <div>
+              {item && (
+                <Button variant="danger" size="sm" onClick={handleDelete} disabled={isPending}>
+                  {del.isPending ? 'DELETING...' : 'DELETE'}
+                </Button>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <Button variant="ghost" size="sm" onClick={onClose}>CANCEL</Button>
+              <Button variant="primary" size="sm" onClick={handleSave} disabled={isPending}>
+                {isPending ? 'SAVING...' : 'SAVE'}
+              </Button>
+            </div>
           </div>
         </motion.div>
       </motion.div>

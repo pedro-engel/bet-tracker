@@ -21,6 +21,13 @@ import {
   patchSport,
   patchMarket,
   patchBankroll,
+  deleteTeam,
+  deleteMatch,
+  deleteBookmaker,
+  deleteTipster,
+  deleteCompetition,
+  deleteSport,
+  deleteMarket,
 } from '../api/mutations'
 
 // All write mutations with automatic cache invalidation on success
@@ -188,5 +195,61 @@ export function usePatchBankroll() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: { name?: string; currency?: string; initialCapital?: number } }) => patchBankroll(id, data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['bankrolls'] }),
+  })
+}
+
+export function useDeleteTeam() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, bankrollId }: { id: string; bankrollId: string }) => deleteTeam(id),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['teams', vars.bankrollId] }),
+  })
+}
+
+export function useDeleteMatch() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, bankrollId }: { id: string; bankrollId: string }) => deleteMatch(id),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['matches', vars.bankrollId] }),
+  })
+}
+
+export function useDeleteBookmaker() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, bankrollId }: { id: string; bankrollId: string }) => deleteBookmaker(id),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['bookmakers', vars.bankrollId] }),
+  })
+}
+
+export function useDeleteTipster() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, bankrollId }: { id: string; bankrollId: string }) => deleteTipster(id),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['tipsters', vars.bankrollId] }),
+  })
+}
+
+export function useDeleteCompetition() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, bankrollId }: { id: string; bankrollId: string }) => deleteCompetition(id),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['competitions', vars.bankrollId] }),
+  })
+}
+
+export function useDeleteSport() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, bankrollId }: { id: string; bankrollId: string }) => deleteSport(id),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['sports', vars.bankrollId] }),
+  })
+}
+
+export function useDeleteMarket() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, bankrollId }: { id: string; bankrollId: string }) => deleteMarket(id),
+    onSuccess: (_data, vars) => qc.invalidateQueries({ queryKey: ['markets', vars.bankrollId] }),
   })
 }

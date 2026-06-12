@@ -227,3 +227,38 @@ export async function patchBankroll(id: string, data: { name?: string; currency?
     body: JSON.stringify(data),
   })
 }
+
+// Delete a team by ID
+export async function deleteTeam(id: string): Promise<void> {
+  await apiFetch(`/Teams('${id}')`, { method: 'DELETE' })
+}
+
+// Delete a match by ID
+export async function deleteMatch(id: string): Promise<void> {
+  await apiFetch(`/Matches('${id}')`, { method: 'DELETE' })
+}
+
+// Delete a bookmaker by ID
+export async function deleteBookmaker(id: string): Promise<void> {
+  await apiFetch(`/Bookmakers('${id}')`, { method: 'DELETE' })
+}
+
+// Delete a tipster by ID
+export async function deleteTipster(id: string): Promise<void> {
+  await apiFetch(`/Tipsters('${id}')`, { method: 'DELETE' })
+}
+
+// Delete a competition by ID
+export async function deleteCompetition(id: string): Promise<void> {
+  await apiFetch(`/Competitions('${id}')`, { method: 'DELETE' })
+}
+
+// Delete a sport by ID
+export async function deleteSport(id: string): Promise<void> {
+  await apiFetch(`/Sports('${id}')`, { method: 'DELETE' })
+}
+
+// Delete a market by ID
+export async function deleteMarket(id: string): Promise<void> {
+  await apiFetch(`/Markets('${id}')`, { method: 'DELETE' })
+}

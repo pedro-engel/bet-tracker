@@ -12,6 +12,7 @@ const refLinks = [
   { to: '/bookmakers', label: 'BOOKMAKERS', icon: '◈' },
   { to: '/tipsters', label: 'TIPSTERS', icon: '◉' },
   { to: '/teams', label: 'TEAMS', icon: '◎' },
+  { to: '/matches', label: 'MATCHES', icon: '⚽' },
   { to: '/competitions', label: 'COMPETITIONS', icon: '◇' },
   { to: '/sports', label: 'SPORTS', icon: '⊕' },
   { to: '/markets', label: 'MARKETS', icon: '⊞' },

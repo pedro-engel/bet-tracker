@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReferenceData } from '../hooks/useReferenceData'
-import { usePostMarket, usePatchMarket } from '../hooks/useMutations'
+import { usePostMarket, usePatchMarket, useDeleteMarket } from '../hooks/useMutations'
 import { useBankroll } from '../context/BankrollContext'
 import type { Market } from '../api/types'
 import Input from '../components/Input'
@@ -14,7 +14,19 @@ function MarketModal({ item, bankrollId, onClose }: { item: Market | null; bankr
   const [error, setError] = useState('')
   const create = usePostMarket()
   const patch = usePatchMarket()
-  const isPending = create.isPending || patch.isPending
+  const del = useDeleteMarket()
+  const isPending = create.isPending || patch.isPending || del.isPending
+
+  // Delete an existing market and close the modal
+  const handleDelete = async () => {
+    setError('')
+    try {
+      await del.mutateAsync({ id: item!.ID, bankrollId })
+      onClose()
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
 
   // Validate, then create or patch depending on whether we have an existing item
   const handleSave = async () => {
@@ -50,11 +62,20 @@ function MarketModal({ item, bankrollId, onClose }: { item: Market | null; bankr
               onKeyDown={e => e.key === 'Enter' && handleSave()} />
             {error && <span className={styles.error}>{error}</span>}
           </div>
-          <div className={styles.modalActions}>
-            <Button variant="ghost" size="sm" onClick={onClose}>CANCEL</Button>
-            <Button variant="primary" size="sm" onClick={handleSave} disabled={isPending}>
-              {isPending ? 'SAVING...' : 'SAVE'}
-            </Button>
+          <div className={styles.modalActions} style={{ justifyContent: 'space-between' }}>
+            <div>
+              {item && (
+                <Button variant="danger" size="sm" onClick={handleDelete} disabled={isPending}>
+                  {del.isPending ? 'DELETING...' : 'DELETE'}
+                </Button>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <Button variant="ghost" size="sm" onClick={onClose}>CANCEL</Button>
+              <Button variant="primary" size="sm" onClick={handleSave} disabled={isPending}>
+                {isPending ? 'SAVING...' : 'SAVE'}
+              </Button>
+            </div>
           </div>
         </motion.div>
       </motion.div>

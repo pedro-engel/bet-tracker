@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReferenceData } from '../hooks/useReferenceData'
-import { usePostTipster, usePatchTipster } from '../hooks/useMutations'
+import { usePostTipster, usePatchTipster, useDeleteTipster } from '../hooks/useMutations'
 import { useBankroll } from '../context/BankrollContext'
 import type { Tipster } from '../api/types'
 import Input from '../components/Input'
@@ -14,7 +14,18 @@ function TipsterModal({ item, bankrollId, onClose }: { item: Tipster | null; ban
   const [error, setError] = useState('')
   const create = usePostTipster()
   const patch = usePatchTipster()
-  const isPending = create.isPending || patch.isPending
+  const del = useDeleteTipster()
+  const isPending = create.isPending || patch.isPending || del.isPending
+
+  const handleDelete = async () => {
+    setError('')
+    try {
+      await del.mutateAsync({ id: item!.ID, bankrollId })
+      onClose()
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
 
   const handleSave = async () => {
     if (!name.trim()) { setError('Name is required'); return }
@@ -56,11 +67,20 @@ function TipsterModal({ item, bankrollId, onClose }: { item: Tipster | null; ban
               onKeyDown={e => e.key === 'Enter' && handleSave()} />
             {error && <span className={styles.error}>{error}</span>}
           </div>
-          <div className={styles.modalActions}>
-            <Button variant="ghost" size="sm" onClick={onClose}>CANCEL</Button>
-            <Button variant="primary" size="sm" onClick={handleSave} disabled={isPending}>
-              {isPending ? 'SAVING...' : 'SAVE'}
-            </Button>
+          <div className={styles.modalActions} style={{ justifyContent: 'space-between' }}>
+            <div>
+              {item && (
+                <Button variant="danger" size="sm" onClick={handleDelete} disabled={isPending}>
+                  {del.isPending ? 'DELETING...' : 'DELETE'}
+                </Button>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <Button variant="ghost" size="sm" onClick={onClose}>CANCEL</Button>
+              <Button variant="primary" size="sm" onClick={handleSave} disabled={isPending}>
+                {isPending ? 'SAVING...' : 'SAVE'}
+              </Button>
+            </div>
           </div>
         </motion.div>
       </motion.div>
