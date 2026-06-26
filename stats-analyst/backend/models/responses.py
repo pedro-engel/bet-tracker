@@ -6,6 +6,7 @@ from typing import Optional
 
 @dataclass
 class SearchResult:
+    # Top-level shape for a single team/nation search hit.
     id: int
     name: str
     country: str
@@ -15,6 +16,7 @@ class SearchResult:
 
 @dataclass
 class SearchResponse:
+    # Envelope returned by GET /api/search.
     results: list
 
 
@@ -27,6 +29,7 @@ class StatPair:
 
 @dataclass
 class MatchStats:
+    # Groups all per-match stat pairs for a single match entry.
     corners: StatPair
     yellow_cards: StatPair
     red_cards: StatPair
@@ -39,6 +42,7 @@ class MatchStats:
 
 @dataclass
 class MatchTeam:
+    # Identifies one side of a match with optional final score.
     id: int
     name: str
     score: Optional[int]
@@ -46,6 +50,7 @@ class MatchTeam:
 
 @dataclass
 class MatchEntry:
+    # Full record for one match in the entity stats list.
     id: int
     date: int
     tournament: str
@@ -56,6 +61,7 @@ class MatchEntry:
 
 @dataclass
 class EntityInfo:
+    # Minimal entity identity block used in the stats response header.
     id: int
     name: str
     logo: str
@@ -77,6 +83,7 @@ class EntitySummary:
 
 @dataclass
 class EntityStatsResponse:
+    # Envelope returned by GET /api/entity/<id>/stats.
     entity: EntityInfo
     summary: EntitySummary
     matches: list
@@ -84,6 +91,7 @@ class EntityStatsResponse:
 
 @dataclass
 class LiveMatch:
+    # One currently-live football match from GET /api/live.
     id: int
     tournament: str
     minute: int
@@ -93,11 +101,13 @@ class LiveMatch:
 
 @dataclass
 class LiveResponse:
+    # Envelope returned by GET /api/live.
     matches: list
 
 
 @dataclass
 class UpcomingMatch:
+    # One fixture from an upcoming or tournament fixtures query.
     id: int
     tournament: str
     kickoff: int
@@ -107,12 +117,14 @@ class UpcomingMatch:
 
 @dataclass
 class UpcomingResponse:
+    # Envelope returned by GET /api/upcoming.
     date: str
     matches: list
 
 
 @dataclass
 class TournamentFixturesResponse:
+    # Envelope returned by GET /api/tournament/<id>/fixtures.
     tournament_id: int
     round: int
     matches: list
