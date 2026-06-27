@@ -6,7 +6,7 @@ import pytest
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from unittest.mock import patch, AsyncMock
+from unittest.mock import patch, AsyncMock, ANY
 from app import create_app
 from models.responses import (
     SearchResult, SearchResponse,
@@ -68,6 +68,7 @@ def test_entity_stats_default_limit(client):
     with patch("routes.api.sofascore_service.get_entity_stats", new=AsyncMock(return_value=mock_response)) as mock_fn:
         resp = client.get("/api/entity/16/stats")
     assert resp.status_code == 200
+    mock_fn.assert_called_once_with(ANY, 16, 10, None)
 
 
 def test_live(client):

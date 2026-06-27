@@ -14,18 +14,20 @@ bp = Blueprint("api", __name__, url_prefix="/api")
 
 
 def _run(coro):
-    # Runs an async service coroutine from a synchronous Flask route.
+    # Single event loop per request to avoid double-loop conflicts from asyncio.run() + api.close().
     # SofascoreAPI is imported lazily; falls back to None so tests can run without the package.
-    try:
-        from sofascore import SofascoreAPI
-        api = SofascoreAPI()
-    except ImportError:
-        api = None
-    try:
-        return asyncio.run(coro(api))
-    finally:
-        if api is not None:
-            asyncio.run(api.close())
+    async def _inner():
+        try:
+            from sofascore import SofascoreAPI
+            api = SofascoreAPI()
+        except ImportError:
+            api = None
+        try:
+            return await coro(api)
+        finally:
+            if api is not None:
+                await api.close()
+    return asyncio.run(_inner())
 
 
 @bp.route("/health")
@@ -57,6 +59,11 @@ def entity_stats(entity_id):
         limit = int(request.args.get("limit", 10))
         tournament_id = request.args.get("tournament_id")
         tournament_id = int(tournament_id) if tournament_id else None
+    except ValueError:
+        return jsonify({"error": "limit and tournament_id must be integers"}), 400
+    if limit < 1 or limit > 50:
+        return jsonify({"error": "limit must be between 1 and 50"}), 400
+    try:
         result = _run(lambda api: sofascore_service.get_entity_stats(api, entity_id, limit, tournament_id))
         return jsonify(dataclasses.asdict(result))
     except ServiceError as e:

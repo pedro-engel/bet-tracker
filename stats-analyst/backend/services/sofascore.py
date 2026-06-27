@@ -2,11 +2,14 @@
 # All async wrapper calls live here; callers get typed response dataclasses back.
 # sofascore imports are deferred to call-time so ServiceError is testable without the package.
 import asyncio
+import logging
 from datetime import date as _date
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from sofascore import SofascoreAPI
+
+logger = logging.getLogger(__name__)
 
 from models.responses import (
     SearchResult, SearchResponse,
@@ -157,7 +160,7 @@ def _is_football(m):
     sport = _safe_get(m, "sport") or _safe_get(m.get("tournament", {}), "sport", "")
     if isinstance(sport, dict):
         sport = sport.get("name", "")
-    return str(sport).lower() in ("football", "soccer", "")
+    return str(sport).lower() in ("football", "soccer")
 
 
 def _match_id(fixture):
@@ -227,8 +230,8 @@ def _parse_stats(stats_raw, is_home: bool) -> MatchStats:
                         acc["fouls"][0] += team_val; acc["fouls"][1] += opp_val
                     elif "offside" in name:
                         acc["offsides"][0] += team_val; acc["offsides"][1] += opp_val
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("Failed to parse match statistics: %s", exc)
     return MatchStats(**{k: StatPair(team=float(v[0]), opponent=float(v[1])) for k, v in acc.items()})
 
 
@@ -257,7 +260,7 @@ def _build_live_match(m) -> LiveMatch:
     return LiveMatch(
         id=_safe_get(m, "id"),
         tournament=_safe_get(_safe_get(m, "tournament", {}), "name", ""),
-        minute=_safe_get(_safe_get(m, "time", {}), "currentPeriodStartTimestamp", 0),
+        minute=_safe_get(_safe_get(m, "time", {}), "minute") or _safe_get(_safe_get(m, "time", {}), "current") or 0,
         home=MatchTeam(
             id=_safe_get(_safe_get(m, "homeTeam", {}), "id"),
             name=_safe_get(_safe_get(m, "homeTeam", {}), "name", ""),
