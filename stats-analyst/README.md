@@ -1,205 +1,205 @@
-# Soccer Team Statistics Dashboard
+# Stats Analyst
 
-A comprehensive web application for analyzing soccer team statistics using the SofaScore API. The application features a Python Flask backend and a SAP UI5 frontend, with a focus on corners and cards statistics.
+Python/Flask backend for soccer statistics research. Accepts a team or national team as input and returns match history with per-match stats and aggregated summaries — built for betting analysis.
 
-## Features
-
-- **Team Search**: Search for any soccer team by name
-- **Match Statistics**: View detailed statistics for the last 10 matches
-- **Key Metrics Dashboard**: 
-  - Total Corners (highlighted as most valuable)
-  - Total Yellow Cards
-  - Total Red Cards
-  - Average Possession
-- **Detailed Match View**: Complete breakdown of each match including:
-  - Match date and teams
-  - Final score
-  - Corners (team vs opponent)
-  - Yellow and Red cards
-  - Possession percentage
-  - Shots and shots on target
-  - Fouls and offsides
-- **Filtering**: Filter matches by Home, Away, or All matches
-
-## Project Structure
+## Structure
 
 ```
 stats-analyst/
 ├── backend/
-│   ├── app.py              # Flask backend with API endpoints
-│   └── requirements.txt    # Python dependencies
-├── frontend/
-│   ├── index.html          # Main HTML file
-│   ├── index.js            # UI5 bootstrap
-│   ├── view/
-│   │   └── App.view.xml    # UI5 view definition
-│   └── controller/
-│       └── App.controller.js # UI5 controller logic
+│   ├── app.py              ← Flask app factory; entry point
+│   ├── routes/
+│   │   └── api.py          ← Route handlers; delegates to services
+│   ├── services/
+│   │   └── sofascore.py    ← All SofaScore API calls; async; raises ServiceError on failure
+│   ├── models/
+│   │   └── responses.py    ← Typed @dataclass response shapes
+│   ├── tests/
+│   │   ├── test_models.py  ← Serialization unit tests
+│   │   └── test_routes.py  ← Route integration tests (mocked service)
+│   ├── requirements.txt
+│   └── requests.http       ← HTTP usage examples for every endpoint
 └── README.md
 ```
 
-## Prerequisites
+## Running
 
-- Python 3.8 or higher
-- pip (Python package manager)
-- Modern web browser (Chrome, Firefox, Safari, Edge)
-
-## Installation
-
-### Backend Setup
-
-1. Navigate to the backend directory:
 ```bash
-cd backend
-```
-
-2. Install Python dependencies:
-```bash
+cd stats-analyst/backend
 pip install -r requirements.txt
-```
-
-### Frontend Setup
-
-The frontend uses SAP UI5 from CDN, so no installation is required. Just ensure you have a web browser.
-
-## Running the Application
-
-### Step 1: Start the Backend Server
-
-1. Navigate to the backend directory:
-```bash
-cd backend
-```
-
-2. Run the Flask server:
-```bash
 python app.py
+# → http://localhost:5000
 ```
 
-The backend server will start on `http://localhost:5000`
+## Running Tests
 
-### Step 2: Open the Frontend
-
-1. Navigate to the frontend directory:
 ```bash
-cd frontend
+cd stats-analyst/backend
+pytest tests/ -v
 ```
 
-2. Open `index.html` in your web browser:
-   - **Option 1**: Double-click the `index.html` file
-   - **Option 2**: Use a local web server (recommended):
-     ```bash
-     # Using Python's built-in server
-     python -m http.server 8080
-     ```
-     Then open `http://localhost:8080` in your browser
+## Endpoints
 
-## Usage
+### `GET /api/health`
+Liveness check.
 
-1. **Search for a Team**:
-   - Enter a soccer team name in the search field (e.g., "Barcelona", "Real Madrid", "Manchester United")
-   - Click the "Search" button
-   - Select your team from the results list
+```json
+{ "status": "healthy" }
+```
 
-2. **View Statistics**:
-   - The dashboard will display aggregated statistics for the last 10 matches
-   - Scroll down to see detailed match-by-match breakdown
-   - Use the filter buttons (All/Home/Away) to filter matches
+---
 
-3. **Analyze Data**:
-   - **Corners**: Highlighted as the most valuable statistic
-   - **Cards**: Yellow and red cards are prominently displayed
-   - **Match Details**: Each row shows comprehensive statistics comparing team vs opponent
+### `GET /api/search?q=<name>`
+Search for teams or national teams by name.
 
-## API Endpoints
+| Param | Required | Description |
+|-------|----------|-------------|
+| `q` | yes | Team or nation name (partial match supported) |
 
-### Backend API
-
-- `GET /api/health` - Health check endpoint
-- `GET /api/search-team?name={team_name}` - Search for soccer teams
-- `GET /api/team/{team_id}/matches` - Get team statistics and last matches
-
-## Technologies Used
-
-### Backend
-- **Flask**: Python web framework
-- **Flask-CORS**: Cross-Origin Resource Sharing support
-- **sofascore-wrapper**: Python wrapper for SofaScore API
-
-### Frontend
-- **SAP UI5**: Enterprise-grade UI framework
-- **OpenUI5**: Open-source version of SAP UI5
-- **Responsive Design**: Works on desktop, tablet, and mobile devices
-
-## Key Statistics Tracked
-
-### Primary Focus (Most Valuable)
-- **Corners**: Total corners won by the team
-
-### Secondary Focus
-- **Yellow Cards**: Disciplinary record
-- **Red Cards**: Serious disciplinary issues
-
-### Additional Metrics
-- Possession percentage
-- Total shots and shots on target
-- Fouls committed
-- Offsides
-
-## Troubleshooting
-
-### Backend Issues
-
-**Error: Module not found**
 ```bash
-pip install -r requirements.txt
+curl "http://localhost:5000/api/search?q=Benfica"
 ```
 
-**Error: Port 5000 already in use**
-- Change the port in `backend/app.py`:
-```python
-app.run(debug=True, host='0.0.0.0', port=5001)
+```json
+{
+  "results": [
+    { "id": 16, "name": "Benfica", "country": "Portugal", "type": "team", "logo": "https://..." }
+  ]
+}
 ```
-- Update the API_URL in `frontend/controller/App.controller.js`
 
-### Frontend Issues
+---
 
-**CORS Error**
-- Ensure the backend server is running
-- Check that Flask-CORS is installed
+### `GET /api/entity/<id>/stats`
+Returns recent match list and aggregated stats for a team or national team.
 
-**No teams found**
-- Try different search terms
-- Ensure you're searching for soccer/football teams only
-- Check backend logs for API errors
+| Param | Required | Default | Description |
+|-------|----------|---------|-------------|
+| `limit` | no | 10 | Max number of matches to return |
+| `tournament_id` | no | — | Filter to a specific tournament |
 
-**Statistics not loading**
-- Check browser console for errors
-- Verify backend server is running on port 5000
-- Some teams may have limited match data available
+```bash
+curl "http://localhost:5000/api/entity/16/stats?limit=5"
+curl "http://localhost:5000/api/entity/16/stats?tournament_id=7"
+```
 
-## Notes
+```json
+{
+  "entity": { "id": 16, "name": "Benfica", "logo": "https://..." },
+  "summary": {
+    "matches_played": 10,
+    "avg_corners": 6.2,
+    "avg_yellow_cards": 1.8,
+    "avg_red_cards": 0.1,
+    "avg_possession": 58.0,
+    "avg_shots": 14.3,
+    "avg_shots_on_target": 5.1,
+    "avg_fouls": 12.1,
+    "avg_offsides": 2.3
+  },
+  "matches": [
+    {
+      "id": 12345678,
+      "date": 1700000000,
+      "tournament": "Champions League",
+      "home": { "id": 16, "name": "Benfica", "score": 2 },
+      "away": { "id": 36, "name": "Porto", "score": 1 },
+      "stats": {
+        "corners":         { "team": 7.0, "opponent": 3.0 },
+        "yellow_cards":    { "team": 1.0, "opponent": 2.0 },
+        "red_cards":       { "team": 0.0, "opponent": 0.0 },
+        "possession":      { "team": 62.0, "opponent": 38.0 },
+        "shots":           { "team": 15.0, "opponent": 8.0 },
+        "shots_on_target": { "team": 6.0, "opponent": 2.0 },
+        "fouls":           { "team": 11.0, "opponent": 14.0 },
+        "offsides":        { "team": 3.0, "opponent": 1.0 }
+      }
+    }
+  ]
+}
+```
 
-- The application fetches the last 10 matches for performance reasons
-- Only soccer (football) teams are supported
-- Match statistics depend on data availability from SofaScore
-- The application requires an active internet connection to fetch data
+**Known team IDs:** Benfica=16, Porto=36, Sporting CP=1694, Portugal national=4704
 
-## Future Enhancements
+---
 
-- Add charts and graphs for visual statistics
-- Export statistics to CSV/PDF
-- Compare multiple teams
-- Historical data analysis
-- Player-level statistics
-- Live match tracking
+### `GET /api/live`
+All live football matches right now.
 
-## License
+```bash
+curl "http://localhost:5000/api/live"
+```
 
-This project is for educational purposes.
+```json
+{
+  "matches": [
+    {
+      "id": 99887766,
+      "tournament": "Premier League",
+      "minute": 67,
+      "home": { "id": 1, "name": "Arsenal", "score": 1 },
+      "away": { "id": 2, "name": "Chelsea", "score": 1 }
+    }
+  ]
+}
+```
 
-## Support
+---
 
-For issues or questions, please check:
-- SofaScore API documentation: https://pypi.org/project/sofascore-wrapper/
-- SAP UI5 documentation: https://sdk.openui5.org/
+### `GET /api/upcoming?date=<YYYY-MM-DD>`
+Football fixtures for a date (defaults to today).
+
+```bash
+curl "http://localhost:5000/api/upcoming"
+curl "http://localhost:5000/api/upcoming?date=2026-07-01"
+```
+
+```json
+{
+  "date": "2026-06-26",
+  "matches": [
+    {
+      "id": 11223344,
+      "tournament": "La Liga",
+      "kickoff": 1750000000,
+      "home": { "id": 3, "name": "Barcelona", "score": null },
+      "away": { "id": 4, "name": "Real Madrid", "score": null }
+    }
+  ]
+}
+```
+
+---
+
+### `GET /api/tournament/<id>/fixtures`
+Current-round fixtures for a tournament or cup.
+
+```bash
+curl "http://localhost:5000/api/tournament/7/fixtures"
+```
+
+```json
+{
+  "tournament_id": 7,
+  "round": 34,
+  "matches": [
+    {
+      "id": 55667788,
+      "tournament": "Champions League",
+      "kickoff": 1750100000,
+      "home": { "id": 10, "name": "Liverpool", "score": null },
+      "away": { "id": 11, "name": "Man City", "score": null }
+    }
+  ]
+}
+```
+
+**Known tournament IDs:** Champions League=7, Europa League=679, Premier League=17, La Liga=8, Bundesliga=35, Serie A=23, Ligue 1=34, Taça de Portugal=1462
+
+## Error Responses
+
+All errors return `{ "error": "<message>" }` with the appropriate HTTP status:
+- 400 — bad request (missing required params)
+- 404 — entity not found
+- 502 — SofaScore API unreachable or returned unexpected data
+- 500 — unexpected server error
