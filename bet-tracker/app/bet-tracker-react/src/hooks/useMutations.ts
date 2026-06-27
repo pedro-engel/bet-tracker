@@ -12,6 +12,8 @@ import {
   postCompetition,
   postMatch,
   postBankroll,
+  postSport,
+  postMarketType,
 } from '../api/mutations'
 
 // All write mutations with automatic cache invalidation on success
@@ -102,5 +104,21 @@ export function usePostBankroll() {
   return useMutation({
     mutationFn: postBankroll,
     onSuccess: () => qc.invalidateQueries({ queryKey: ['bankrolls'] }),
+  })
+}
+
+export function usePostSport() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: postSport,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['sports'] }),
+  })
+}
+
+export function usePostMarketType() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: postMarketType,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['marketTypes'] }),
   })
 }

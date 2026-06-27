@@ -27,8 +27,8 @@ function selToLocal(s: Selection): LocalSelection {
     _id: s.ID,
     _deleted: false,
     result: s.result,
-    sport: s.sport,
-    marketType: s.marketType,
+    sportId: s.sport_ID ?? '',
+    marketTypeId: s.marketType_ID ?? '',
     pick: s.pick,
     odds: String(s.odds),
     matchId: s.match_ID ?? '',
@@ -78,8 +78,8 @@ export default function UpdateBet() {
         _id: undefined,
         _deleted: false,
         result: 'PENDING',
-        sport: '',
-        marketType: '',
+        sportId: '',
+        marketTypeId: '',
         pick: '',
         odds: '',
         matchId: '',
@@ -120,6 +120,8 @@ export default function UpdateBet() {
     active.forEach((s, i) => {
       if (!s.pick.trim()) errs.push(`Selection ${i + 1}: Pick is required`)
       if (!s.odds || parseFloat(s.odds) < 1) errs.push(`Selection ${i + 1}: Odds must be ≥ 1`)
+      if (!s.sportId) errs.push(`Selection ${i + 1}: Sport is required`)
+      if (!s.marketTypeId) errs.push(`Selection ${i + 1}: Market type is required`)
     })
     return errs
   }
@@ -153,8 +155,8 @@ export default function UpdateBet() {
             match_ID: s.matchId || undefined,
             competition_ID: s.competitionId || undefined,
             description: s.description || undefined,
-            sport: s.sport,
-            marketType: s.marketType,
+            sport_ID: s.sportId || undefined,
+            marketType_ID: s.marketTypeId || undefined,
             pick: s.pick,
             odds: parseFloat(s.odds),
             result: s.result,
@@ -166,8 +168,8 @@ export default function UpdateBet() {
             match_ID: s.matchId || undefined,
             competition_ID: s.competitionId || undefined,
             description: s.description || undefined,
-            sport: s.sport || 'Football',
-            marketType: s.marketType || 'Match Winner',
+            sport_ID: s.sportId || undefined,
+            marketType_ID: s.marketTypeId || undefined,
             pick: s.pick,
             odds: parseFloat(s.odds),
           } as any)

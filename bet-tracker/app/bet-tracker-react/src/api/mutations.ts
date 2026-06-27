@@ -10,6 +10,8 @@ import type {
   Match,
   CreateBetPayload,
   UpdateBetResultPayload,
+  Sport,
+  MarketType,
 } from './types'
 
 // Create a new bet with selections via the CAP action
@@ -139,5 +141,25 @@ export async function postBankroll(data: {
     body: JSON.stringify(data),
   })
   if (!res) throw new Error('postBankroll returned no data')
+  return res
+}
+
+// Create a new sport inline
+export async function postSport(name: string): Promise<Sport> {
+  const res = await apiFetch<Sport>('/Sports', {
+    method: 'POST',
+    body: JSON.stringify({ name }),
+  })
+  if (!res) throw new Error('postSport returned no data')
+  return res
+}
+
+// Create a new market type inline
+export async function postMarketType(name: string): Promise<MarketType> {
+  const res = await apiFetch<MarketType>('/MarketTypes', {
+    method: 'POST',
+    body: JSON.stringify({ name }),
+  })
+  if (!res) throw new Error('postMarketType returned no data')
   return res
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import type { Match, Competition } from '../api/types'
+import type { Match, Competition, Sport, MarketType } from '../api/types'
 import { useReferenceData } from '../hooks/useReferenceData'
+import { usePostSport, usePostMarketType } from '../hooks/useMutations'
 import Input from './Input'
 import SelectInput from './SelectInput'
 import Button from './Button'
@@ -9,8 +10,8 @@ import InlineCompetitionForm from './InlineCompetitionForm'
 import styles from './SelectionForm.module.css'
 
 export interface SelectionData {
-  sport: string
-  marketType: string
+  sportId: string
+  marketTypeId: string
   pick: string
   odds: string
   matchId: string
@@ -28,17 +29,50 @@ interface Props {
 
 // Single selection form card with inline match and competition creation
 export default function SelectionForm({ index, data, onChange, onRemove, showRemove }: Props) {
-  const { matches, competitions } = useReferenceData()
+  const { matches, competitions, sports, marketTypes } = useReferenceData()
+  const postSport = usePostSport()
+  const postMarketType = usePostMarketType()
+
   const [localMatches, setLocalMatches] = useState<Match[]>([])
   const [localComps, setLocalComps] = useState<Competition[]>([])
+  const [localSports, setLocalSports] = useState<Sport[]>([])
+  const [localMarketTypes, setLocalMarketTypes] = useState<MarketType[]>([])
+
   const [showNewMatch, setShowNewMatch] = useState(false)
   const [showNewComp, setShowNewComp] = useState(false)
+  const [showNewSport, setShowNewSport] = useState(false)
+  const [showNewMarketType, setShowNewMarketType] = useState(false)
+
+  const [newSportName, setNewSportName] = useState('')
+  const [newMarketTypeName, setNewMarketTypeName] = useState('')
 
   const allMatches = [...matches, ...localMatches]
   const allComps = [...competitions, ...localComps]
+  const allSports = [...sports, ...localSports]
+  const allMarketTypes = [...marketTypes, ...localMarketTypes]
 
   const set = (k: keyof SelectionData) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     onChange({ ...data, [k]: e.target.value })
+
+  const handleAddSport = async () => {
+    const name = newSportName.trim()
+    if (!name) return
+    const created = await postSport.mutateAsync(name)
+    setLocalSports(prev => [...prev, created])
+    onChange({ ...data, sportId: created.ID })
+    setNewSportName('')
+    setShowNewSport(false)
+  }
+
+  const handleAddMarketType = async () => {
+    const name = newMarketTypeName.trim()
+    if (!name) return
+    const created = await postMarketType.mutateAsync(name)
+    setLocalMarketTypes(prev => [...prev, created])
+    onChange({ ...data, marketTypeId: created.ID })
+    setNewMarketTypeName('')
+    setShowNewMarketType(false)
+  }
 
   return (
     <div className={styles.card}>
@@ -53,8 +87,70 @@ export default function SelectionForm({ index, data, onChange, onRemove, showRem
       </div>
 
       <div className={styles.grid}>
-        <Input label="Sport" value={data.sport} onChange={set('sport')} placeholder="Football" />
-        <Input label="Market Type" value={data.marketType} onChange={set('marketType')} placeholder="Match Winner" />
+        <div className={styles.field}>
+          <SelectInput label="Sport *" value={data.sportId} onChange={set('sportId')}>
+            <option value="">Select sport</option>
+            {allSports.map(s => <option key={s.ID} value={s.ID}>{s.name}</option>)}
+          </SelectInput>
+          {!showNewSport && (
+            <button type="button" className={styles.inlineTrigger}
+              onClick={() => setShowNewSport(true)}>+ NEW SPORT</button>
+          )}
+          {showNewSport && (
+            <div className={styles.inlinePanel}>
+              <Input
+                label="Sport name"
+                value={newSportName}
+                onChange={e => setNewSportName(e.target.value)}
+                placeholder="e.g. Tennis"
+                autoFocus
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddSport() } }}
+              />
+              <div className={styles.inlineActions}>
+                <button type="button" className={styles.inlineTrigger} onClick={handleAddSport}>
+                  SAVE
+                </button>
+                <button type="button" className={styles.inlineCancel}
+                  onClick={() => { setShowNewSport(false); setNewSportName('') }}>
+                  CANCEL
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className={styles.field}>
+          <SelectInput label="Market Type *" value={data.marketTypeId} onChange={set('marketTypeId')}>
+            <option value="">Select market</option>
+            {allMarketTypes.map(m => <option key={m.ID} value={m.ID}>{m.name}</option>)}
+          </SelectInput>
+          {!showNewMarketType && (
+            <button type="button" className={styles.inlineTrigger}
+              onClick={() => setShowNewMarketType(true)}>+ NEW MARKET TYPE</button>
+          )}
+          {showNewMarketType && (
+            <div className={styles.inlinePanel}>
+              <Input
+                label="Market type name"
+                value={newMarketTypeName}
+                onChange={e => setNewMarketTypeName(e.target.value)}
+                placeholder="e.g. Asian Handicap"
+                autoFocus
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddMarketType() } }}
+              />
+              <div className={styles.inlineActions}>
+                <button type="button" className={styles.inlineTrigger} onClick={handleAddMarketType}>
+                  SAVE
+                </button>
+                <button type="button" className={styles.inlineCancel}
+                  onClick={() => { setShowNewMarketType(false); setNewMarketTypeName('') }}>
+                  CANCEL
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
         <Input label="Pick *" value={data.pick} onChange={set('pick')} placeholder="Home Win" />
         <Input label="Odds *" type="number" step="0.01" min="1" value={data.odds} onChange={set('odds')} placeholder="2.10" />
       </div>

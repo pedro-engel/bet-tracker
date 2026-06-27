@@ -71,3 +71,12 @@ def test_tournament_fixtures_response_serializes():
     d = dataclasses.asdict(TournamentFixturesResponse(tournament_id=7, round=34, matches=[match]))
     assert d["tournament_id"] == 7
     assert d["round"] == 34
+
+
+def test_service_error_attributes():
+    import sys, os
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+    from services.sofascore import ServiceError
+    err = ServiceError("not found", 404)
+    assert err.message == "not found"
+    assert err.http_status == 404

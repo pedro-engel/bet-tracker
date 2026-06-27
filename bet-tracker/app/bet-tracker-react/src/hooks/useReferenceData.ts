@@ -5,6 +5,8 @@ import {
   fetchTeams,
   fetchCompetitions,
   fetchMatches,
+  fetchSports,
+  fetchMarketTypes,
 } from '../api/queries'
 
 const STALE = 5 * 60 * 1000
@@ -41,18 +43,34 @@ export function useReferenceData() {
     staleTime: STALE,
   })
 
+  const sports = useQuery({
+    queryKey: ['sports'],
+    queryFn: fetchSports,
+    staleTime: STALE,
+  })
+
+  const marketTypes = useQuery({
+    queryKey: ['marketTypes'],
+    queryFn: fetchMarketTypes,
+    staleTime: STALE,
+  })
+
   return {
     bookmakers: bookmakers.data ?? [],
     tipsters: tipsters.data ?? [],
     teams: teams.data ?? [],
     competitions: competitions.data ?? [],
     matches: matches.data ?? [],
+    sports: sports.data ?? [],
+    marketTypes: marketTypes.data ?? [],
     isLoading:
       bookmakers.isLoading ||
       tipsters.isLoading ||
       teams.isLoading ||
       competitions.isLoading ||
-      matches.isLoading,
+      matches.isLoading ||
+      sports.isLoading ||
+      marketTypes.isLoading,
   }
 }
 
@@ -65,5 +83,7 @@ export function useRefDataInvalidator() {
     invalidateTeams: () => queryClient.invalidateQueries({ queryKey: ['teams'] }),
     invalidateCompetitions: () => queryClient.invalidateQueries({ queryKey: ['competitions'] }),
     invalidateMatches: () => queryClient.invalidateQueries({ queryKey: ['matches'] }),
+    invalidateSports: () => queryClient.invalidateQueries({ queryKey: ['sports'] }),
+    invalidateMarketTypes: () => queryClient.invalidateQueries({ queryKey: ['marketTypes'] }),
   }
 }

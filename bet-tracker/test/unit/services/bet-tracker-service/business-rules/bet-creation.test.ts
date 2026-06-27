@@ -37,13 +37,13 @@ describe('BetCreation', () => {
 
     it('throws ErrorInvalidStake when stake is 0', async () => {
       await expect(
-        BetCreation.create({ ...BASE_INPUT, stake: 0, selections: [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.0 }] }),
+        BetCreation.create({ ...BASE_INPUT, stake: 0, selections: [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.0 }] }),
       ).rejects.toThrow(ErrorInvalidStake);
     });
 
     it('throws ErrorInvalidStake when stake is negative', async () => {
       await expect(
-        BetCreation.create({ ...BASE_INPUT, stake: -5, selections: [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.0 }] }),
+        BetCreation.create({ ...BASE_INPUT, stake: -5, selections: [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.0 }] }),
       ).rejects.toThrow(ErrorInvalidStake);
     });
   });
@@ -52,7 +52,7 @@ describe('BetCreation', () => {
     it('totalOdds equals odds of single selection', async () => {
       await BetCreation.create({
         ...BASE_INPUT,
-        selections: [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 1.85 }],
+        selections: [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 1.85 }],
       });
 
       expect(BetRepository.createBet).toHaveBeenCalledWith(
@@ -65,9 +65,9 @@ describe('BetCreation', () => {
         ...BASE_INPUT,
         betType: 'MULTIPLE',
         selections: [
-          { sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.00 },
-          { sport: 'Football', marketType: 'Match Winner', pick: 'Team B', odds: 2.10 },
-          { sport: 'Football', marketType: 'BTTS',        pick: 'Yes',    odds: 1.75 },
+          { sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.00 },
+          { sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team B', odds: 2.10 },
+          { sportID: 'sport-1', marketTypeID: 'mt-2', pick: 'Yes',    odds: 1.75 },
         ],
       });
 
@@ -81,8 +81,8 @@ describe('BetCreation', () => {
       await BetCreation.create({
         ...BASE_INPUT,
         selections: [
-          { sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 1 },
-          { sport: 'Football', marketType: 'Match Winner', pick: 'Team B', odds: 1 },
+          { sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 1 },
+          { sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team B', odds: 1 },
         ],
       });
 
@@ -97,7 +97,7 @@ describe('BetCreation', () => {
       await BetCreation.create({
         ...BASE_INPUT,
         stake: 40,
-        selections: [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.50 }],
+        selections: [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.50 }],
       });
 
       expect(BetRepository.createBet).toHaveBeenCalledWith(
@@ -107,8 +107,8 @@ describe('BetCreation', () => {
 
     it('potentialReturn reflects compound odds for multiple bets', async () => {
       const selections = [
-        { sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.00 },
-        { sport: 'Football', marketType: 'Match Winner', pick: 'Team B', odds: 2.10 },
+        { sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.00 },
+        { sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team B', odds: 2.10 },
       ];
       await BetCreation.create({ ...BASE_INPUT, betType: 'MULTIPLE', stake: 20, selections });
 
@@ -123,7 +123,7 @@ describe('BetCreation', () => {
     it('creates bet with result PENDING', async () => {
       await BetCreation.create({
         ...BASE_INPUT,
-        selections: [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.0 }],
+        selections: [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.0 }],
       });
 
       expect(BetRepository.createBet).toHaveBeenCalledWith(
@@ -134,7 +134,7 @@ describe('BetCreation', () => {
     it('passes correct mapped fields to createBet', async () => {
       await BetCreation.create({
         ...BASE_INPUT,
-        selections: [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.0 }],
+        selections: [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.0 }],
       });
 
       expect(BetRepository.createBet).toHaveBeenCalledWith(
@@ -148,7 +148,7 @@ describe('BetCreation', () => {
     });
 
     it('calls createSelections with selections and the new bet ID', async () => {
-      const selections = [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.0 }];
+      const selections = [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.0 }];
       await BetCreation.create({ ...BASE_INPUT, selections });
 
       expect(SelectionRepository.createSelections).toHaveBeenCalledWith(selections, BET_ID);
@@ -157,7 +157,7 @@ describe('BetCreation', () => {
     it('calls getBetById with the new bet ID', async () => {
       await BetCreation.create({
         ...BASE_INPUT,
-        selections: [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.0 }],
+        selections: [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.0 }],
       });
 
       expect(BetRepository.getBetById).toHaveBeenCalledWith(BET_ID);
@@ -169,7 +169,7 @@ describe('BetCreation', () => {
 
       const result = await BetCreation.create({
         ...BASE_INPUT,
-        selections: [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.0 }],
+        selections: [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.0 }],
       });
 
       expect(result).toEqual(mockBet);
@@ -181,7 +181,7 @@ describe('BetCreation', () => {
       await BetCreation.create({
         ...BASE_INPUT,
         notes     : 'Test note',
-        selections: [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.0 }],
+        selections: [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.0 }],
       });
 
       expect(BetRepository.createBet).toHaveBeenCalledWith(
@@ -192,7 +192,7 @@ describe('BetCreation', () => {
     it('passes notes as undefined when not provided', async () => {
       await BetCreation.create({
         ...BASE_INPUT,
-        selections: [{ sport: 'Football', marketType: 'Match Winner', pick: 'Team A', odds: 2.0 }],
+        selections: [{ sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 2.0 }],
       });
 
       expect(BetRepository.createBet).toHaveBeenCalledWith(

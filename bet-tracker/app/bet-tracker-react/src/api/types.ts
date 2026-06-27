@@ -26,6 +26,16 @@ export interface Tipster {
   name: string
 }
 
+export interface Sport {
+  ID: string
+  name: string
+}
+
+export interface MarketType {
+  ID: string
+  name: string
+}
+
 export interface Team {
   ID: string
   name: string
@@ -55,8 +65,10 @@ export interface Selection {
   match_ID?: string
   competition_ID?: string
   description?: string
-  sport: string
-  marketType: string
+  sport_ID?: string
+  sport?: Sport
+  marketType_ID?: string
+  marketType?: MarketType
   pick: string
   odds: number
   result: BetResult
@@ -97,8 +109,8 @@ export interface CreateBetPayload {
     matchID?: string
     competitionID?: string
     description?: string
-    sport: string
-    marketType: string
+    sportID: string
+    marketTypeID: string
     pick: string
     odds: number
   }>

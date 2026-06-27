@@ -14,8 +14,8 @@ import InlineCreateForm from '../components/InlineCreateForm'
 import styles from './CreateBet.module.css'
 
 const EMPTY_SELECTION: SelectionData = {
-  sport: '',
-  marketType: '',
+  sportId: '',
+  marketTypeId: '',
   pick: '',
   odds: '',
   matchId: '',
@@ -71,6 +71,8 @@ export default function CreateBet() {
     selections.forEach((s, i) => {
       if (!s.pick.trim()) errs.push(`Selection ${i + 1}: Pick is required`)
       if (!s.odds || parseFloat(s.odds) < 1) errs.push(`Selection ${i + 1}: Odds must be ≥ 1`)
+      if (!s.sportId) errs.push(`Selection ${i + 1}: Sport is required`)
+      if (!s.marketTypeId) errs.push(`Selection ${i + 1}: Market type is required`)
     })
     return errs
   }
@@ -94,8 +96,8 @@ export default function CreateBet() {
         matchID: s.matchId || undefined,
         competitionID: s.competitionId || undefined,
         description: s.description || undefined,
-        sport: s.sport || 'Football',
-        marketType: s.marketType || 'Match Winner',
+        sportID: s.sportId,
+        marketTypeID: s.marketTypeId,
         pick: s.pick,
         odds: parseFloat(s.odds),
       })),
