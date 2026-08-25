@@ -67,3 +67,6 @@ Desktop.ini
 # Drafts
 /plans/
 .superpowers/
+cookies.json
+
+/.claude/

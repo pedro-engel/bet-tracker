@@ -1,22 +1,39 @@
-# Getting Started
+# bet-tracker
 
-Welcome to your new CAP project.
+Bet tracking app with a CAP (OData V4) backend and a React frontend.
 
-It contains these folders and files, following our recommended project layout:
+## Running
 
-File or Folder | Purpose
----------|----------
-`app/` | content for UI frontends goes here
-`db/` | your domain models and data go here
-`srv/` | your service models and code go here
-`readme.md` | this getting started guide
+Both processes must run concurrently, each in its own terminal.
 
-## Next Steps
+**Backend** — CAP server on port 4004:
+```bash
+cd bet-tracker
+cds watch
+```
 
-- Open a new terminal and run `cds watch`
-- (in VS Code simply choose _**Terminal** > Run Task > cds watch_)
-- Start with your domain model, in a CDS file in `db/`
+**Frontend** — Vite dev server on port 5173:
+```bash
+cd bet-tracker
+npm run start:frontend
+```
 
-## Learn More
+Open [http://localhost:5173](http://localhost:5173).
 
-Learn more at <https://cap.cloud.sap>.
+> The Vite dev server proxies `/odata` to the CAP server — both must be running.
+
+## Project Layout
+
+| Path | Purpose |
+|---|---|
+| `db/` | CDS domain models and seed data |
+| `srv/` | Service definitions and TypeScript handlers |
+| `app/bet-tracker-react/` | React frontend (Vite) |
+| `test/` | Jest integration and unit tests |
+
+## Tests
+
+```bash
+cd bet-tracker
+npm test
+```

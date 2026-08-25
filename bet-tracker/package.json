@@ -37,5 +37,11 @@
   "dependencies": {
     "@cap-js/sqlite": "^2.4.0",
     "axios": "^1.7.0"
+  },
+  "allowScripts": {
+    "@cap-js/cds-types@0.15.0": true,
+    "better-sqlite3@12.9.0": true,
+    "esbuild@0.27.7": true,
+    "unrs-resolver@1.11.1": true
   }
 }
