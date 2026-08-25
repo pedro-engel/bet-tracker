@@ -19,24 +19,27 @@ const BankrollContext = createContext<BankrollContextValue>({
 // Provides the active bankroll and user identity to the whole app, persisted in localStorage
 export function BankrollProvider({ children }: { children: React.ReactNode }) {
   const { userId, bankrolls, isLoading } = useUser()
-  const [activeBankroll, setActiveBankrollState] = useState<Bankroll | null>(null)
+  const [activeBankrollId, setActiveBankrollId] = useState<string | null>(
+    () => localStorage.getItem('btActiveBankrollId'),
+  )
 
-  // Once bankrolls load, resolve the stored ID to a full Bankroll object
+  // Auto-select the sole bankroll when none is chosen yet
   useEffect(() => {
     if (isLoading) return
-    const storedId = localStorage.getItem('btActiveBankrollId')
-    const found = storedId ? bankrolls.find(b => b.ID === storedId) ?? null : null
-    // Auto-select if only one bankroll and nothing stored
-    if (!found && bankrolls.length === 1) {
-      setActiveBankrollState(bankrolls[0])
+    if (!activeBankrollId && bankrolls.length === 1) {
+      setActiveBankrollId(bankrolls[0].ID)
       localStorage.setItem('btActiveBankrollId', bankrolls[0].ID)
-    } else {
-      setActiveBankrollState(found)
     }
-  }, [isLoading, bankrolls.length])
+  }, [isLoading, bankrolls.length, activeBankrollId])
 
+  // Derive the active bankroll from live query data so refetches (e.g. after settling) update it
+  const activeBankroll = activeBankrollId
+    ? bankrolls.find(b => b.ID === activeBankrollId) ?? null
+    : null
+
+  // Update the selected bankroll ID and mirror it to localStorage
   const setActiveBankroll = (b: Bankroll | null) => {
-    setActiveBankrollState(b)
+    setActiveBankrollId(b?.ID ?? null)
     if (b) {
       localStorage.setItem('btActiveBankrollId', b.ID)
     } else {
