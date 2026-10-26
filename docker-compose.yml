@@ -1,0 +1,33 @@
+services:
+  backend:
+    build:
+      context: ./bet-tracker
+      dockerfile: Dockerfile
+    container_name: bet-tracker-backend
+    ports:
+      - "4004:4004"
+    volumes:
+      - sqlite_data:/app/db.sqlite
+    networks:
+      - bet-tracker-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./bet-tracker/app/bet-tracker-react
+      dockerfile: Dockerfile
+    container_name: bet-tracker-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - bet-tracker-net
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
+
+networks:
+  bet-tracker-net:
+    driver: bridge
