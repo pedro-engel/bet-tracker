@@ -17,11 +17,12 @@ RUN npm ci --omit=dev
 
 FROM node:22-alpine AS runtime
 WORKDIR /app
+# Copy source files first, then overlay build artifacts so they always win
+COPY . .
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/@cds-models ./@cds-models
 COPY --from=deps /app/gen ./gen
 COPY --from=deps /app/db/db.sqlite ./db/db.sqlite
-COPY . .
 EXPOSE 4004
 ENV NODE_ENV=production
 CMD ["npx", "cds-serve"]

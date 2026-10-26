@@ -1,6 +1,7 @@
 node_modules
 npm-debug.log
 db.sqlite
+db/db.sqlite
 test/
 .git
 *.md
