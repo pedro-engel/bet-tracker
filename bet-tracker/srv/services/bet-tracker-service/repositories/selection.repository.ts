@@ -1,4 +1,4 @@
-import { Selections } from '#cds-models/bettracker';
+import { Selections, BetResult } from '#cds-models/bettracker';
 
 type SelectionInput = {
   matchID?: string;
@@ -32,7 +32,7 @@ const SelectionRepository = {
   // Updates the result field for each selection in the provided list
   async updateSelectionResults(updates: SelectionResultUpdate[]): Promise<void> {
     for (const { id, result } of updates) {
-      await UPDATE(Selections).set({ result }).where({ ID: id });
+      await UPDATE(Selections).set({ result: result as BetResult }).where({ ID: id });
     }
   },
 };

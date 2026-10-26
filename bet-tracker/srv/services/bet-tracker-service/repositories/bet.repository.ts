@@ -1,4 +1,4 @@
-import { Bets } from '#cds-models/bettracker';
+import { Bets, BetResult } from '#cds-models/bettracker';
 
 const BetRepository = {
   // Inserts a new bet and returns its generated ID
@@ -14,22 +14,22 @@ const BetRepository = {
 
   // Fetches a bet with its selections in a single query; returns null if not found
   async getBetWithSelections(id: string): Promise<any | null> {
-    const bet = await SELECT.one.from(Bets)
-      .where({ ID: id })
+    const bet = await (SELECT.one.from(Bets)
+      .where({ ID: id }) as any)
       .columns('*', { ref: ['selections'], expand: ['*'] }) || null;
     return bet;
   },
 
   // Updates a bet's result and settledAt timestamp
   async settleBet(id: string, result: string, settledAt: string): Promise<void> {
-    await UPDATE(Bets).set({ result, settledAt }).where({ ID: id });
+    await UPDATE(Bets).set({ result: result as BetResult, settledAt }).where({ ID: id });
   },
 
   // Fetches the minimal financial fields needed for capital delta calculation
   async getBetFinancials(id: string): Promise<{ result: string; stake: number; potentialReturn: number; bankroll_ID: string } | null> {
-    return await SELECT.one.from(Bets)
+    return (await SELECT.one.from(Bets)
       .columns('result', 'stake', 'potentialReturn', 'bankroll_ID')
-      .where({ ID: id }) || null;
+      .where({ ID: id }) || null) as { result: string; stake: number; potentialReturn: number; bankroll_ID: string } | null;
   },
 };
 
