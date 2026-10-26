@@ -7,7 +7,7 @@ services:
     ports:
       - "4004:4004"
     volumes:
-      - sqlite_data:/app/db.sqlite
+      - sqlite_data:/app/db
     networks:
       - bet-tracker-net
     restart: unless-stopped

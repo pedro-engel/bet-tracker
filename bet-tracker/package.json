@@ -30,6 +30,10 @@
         ],
         "[clean]": {
           "data": []
+        },
+        "[production]": {
+          "kind": "sqlite",
+          "credentials": { "url": "db/db.sqlite" }
         }
       }
     }
