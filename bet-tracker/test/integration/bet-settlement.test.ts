@@ -4,10 +4,6 @@ import cds from '@sap/cds';
 const SETTLE_ACTION = '/odata/v4/bet-tracker/updateBetResult';
 const CREATE_ACTION = '/odata/v4/bet-tracker/createBet';
 
-// Seed data: PENDING bets
-const SINGLE_PENDING_BET_ID = '88888888-0000-0000-0000-000000000004';
-const SINGLE_PENDING_SEL_ID = '99999999-0000-0000-0000-000000000005';
-
 // Master data for creating new test bets
 const USER_ID      = '55555555-0000-0000-0000-000000000001';
 const BANKROLL_ID  = '77777777-0000-0000-0000-000000000001';
@@ -21,9 +17,22 @@ const MARKET_WINNER = '22222222-2222-0000-0000-000000000001';
 
 describe('updateBetResult action', () => {
   const srv = cds.test(__dirname + '/../..', '--in-memory');
+  let testBetId: string;
+  let testSelId: string;
 
   beforeEach(async () => {
     await srv.data.reset();
+    // Create a fresh SINGLE PENDING bet for each test
+    const { data: betData } = await srv.POST(CREATE_ACTION, {
+      userID: USER_ID, bankrollID: BANKROLL_ID, tipsterID: TIPSTER_ID, bookmakerID: BOOKMAKER_ID,
+      betType: 'SINGLE', stake: 25, placedAt: '2026-05-18T10:00:00Z',
+      selections: [
+        { matchID: MATCH_ID_1, sportID: SPORT_ID, marketTypeID: MARKET_WINNER, pick: 'Test Team', odds: 1.65 },
+      ],
+    });
+    testBetId = betData.ID;
+    const { data: selData } = await srv.GET(`/odata/v4/bet-tracker/Bets('${testBetId}')?$expand=selections`);
+    testSelId = selData.selections[0].ID;
   });
 
   // Returns all selection IDs for a bet via OData expand
@@ -57,8 +66,8 @@ describe('updateBetResult action', () => {
       ['CANCELLED', 'CANCELLED'],
     ])('selection %s → bet result %s', async (selResult, expected) => {
       const { status, data } = await srv.POST(SETTLE_ACTION, {
-        betId: SINGLE_PENDING_BET_ID,
-        selections: [{ id: SINGLE_PENDING_SEL_ID, result: selResult }],
+        betId: testBetId,
+        selections: [{ id: testSelId, result: selResult }],
       });
 
       expect(status).toBe(200);
@@ -71,8 +80,8 @@ describe('updateBetResult action', () => {
     it('settledAt falls between before and after the call', async () => {
       const before = new Date();
       const { data } = await srv.POST(SETTLE_ACTION, {
-        betId: SINGLE_PENDING_BET_ID,
-        selections: [{ id: SINGLE_PENDING_SEL_ID, result: 'WIN' }],
+        betId: testBetId,
+        selections: [{ id: testSelId, result: 'WIN' }],
       });
       const after = new Date();
 
@@ -85,11 +94,11 @@ describe('updateBetResult action', () => {
   describe('SINGLE bet — selection result is persisted', () => {
     it('stores the selection result on the Selections record', async () => {
       await srv.POST(SETTLE_ACTION, {
-        betId: SINGLE_PENDING_BET_ID,
-        selections: [{ id: SINGLE_PENDING_SEL_ID, result: 'WIN' }],
+        betId: testBetId,
+        selections: [{ id: testSelId, result: 'WIN' }],
       });
 
-      const { data } = await srv.GET(`/odata/v4/bet-tracker/Selections('${SINGLE_PENDING_SEL_ID}')`);
+      const { data } = await srv.GET(`/odata/v4/bet-tracker/Selections('${testSelId}')`);
       expect(data.result).toBe('WIN');
     });
   });
@@ -127,7 +136,7 @@ describe('updateBetResult action', () => {
       try {
         await srv.POST(SETTLE_ACTION, {
           betId: '00000000-0000-0000-0000-000000000000',
-          selections: [{ id: SINGLE_PENDING_SEL_ID, result: 'WIN' }],
+          selections: [{ id: testSelId, result: 'WIN' }],
         });
       } catch (e: any) { err = e; }
 
@@ -139,9 +148,9 @@ describe('updateBetResult action', () => {
       let err: any;
       try {
         await srv.POST(SETTLE_ACTION, {
-          betId: SINGLE_PENDING_BET_ID,
+          betId: testBetId,
           selections: [
-            { id: SINGLE_PENDING_SEL_ID,                 result: 'WIN' },
+            { id: testSelId,                 result: 'WIN' },
             { id: '00000000-dead-beef-0000-000000000000', result: 'WIN' },
           ],
         });
@@ -164,8 +173,8 @@ describe('updateBetResult action', () => {
       let err: any;
       try {
         await srv.POST(SETTLE_ACTION, {
-          betId: SINGLE_PENDING_BET_ID,
-          selections: [{ id: SINGLE_PENDING_SEL_ID, result: 'PENDING' }],
+          betId: testBetId,
+          selections: [{ id: testSelId, result: 'PENDING' }],
         });
       } catch (e: any) { err = e; }
 
