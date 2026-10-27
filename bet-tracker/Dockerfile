@@ -10,8 +10,6 @@ COPY srv/ ./srv/
 RUN npx cds-typer "*" --outputDirectory ./@cds-models
 # Compile TypeScript handlers to JS via cds build (output lands in gen/)
 RUN npx cds build
-# Initialise the SQLite database with schema and seed data
-RUN NODE_ENV=production npx cds deploy
 # Prune to production deps only
 RUN npm ci --omit=dev
 
@@ -22,7 +20,8 @@ COPY . .
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/@cds-models ./@cds-models
 COPY --from=deps /app/gen ./gen
-COPY --from=deps /app/db/db.sqlite ./db/db.sqlite
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 EXPOSE 4004
 ENV NODE_ENV=production
-CMD ["npx", "cds-serve"]
+ENTRYPOINT ["/docker-entrypoint.sh"]

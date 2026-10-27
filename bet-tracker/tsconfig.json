@@ -19,5 +19,6 @@
         "./@cds-models/*"
       ]
     }
-  }
+  },
+  "exclude": ["app/", "test/", "vitest.config.ts", "node_modules"]
 }

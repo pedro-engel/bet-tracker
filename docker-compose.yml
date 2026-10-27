@@ -1,3 +1,8 @@
+# SECURITY NOTE: The API has NO authentication (auth.kind = "dummy"; zero @requires/@restrict
+# annotations on any service entity). Both ports are therefore bound to 127.0.0.1 (localhost
+# only) to prevent accidental exposure to the LAN or a VPS.
+# To expose these ports to a network you MUST add real authentication (e.g. JWT, basic-auth
+# with @requires) first, then change the bind address below from 127.0.0.1 to 0.0.0.0.
 services:
   backend:
     build:
@@ -5,7 +10,7 @@ services:
       dockerfile: Dockerfile
     container_name: bet-tracker-backend
     ports:
-      - "4004:4004"
+      - "127.0.0.1:4004:4004"
     volumes:
       - sqlite_data:/app/db
     networks:
@@ -18,7 +23,7 @@ services:
       dockerfile: Dockerfile
     container_name: bet-tracker-frontend
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
     depends_on:
       - backend
     networks:

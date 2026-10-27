@@ -4,7 +4,8 @@
     "watch:clean": "cds watch --profile clean",
     "deploy": "cds deploy --to sqlite",
     "test": "jest --runInBand --silent",
-    "start:frontend": "cd app/bet-tracker-react && npm run dev"
+    "start:frontend": "cd app/bet-tracker-react && npm run dev",
+    "typecheck": "cds-typer \"*\" --outputDirectory ./@cds-models && tsc --noEmit"
   },
   "devDependencies": {
     "@sap/cds-dk": "^9",
