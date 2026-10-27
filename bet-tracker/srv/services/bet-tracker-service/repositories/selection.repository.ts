@@ -32,9 +32,11 @@ const SelectionRepository = {
   // Updates the result field for each selection in the provided list
   async updateSelectionResults(updates: SelectionResultUpdate[]): Promise<void> {
     for (const { id, result } of updates) {
+      // narrowing cast is safe: result is validated by BetSettlementValidation before reaching here
       await UPDATE(Selections).set({ result: result as BetResult }).where({ ID: id });
     }
   },
 };
 
 export { SelectionRepository };
+

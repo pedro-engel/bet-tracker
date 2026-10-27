@@ -6,17 +6,20 @@ import { BankrollRepository } from '../../repositories/bankroll.repository';
 import { SelectionRepository } from '../../repositories/selection.repository';
 
 type SelectionUpdate = { id: string; result: string };
+// Structural shape of a bet row with its inline selections; betType is always present on the Bets entity
+type BetWithSelections = { betType: string; result: string; selections: Array<{ ID: string }> };
 
 const OnUpdateBetResultHandler = {
   // Validates selections, computes bet result, persists updates, and adjusts bankroll capital
   async settle(betId: string, selections: SelectionUpdate[]): Promise<unknown> {
-    const bet = await BetRepository.getBetWithSelections(betId);
+    const bet = await BetRepository.getBetWithSelections(betId) as BetWithSelections | null;
     BetSettlementValidation.validate(betId, selections, bet);
 
     // Capture financials before settling so we can reverse any previous capital impact
     const financials = await BetRepository.getBetFinancials(betId);
 
-    const result = BetResultComputation.compute((bet as any).betType, selections);
+    // bet is non-null here: validate() throws ErrorBetNotFound if null
+    const result = BetResultComputation.compute(bet!.betType, selections);
     await SelectionRepository.updateSelectionResults(selections);
     await BetRepository.settleBet(betId, result, new Date().toISOString());
 
@@ -37,3 +40,4 @@ const OnUpdateBetResultHandler = {
 };
 
 export default OnUpdateBetResultHandler;
+

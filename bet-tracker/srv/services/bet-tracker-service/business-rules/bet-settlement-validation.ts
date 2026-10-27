@@ -1,15 +1,20 @@
 import { ErrorBetNotFound } from '../common/errors/error-bet-not-found';
 import { ErrorInvalidSelectionIds } from '../common/errors/error-invalid-selection-ids';
+import { ErrorInvalidSelectionResult } from '../common/errors/error-invalid-selection-result';
 import { ErrorPendingSelectionResult } from '../common/errors/error-pending-selection-result';
 
 type SelectionPayloadItem = { id: string; result: string };
 type BetWithSelections = { result: string; selections: Array<{ ID: string }> };
+
+// All settlement-valid result values; PENDING is excluded and validated separately
+const VALID_SETTLEMENT_RESULTS = ['WIN', 'LOSS', 'VOID', 'HALF_WIN', 'HALF_LOSS', 'CANCELLED'] as const;
 
 const BetSettlementValidation = {
   // Validates all preconditions before settling; throws on first violation
   validate(betId: string, payload: SelectionPayloadItem[], bet: BetWithSelections | null): void {
     this._validateBetExists(bet);
     this._validateSelectionIds(payload, bet!);
+    this._validateResultsAreValid(payload);
     this._validateNoSelectionIsPending(payload);
   },
 
@@ -26,6 +31,14 @@ const BetSettlementValidation = {
     if (!match) throw new ErrorInvalidSelectionIds();
   },
 
+  // Throws if any result is not a recognised settlement value; PENDING is routed to its own check
+  _validateResultsAreValid(payload: SelectionPayloadItem[]): void {
+    const validSet = new Set<string>(VALID_SETTLEMENT_RESULTS);
+    if (payload.some(s => s.result !== 'PENDING' && !validSet.has(s.result))) {
+      throw new ErrorInvalidSelectionResult();
+    }
+  },
+
   // Throws if any selection in the payload carries result PENDING
   _validateNoSelectionIsPending(payload: SelectionPayloadItem[]): void {
     if (payload.some(s => s.result === 'PENDING')) throw new ErrorPendingSelectionResult();
@@ -33,3 +46,4 @@ const BetSettlementValidation = {
 };
 
 export default BetSettlementValidation;
+

@@ -13,7 +13,8 @@ const BetRepository = {
   },
 
   // Fetches a bet with its selections in a single query; returns null if not found
-  async getBetWithSelections(id: string): Promise<any | null> {
+  async getBetWithSelections(id: string): Promise<unknown | null> {
+    // as any required: typed .columns() overload does not accept the expand form needed here
     const bet = await (SELECT.one.from(Bets)
       .where({ ID: id }) as any)
       .columns('*', { ref: ['selections'], expand: ['*'] }) || null;
@@ -22,6 +23,7 @@ const BetRepository = {
 
   // Updates a bet's result and settledAt timestamp
   async settleBet(id: string, result: string, settledAt: string): Promise<void> {
+    // narrowing cast is safe: result is validated by BetSettlementValidation before reaching here
     await UPDATE(Bets).set({ result: result as BetResult, settledAt }).where({ ID: id });
   },
 
@@ -34,3 +36,4 @@ const BetRepository = {
 };
 
 export { BetRepository };
+

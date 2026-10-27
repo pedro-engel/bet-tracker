@@ -2,6 +2,7 @@ import { describe, it, expect } from '@jest/globals';
 import BetSettlementValidation from '../../../../../srv/services/bet-tracker-service/business-rules/bet-settlement-validation';
 import { ErrorBetNotFound } from '../../../../../srv/services/bet-tracker-service/common/errors/error-bet-not-found';
 import { ErrorInvalidSelectionIds } from '../../../../../srv/services/bet-tracker-service/common/errors/error-invalid-selection-ids';
+import { ErrorInvalidSelectionResult } from '../../../../../srv/services/bet-tracker-service/common/errors/error-invalid-selection-result';
 import { ErrorPendingSelectionResult } from '../../../../../srv/services/bet-tracker-service/common/errors/error-pending-selection-result';
 import { BET_RESPONSE_MESSAGES } from '../../../../../srv/services/bet-tracker-service/common/response-messages';
 
@@ -55,6 +56,33 @@ describe('BetSettlementValidation', () => {
     });
   });
 
+  describe('validate — invalid result value in payload', () => {
+    it('throws ErrorInvalidSelectionResult when any selection has an unrecognised result', () => {
+      const payload = [{ id: 'sel-1', result: 'Wle' }, { id: 'sel-2', result: 'WIN' }];
+      expect(() => BetSettlementValidation.validate('id', payload, PENDING_BET))
+        .toThrow(ErrorInvalidSelectionResult);
+    });
+
+    it('throws ErrorInvalidSelectionResult when result is an arbitrary lowercase string', () => {
+      const payload = [{ id: 'sel-1', result: 'win' }, { id: 'sel-2', result: 'WIN' }];
+      expect(() => BetSettlementValidation.validate('id', payload, PENDING_BET))
+        .toThrow(ErrorInvalidSelectionResult);
+    });
+
+    it('passes for each valid settlement result individually', () => {
+      for (const result of ['WIN', 'LOSS', 'VOID', 'HALF_WIN', 'HALF_LOSS', 'CANCELLED']) {
+        const payload = [{ id: 'sel-1', result }, { id: 'sel-2', result }];
+        expect(() => BetSettlementValidation.validate('id', payload, PENDING_BET)).not.toThrow();
+      }
+    });
+
+    it('error message matches INVALID_SELECTION_RESULT constant', () => {
+      const payload = [{ id: 'sel-1', result: 'GARBAGE' }, { id: 'sel-2', result: 'WIN' }];
+      expect(() => BetSettlementValidation.validate('id', payload, PENDING_BET))
+        .toThrow(BET_RESPONSE_MESSAGES.INVALID_SELECTION_RESULT);
+    });
+  });
+
   describe('validate — PENDING result in payload', () => {
     it('throws ErrorPendingSelectionResult when any selection has result PENDING', () => {
       const payload = [{ id: 'sel-1', result: 'WIN' }, { id: 'sel-2', result: 'PENDING' }];
@@ -73,3 +101,4 @@ describe('BetSettlementValidation', () => {
     });
   });
 });
+
