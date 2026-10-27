@@ -100,5 +100,13 @@ describe('BetSettlementValidation', () => {
         .toThrow(BET_RESPONSE_MESSAGES.SELECTION_RESULT_CANNOT_BE_PENDING);
     });
   });
+
+  describe('validate — SINGLE bet (one-item payload)', () => {
+    it('passes validation without throwing for a single selection with result WIN', () => {
+      const singleBet = { result: 'PENDING', selections: [{ ID: 'sel-a' }] };
+      const singlePayload = [{ id: 'sel-a', result: 'WIN' }];
+      expect(() => BetSettlementValidation.validate('some-id', singlePayload, singleBet)).not.toThrow();
+    });
+  });
 });
 

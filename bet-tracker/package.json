@@ -35,7 +35,8 @@
         },
         "[production]": {
           "kind": "sqlite",
-          "credentials": { "url": "db/db.sqlite" }
+          "credentials": { "url": "db/db.sqlite" },
+          "data": []
         }
       },
       "auth": {

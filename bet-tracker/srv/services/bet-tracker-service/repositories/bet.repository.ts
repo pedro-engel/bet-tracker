@@ -13,7 +13,7 @@ const BetRepository = {
   },
 
   // Fetches a bet with its selections in a single query; returns null if not found
-  async getBetWithSelections(id: string): Promise<unknown | null> {
+  async getBetWithSelections(id: string): Promise<unknown> {
     // as any required: typed .columns() overload does not accept the expand form needed here
     const bet = await (SELECT.one.from(Bets)
       .where({ ID: id }) as any)
