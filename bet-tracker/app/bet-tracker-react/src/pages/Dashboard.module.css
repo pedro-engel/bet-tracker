@@ -60,27 +60,42 @@
   }
 }
 
-/* Placeholder slots for Task 4 chart and tables */
+/* Chart section — contains the recent form card */
 .chartSlot {
   margin: 0 24px;
-  min-height: 200px;
-  border: 1px dashed var(--border);
-  border-radius: 4px;
-  background: var(--bg-raised);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
+/* Card wrapper for recent form title + chart */
+.recentFormCard {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px 16px 12px;
+}
+
+/* Section heading above chart or tables */
+.sectionTitle {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin: 0 0 12px;
+}
+
+/* 2×2 breakdown tables grid */
 .tablesSlot {
   margin: 16px 24px 24px;
-  min-height: 160px;
-  border: 1px dashed var(--border);
-  border-radius: 4px;
-  background: var(--bg-raised);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .tablesSlot {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Loading / error states */

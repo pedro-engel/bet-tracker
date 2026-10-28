@@ -4,6 +4,8 @@ import { useBets } from '../hooks/useBets'
 import { computeDashboardStats, type Period } from '../lib/betStats'
 import KpiTile from '../components/KpiTile'
 import PeriodToggle from '../components/PeriodToggle'
+import RecentFormChart from '../components/RecentFormChart'
+import BreakdownTable from '../components/BreakdownTable'
 import styles from './Dashboard.module.css'
 
 // Formats a profit/progression number as BRL currency (e.g. R$12.34 or -R$5.00)
@@ -90,18 +92,24 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* Chart placeholder — Task 4 */}
+      {/* Recent form chart — recharts area chart + cold banner + results strip */}
       <div className={styles.chartSlot}>
-        {isEmpty && (
-          <span className={styles.emptyHint}>Sem apostas ainda</span>
-        )}
+        <div className={styles.recentFormCard}>
+          <h2 className={styles.sectionTitle}>Forma Recente</h2>
+          <RecentFormChart
+            series={stats.recent.series}
+            results={stats.recent.results}
+            cold={stats.recent.cold}
+          />
+        </div>
       </div>
 
-      {/* Tables placeholder — Task 4 */}
+      {/* 2×2 breakdown tables — by championship, tipster, market, bet type */}
       <div className={styles.tablesSlot}>
-        {isEmpty && (
-          <span className={styles.emptyHint}>Sem apostas ainda</span>
-        )}
+        <BreakdownTable title="Por campeonato" rows={stats.breakdowns.championship} />
+        <BreakdownTable title="Por tipster" rows={stats.breakdowns.tipster} />
+        <BreakdownTable title="Por mercado" rows={stats.breakdowns.market} />
+        <BreakdownTable title="Por tipo de aposta" rows={stats.breakdowns.betType} />
       </div>
     </div>
   )
