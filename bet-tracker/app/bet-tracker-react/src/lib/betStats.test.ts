@@ -3,7 +3,6 @@ import type { Bet, Bankroll } from '../api/types'
 import {
   betProfit,
   computeDashboardStats,
-  type Period,
 } from './betStats'
 
 // Fixed-value helpers — deterministic, no faker

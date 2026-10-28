@@ -7,6 +7,7 @@ import Layout from './components/Layout'
 import ListBets from './pages/ListBets'
 import CreateBet from './pages/CreateBet'
 import UpdateBet from './pages/UpdateBet'
+import Dashboard from './pages/Dashboard'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,6 +29,7 @@ function AppContent() {
           <Route path="/" element={<ListBets />} />
           <Route path="/create" element={<CreateBet />} />
           <Route path="/update/:id" element={<UpdateBet />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
