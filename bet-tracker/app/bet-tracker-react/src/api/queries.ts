@@ -64,7 +64,7 @@ export async function fetchMarketTypes(): Promise<MarketType[]> {
 export async function fetchBets(bankrollId?: string): Promise<Bet[]> {
   const filter = bankrollId ? `&$filter=bankroll_ID eq '${bankrollId}'` : ''
   const res = await apiFetch<ODataList<Bet>>(
-    `/Bets?$expand=selections($expand=sport,marketType),bookmaker,tipster&$orderby=placedAt desc${filter}`
+    `/Bets?$expand=selections($expand=sport,marketType,competition,match($expand=homeTeam,awayTeam,competition)),bookmaker,tipster&$orderby=placedAt desc${filter}`
   )
   return res?.value ?? []
 }

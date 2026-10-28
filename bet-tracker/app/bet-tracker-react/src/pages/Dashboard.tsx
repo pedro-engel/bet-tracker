@@ -86,7 +86,7 @@ export default function Dashboard() {
           tone={isEmpty ? 'neutral' : profitTone(kpis.roi)}
         />
         <KpiTile
-          label="Progressão"
+          label="Progressão (total)"
           value={isEmpty ? `R$0.00` : formatCurrency(kpis.progression)}
           tone={isEmpty ? 'neutral' : profitTone(kpis.progression)}
         />
