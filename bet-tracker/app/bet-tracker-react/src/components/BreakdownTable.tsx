@@ -22,7 +22,7 @@ function fmtRoi(value: number): string {
 }
 
 // Breakdown dimension table — columns: name, #bets, profit (R$), ROI (%)
-export default function BreakdownTable({ title, rows }: Props) {
+export default function BreakdownTable({ title, rows, valueLabel = 'Lucro' }: Props) {
   return (
     <div className={styles.card}>
       <h3 className={styles.title}>{title}</h3>
@@ -34,7 +34,7 @@ export default function BreakdownTable({ title, rows }: Props) {
             <tr>
               <th className={styles.th}>Nome</th>
               <th className={`${styles.th} ${styles.right}`}>#</th>
-              <th className={`${styles.th} ${styles.right}`}>Lucro</th>
+              <th className={`${styles.th} ${styles.right}`}>{valueLabel}</th>
               <th className={`${styles.th} ${styles.right}`}>ROI</th>
             </tr>
           </thead>
