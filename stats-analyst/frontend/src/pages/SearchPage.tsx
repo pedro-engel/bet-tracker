@@ -12,7 +12,8 @@ const STORAGE_KEY = 'recentSearches'
 // Parse recent searches from localStorage, returning an empty array on any failure
 function loadRecentSearches(): SearchResult[] {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as SearchResult[]
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    return Array.isArray(parsed) ? parsed : []
   } catch {
     return []
   }
