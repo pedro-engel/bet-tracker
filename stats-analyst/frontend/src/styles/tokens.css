@@ -14,4 +14,5 @@
   --font-ui: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --radius: 6px;
+  --shadow-dropdown: 0 8px 24px rgba(0, 0, 0, 0.5);
 }

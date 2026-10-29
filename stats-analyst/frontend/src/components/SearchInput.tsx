@@ -16,7 +16,7 @@ export default function SearchInput({ onSelect, onValueChange }: SearchInputProp
   const containerRef = useRef<HTMLDivElement>(null)
   const debouncedValue = useDebounce(value, 300)
   const trimmedDebounced = debouncedValue.trim()
-  const { data, isLoading } = useSearch(trimmedDebounced)
+  const { data, isLoading, isError } = useSearch(trimmedDebounced)
   const showDropdown = open && trimmedDebounced.length >= 2
 
   // Notify parent whenever the raw input value changes
@@ -70,6 +70,8 @@ export default function SearchInput({ onSelect, onValueChange }: SearchInputProp
         <ul className={styles.dropdown} role="listbox">
           {isLoading ? (
             <li className={styles.statusRow}>Buscando...</li>
+          ) : isError ? (
+            <li className={styles.statusRow}>Erro na busca</li>
           ) : data && data.length > 0 ? (
             data.map(result => (
               <li
