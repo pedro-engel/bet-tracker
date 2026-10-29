@@ -1,0 +1,17 @@
+:root {
+  --bg-base: #0f1117;
+  --bg-surface: #1a1d27;
+  --bg-hover: #22263a;
+  --text-primary: #e8eaf0;
+  --text-muted: #5a5f7a;
+  --accent: #4f8ef7;
+  --pos: #22c55e;
+  --neg: #ef4444;
+  --draw: #6b7280;
+  --stat-team: #e8eaf0;
+  --stat-opp: #3a3f5a;
+  --border: #2a2d3e;
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 6px;
+}
