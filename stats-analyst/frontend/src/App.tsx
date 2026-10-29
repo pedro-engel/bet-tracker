@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import SearchPage from './pages/SearchPage'
+import TeamPage from './pages/TeamPage'
 
 // Single shared QueryClient for the entire app
 const queryClient = new QueryClient()
@@ -12,7 +13,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<SearchPage />} />
-          <Route path="/team/:id" element={<div>Team</div>} />
+          <Route path="/team/:id" element={<TeamPage />} />
           <Route path="/matchup" element={<div>Matchup</div>} />
         </Routes>
       </BrowserRouter>

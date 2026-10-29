@@ -1,0 +1,47 @@
+.bar {
+  display: flex;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-base);
+}
+
+.group {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.btn,
+.btnActive {
+  background: var(--bg-surface);
+  border: none;
+  border-right: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background 0.1s ease, color 0.1s ease;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.btn:last-child,
+.btnActive:last-child {
+  border-right: none;
+}
+
+.btn {
+  color: var(--text-muted);
+}
+
+.btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.btnActive {
+  background: var(--accent);
+  color: var(--text-primary);
+}
