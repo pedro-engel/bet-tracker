@@ -26,6 +26,8 @@ eggs/
 .eggs/
 lib/
 lib64/
+# Allow the React frontend's src/lib/ utility folder
+!stats-analyst/frontend/src/lib/
 parts/
 sdist/
 var/
