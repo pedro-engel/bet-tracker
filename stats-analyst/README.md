@@ -1,12 +1,15 @@
 # Stats Analyst
 
-Python/Flask backend for soccer statistics research. Accepts a team or national team as input and returns match history with per-match stats and aggregated summaries — built for betting analysis.
+A soccer statistics research tool built for betting analysis. A Python/Flask
+backend wraps the SofaScore API; a React frontend lets you search a team,
+view its recent-match stats, and compare two teams side by side for an
+upcoming fixture.
 
 ## Structure
 
 ```
 stats-analyst/
-├── backend/
+├── backend/                ← Python/Flask API (port 5000)
 │   ├── app.py              ← Flask app factory; entry point
 │   ├── routes/
 │   │   └── api.py          ← Route handlers; delegates to services
@@ -19,10 +22,24 @@ stats-analyst/
 │   │   └── test_routes.py  ← Route integration tests (mocked service)
 │   ├── requirements.txt
 │   └── requests.http       ← HTTP usage examples for every endpoint
+├── frontend/               ← React + Vite + TypeScript UI (port 5174)
+│   ├── src/
+│   │   ├── api/            ← Typed client + response types mirroring the backend
+│   │   ├── hooks/          ← TanStack Query data hooks (one per endpoint)
+│   │   ├── lib/            ← Pure stats/filter utilities (unit-tested with vitest)
+│   │   ├── components/     ← SearchInput, KpiRow, MatchTable, PredictionCard, …
+│   │   ├── pages/          ← SearchPage, TeamPage, MatchupPage
+│   │   └── styles/         ← Design tokens (dark analytics palette) + global CSS
+│   ├── .env.example        ← VITE_API_BASE_URL (backend URL)
+│   └── package.json
 └── README.md
 ```
 
 ## Running
+
+Run the backend and frontend in two terminals.
+
+**Backend** (port 5000):
 
 ```bash
 cd stats-analyst/backend
@@ -31,11 +48,49 @@ python app.py
 # → http://localhost:5000
 ```
 
+**Frontend** (port 5174):
+
+```bash
+cd stats-analyst/frontend
+npm install
+cp .env.example .env.local   # points VITE_API_BASE_URL at the backend
+npm run dev
+# → http://localhost:5174
+```
+
+## Frontend
+
+Three screens, reached by: search → team page → "+ Comparar" → matchup.
+
+| Route | Screen | What it shows |
+|-------|--------|---------------|
+| `/` | **Search** | Debounced team/nation search, recent-search chips, live + upcoming match widgets |
+| `/team/:id` | **Team** | Filterable KPIs (corners, cards, fouls, possession, shots), match-history table with `team · opponent` pair stats, and event-prediction cards |
+| `/matchup?a=<id>&b=<id>` | **Matchup** | Two teams side by side; KPI comparison with the higher value highlighted. Venue filter is fixture-specific — the left team is the home side, so "Casa" shows the left team's home games against the right team's away games |
+
+Stack: React + Vite + TypeScript, React Router, TanStack Query (all fetching
+through hooks in `src/hooks/`), CSS Modules with a dark analytics token
+palette — no UI library. The backend URL comes from `VITE_API_BASE_URL`.
+
+Event-probability predictions (e.g. "Grêmio >5 cantos: 66.3%") are a planned
+phase: the prediction cards currently render a locked "Em breve" state, and
+the component already supports the numeric path so wiring real values needs
+no layout change.
+
 ## Running Tests
+
+**Backend:**
 
 ```bash
 cd stats-analyst/backend
 pytest tests/ -v
+```
+
+**Frontend** (pure stats/filter functions):
+
+```bash
+cd stats-analyst/frontend
+npm test
 ```
 
 ## Endpoints
