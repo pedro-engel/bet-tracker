@@ -18,7 +18,7 @@ def _run(coro):
     # SofascoreAPI is imported lazily; falls back to None so tests can run without the package.
     async def _inner():
         try:
-            from sofascore import SofascoreAPI
+            from sofascore_wrapper.api import SofascoreAPI
             api = SofascoreAPI()
         except ImportError:
             api = None

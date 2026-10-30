@@ -7,7 +7,7 @@ from datetime import date as _date
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from sofascore import SofascoreAPI
+    from sofascore_wrapper.api import SofascoreAPI
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ class ServiceError(Exception):
 
 async def search(api, q: str) -> SearchResponse:
     # Searches teams and national teams by name; filters to football only.
-    from sofascore import Search
+    from sofascore_wrapper.search import Search
     try:
         results_raw = await Search(api, q).search_teams(sport="football")
         results = [
@@ -54,7 +54,8 @@ async def get_entity_stats(
 ) -> EntityStatsResponse:
     # Fetches last `limit` matches for a team/nation, optionally filtered by tournament,
     # then aggregates per-stat averages for betting analysis.
-    from sofascore import Team, Match
+    from sofascore_wrapper.team import Team
+    from sofascore_wrapper.match import Match
     try:
         team_obj = Team(api, entity_id)
         team_info = await team_obj.get_team()
@@ -97,7 +98,7 @@ async def get_entity_stats(
 
 async def get_live_matches(api) -> LiveResponse:
     # Returns all football matches currently being played.
-    from sofascore import Match
+    from sofascore_wrapper.match import Match
     try:
         raw = await Match(api).live_games()
         matches = [_build_live_match(m) for m in (raw or []) if _is_football(m)]
@@ -108,7 +109,7 @@ async def get_live_matches(api) -> LiveResponse:
 
 async def get_upcoming_matches(api, date: str = None) -> UpcomingResponse:
     # Returns football fixtures for a given date (defaults to today).
-    from sofascore import Match
+    from sofascore_wrapper.match import Match
     try:
         target_date = date or str(_date.today())
         raw = await Match(api).games_by_date(sport="football", date=target_date)
@@ -121,7 +122,7 @@ async def get_upcoming_matches(api, date: str = None) -> UpcomingResponse:
 
 async def get_tournament_fixtures(api, tournament_id: int) -> TournamentFixturesResponse:
     # Returns the current-round fixtures for a tournament/cup.
-    from sofascore import League
+    from sofascore_wrapper.league import League
     try:
         league_obj = League(api, tournament_id)
         raw = await league_obj.next_fixtures()
