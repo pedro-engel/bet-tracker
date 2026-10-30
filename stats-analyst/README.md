@@ -48,6 +48,20 @@ python app.py
 # → http://localhost:5000
 ```
 
+> **SofaScore access (required for live data).** SofaScore sits behind
+> Cloudflare and returns `403` to automated requests, so the backend injects
+> a real browser session's cookies. Create one once:
+>
+> ```bash
+> cd stats-analyst/backend
+> python capture-cookies.py   # opens a browser; clear any Cloudflare check, press Enter
+> ```
+>
+> This saves `cookies.json` (gitignored — it holds your session). Until it
+> exists, data endpoints return `502` with a Cloudflare `403` message. The
+> `cf_clearance` cookie expires after ~30 min to a few hours — re-run the
+> script when requests start failing again.
+
 **Frontend** (port 5174):
 
 ```bash
@@ -219,7 +233,7 @@ curl "http://localhost:5000/api/upcoming?date=2026-07-01"
       "kickoff": 1750000000,
       "home": { "id": 3, "name": "Barcelona", "score": null },
       "away": { "id": 4, "name": "Real Madrid", "score": null }
-    }
+    }\v
   ]
 }
 ```

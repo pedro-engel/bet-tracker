@@ -2,8 +2,10 @@
 # All async wrapper calls live here; callers get typed response dataclasses back.
 # sofascore imports are deferred to call-time so ServiceError is testable without the package.
 import asyncio
+import json
 import logging
 from datetime import date as _date
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -27,6 +29,78 @@ class ServiceError(Exception):
         super().__init__(message)
         self.message = message
         self.http_status = http_status
+
+
+# Path to the saved SofaScore browser session; produced by backend/capture-cookies.py.
+COOKIES_PATH = Path(__file__).resolve().parent.parent / "cookies.json"
+
+# A real browser UA so SofaScore's Cloudflare does not immediately flag the headless client.
+_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+
+
+def _load_cookies():
+    # Reads cookies.json (a Playwright storage_state object OR a bare cookie array) and
+    # returns Playwright-ready cookie dicts; returns [] when the file is missing or unreadable.
+    if not COOKIES_PATH.exists():
+        return []
+    try:
+        raw = json.loads(COOKIES_PATH.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as exc:
+        logger.warning("Could not read cookies.json: %s", exc)
+        return []
+    entries = raw.get("cookies", []) if isinstance(raw, dict) else raw
+    cookies = []
+    for entry in entries or []:
+        name, value = entry.get("name"), entry.get("value")
+        if not name or value is None:
+            continue
+        cookie = {
+            "name": name,
+            "value": value,
+            "domain": entry.get("domain") or ".sofascore.com",
+            "path": entry.get("path") or "/",
+        }
+        # Carry the optional flags Playwright accepts verbatim; skip sameSite, whose
+        # browser-export spellings often fail add_cookies validation.
+        for key in ("httpOnly", "secure"):
+            if isinstance(entry.get(key), bool):
+                cookie[key] = entry[key]
+        cookies.append(cookie)
+    return cookies
+
+
+def create_api():
+    # Builds a SofascoreAPI that injects the saved session cookies + a real UA into its
+    # browser context (to pass Cloudflare). Returns None when the wrapper is not installed,
+    # so routes keep the same None fallback used in tests.
+    try:
+        from sofascore_wrapper.api import SofascoreAPI
+        from playwright.async_api import async_playwright
+    except ImportError:
+        return None
+
+    class _CookieSofascoreAPI(SofascoreAPI):
+        # Overrides browser setup to add a real UA and the cookies from cookies.json.
+        async def _init_browser(self):
+            if self.playwright is not None:
+                return
+            self.playwright = await async_playwright().start()
+            self.browser = await self.playwright.chromium.launch(headless=True)
+            context = await self.browser.new_context(user_agent=_USER_AGENT, locale="en-US")
+            cookies = _load_cookies()
+            if cookies:
+                await context.add_cookies(cookies)
+            else:
+                logger.warning(
+                    "No cookies.json found — SofaScore requests will likely be blocked (403). "
+                    "Run backend/capture-cookies.py to create one."
+                )
+            self.page = await context.new_page()
+
+    return _CookieSofascoreAPI()
 
 
 async def search(api, q: str) -> SearchResponse:

@@ -15,13 +15,9 @@ bp = Blueprint("api", __name__, url_prefix="/api")
 
 def _run(coro):
     # Single event loop per request to avoid double-loop conflicts from asyncio.run() + api.close().
-    # SofascoreAPI is imported lazily; falls back to None so tests can run without the package.
+    # The cookie-injecting API is built by the service; it returns None without the package so tests still run.
     async def _inner():
-        try:
-            from sofascore_wrapper.api import SofascoreAPI
-            api = SofascoreAPI()
-        except ImportError:
-            api = None
+        api = sofascore_service.create_api()
         try:
             return await coro(api)
         finally:
