@@ -28,6 +28,8 @@ lib/
 lib64/
 # Allow the React frontend's src/lib/ utility folder
 !stats-analyst/frontend/src/lib/
+# Exception: React app source lib directory (not a Python venv)
+!bet-tracker/app/bet-tracker-react/src/lib/
 parts/
 sdist/
 var/

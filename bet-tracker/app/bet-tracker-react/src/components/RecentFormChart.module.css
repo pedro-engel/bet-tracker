@@ -1,0 +1,71 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* Empty state — shown when no settled bets exist */
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.emptyText {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+/* Cold-streak warning banner */
+.coldBanner {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  background: var(--result-loss-bg);
+  color: var(--result-loss-text);
+  border-left: 3px solid var(--result-loss-text);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+/* Recharts wrapper — constrained height */
+.chartWrap {
+  width: 100%;
+}
+
+/* Custom tooltip overlay */
+.tooltip {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-primary);
+}
+
+/* Last-10 results pill strip */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 10px 0 2px;
+}
+
+/* Single result pill — background and text set via inline style from tokens */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 7px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  min-width: 26px;
+}

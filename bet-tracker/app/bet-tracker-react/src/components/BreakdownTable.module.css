@@ -1,0 +1,72 @@
+.card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+  overflow: hidden;
+}
+
+/* Section heading in muted uppercase */
+.title {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin: 0 0 12px;
+}
+
+/* Muted line shown when rows array is empty */
+.empty {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Column header cells */
+.th {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 0 6px 8px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Data cells */
+.td {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  padding: 6px 6px;
+  border-bottom: 1px solid var(--bg-hover);
+}
+
+/* Right-align numeric columns */
+.right {
+  text-align: right;
+}
+
+/* Neutral row — no extra styling */
+.rowNeutral {}
+
+/* Negative-profit row: red text on all cells, 3px red left border on first cell */
+.rowNeg > td {
+  color: var(--result-loss-text);
+}
+
+.rowNeg > td:first-child {
+  border-left: 3px solid var(--result-loss-text);
+  padding-left: 10px;
+}

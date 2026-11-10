@@ -5,6 +5,7 @@ import styles from './Nav.module.css'
 const links = [
   { to: '/', label: 'LIST BETS', icon: '▤' },
   { to: '/create', label: 'NEW BET', icon: '+' },
+  { to: '/dashboard', label: 'DASHBOARD', icon: '▣' },
 ]
 
 // Left sidebar navigation with bankroll switcher and accent highlight on active route
