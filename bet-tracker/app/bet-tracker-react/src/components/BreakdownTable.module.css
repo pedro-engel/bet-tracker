@@ -70,3 +70,12 @@
   border-left: 3px solid var(--result-loss-text);
   padding-left: 10px;
 }
+
+/* Clickable row — pointer cursor; hover adds a subtle background tint */
+.rowClickable {
+  cursor: pointer;
+}
+
+.rowClickable:hover > td {
+  background: var(--bg-hover);
+}

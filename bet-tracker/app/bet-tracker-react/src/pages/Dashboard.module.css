@@ -84,17 +84,39 @@
   margin: 0 0 12px;
 }
 
-/* 2×2 breakdown tables grid */
+/* 3+2 breakdown tables grid — first 3 items span 2 cols each, last 2 span 3 cols each */
 .tablesSlot {
   margin: 16px 24px 24px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 16px;
+}
+
+.tablesSlot > *:nth-child(-n+3) {
+  grid-column: span 2;
+}
+
+.tablesSlot > *:nth-child(n+4) {
+  grid-column: span 3;
+}
+
+@media (max-width: 1024px) {
+  .tablesSlot {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .tablesSlot > *:nth-child(-n+3),
+  .tablesSlot > *:nth-child(n+4) {
+    grid-column: span 1;
+  }
 }
 
 @media (max-width: 768px) {
   .tablesSlot {
     grid-template-columns: 1fr;
+  }
+  .tablesSlot > *:nth-child(-n+3),
+  .tablesSlot > *:nth-child(n+4) {
+    grid-column: span 1;
   }
 }
 

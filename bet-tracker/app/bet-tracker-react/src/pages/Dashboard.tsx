@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useBankroll } from '../context/BankrollContext'
 import { useBets } from '../hooks/useBets'
-import { computeDashboardStats, type Period } from '../lib/betStats'
+import { useReferenceData } from '../hooks/useReferenceData'
+import { computeDashboardStats, type DashboardFilters } from '../lib/betStats'
 import KpiTile from '../components/KpiTile'
-import PeriodToggle from '../components/PeriodToggle'
+import DashboardFilterBar from '../components/DashboardFilterBar'
 import RecentFormChart from '../components/RecentFormChart'
 import BreakdownTable from '../components/BreakdownTable'
 import styles from './Dashboard.module.css'
@@ -27,10 +28,22 @@ function profitTone(value: number): 'pos' | 'neg' | 'neutral' {
   return 'neutral'
 }
 
-// Dashboard page — shows KPI row, period toggle, and placeholder slots for chart + tables
+// Returns an ISO date string (YYYY-MM-DD) for n days ago from today
+function nDaysAgo(n: number): string {
+  return new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+}
+
+// Dashboard page — shows KPI row, filter bar, and breakdown tables
 export default function Dashboard() {
   const { activeBankroll } = useBankroll()
-  const [period, setPeriod] = useState<Period>('30D')
+  const { tipsters, bookmakers, competitions } = useReferenceData()
+
+  // Default: last 30 days, no entity filters
+  const [filters, setFilters] = useState<DashboardFilters>({
+    dateFrom: nDaysAgo(30),
+    dateTo: null,
+  })
+
   const { allBets, isLoading, isError } = useBets({}, activeBankroll?.ID)
 
   // No active bankroll — BankrollPicker handles the full-screen prompt
@@ -53,19 +66,25 @@ export default function Dashboard() {
     )
   }
 
-  const stats = computeDashboardStats(allBets, activeBankroll, { dateFrom: null, dateTo: null })
+  const stats = computeDashboardStats(allBets, activeBankroll, filters)
   const { kpis } = stats
   const isEmpty = allBets.length === 0
 
   return (
     <div className={styles.page}>
-      {/* Header row: title, bankroll badge, period toggle */}
+      {/* Header row: title, bankroll badge, filter bar */}
       <div className={styles.pageHeader}>
         <div className={styles.titleRow}>
           <h1 className={styles.title}>DASHBOARD</h1>
           <span className={styles.bankrollBadge}>{activeBankroll.name}</span>
         </div>
-        <PeriodToggle value={period} onChange={setPeriod} />
+        <DashboardFilterBar
+          filters={filters}
+          onChange={setFilters}
+          tipsters={tipsters}
+          bookmakers={bookmakers}
+          competitions={competitions}
+        />
       </div>
 
       {/* KPI row */}
@@ -104,10 +123,53 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* 2×2 breakdown tables — by championship, tipster, market, bet type */}
+      {/* 3+2 breakdown tables — championship/tipster/bookmaker row, then market/betType row */}
       <div className={styles.tablesSlot}>
-        <BreakdownTable title="Por campeonato" rows={stats.breakdowns.championship} />
-        <BreakdownTable title="Por tipster" rows={stats.breakdowns.tipster} />
+        <BreakdownTable
+          title="Por campeonato"
+          rows={stats.breakdowns.championship}
+          onRowClick={row =>
+            setFilters(f => ({
+              ...f,
+              championshipFilter:
+                row.key === '—'
+                  ? undefined
+                  : f.championshipFilter === row.key
+                    ? undefined
+                    : row.key,
+            }))
+          }
+        />
+        <BreakdownTable
+          title="Por tipster"
+          rows={stats.breakdowns.tipster}
+          onRowClick={row =>
+            setFilters(f => ({
+              ...f,
+              tipsterFilter:
+                row.key === '—'
+                  ? undefined
+                  : f.tipsterFilter === row.key
+                    ? undefined
+                    : row.key,
+            }))
+          }
+        />
+        <BreakdownTable
+          title="Por bookmaker"
+          rows={stats.breakdowns.bookmaker}
+          onRowClick={row =>
+            setFilters(f => ({
+              ...f,
+              bookmakerFilter:
+                row.key === '—'
+                  ? undefined
+                  : f.bookmakerFilter === row.key
+                    ? undefined
+                    : row.key,
+            }))
+          }
+        />
         <BreakdownTable title="Por mercado" rows={stats.breakdowns.market} />
         <BreakdownTable title="Por tipo de aposta" rows={stats.breakdowns.betType} />
       </div>
