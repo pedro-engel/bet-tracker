@@ -8,6 +8,10 @@ import ListBets from './pages/ListBets'
 import CreateBet from './pages/CreateBet'
 import UpdateBet from './pages/UpdateBet'
 import Dashboard from './pages/Dashboard'
+import Championships from './pages/Championships'
+import Tipsters from './pages/Tipsters'
+import Bookmakers from './pages/Bookmakers'
+import Teams from './pages/Teams'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,6 +34,10 @@ function AppContent() {
           <Route path="/create" element={<CreateBet />} />
           <Route path="/update/:id" element={<UpdateBet />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/championships" element={<Championships />} />
+          <Route path="/tipsters" element={<Tipsters />} />
+          <Route path="/bookmakers" element={<Bookmakers />} />
+          <Route path="/teams" element={<Teams />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
