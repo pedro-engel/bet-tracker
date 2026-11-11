@@ -30,7 +30,10 @@ export function useCreateBet() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: createBet,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['bets'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['bets'] })
+      qc.invalidateQueries({ queryKey: ['bets-all'] })
+    },
   })
 }
 
@@ -40,6 +43,7 @@ export function useUpdateBetResult() {
     mutationFn: updateBetResult,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['bets'] })
+      qc.invalidateQueries({ queryKey: ['bets-all'] })
       qc.invalidateQueries({ queryKey: ['bankrolls'] })
     },
   })
