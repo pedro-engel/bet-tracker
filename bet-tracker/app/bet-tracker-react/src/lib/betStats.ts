@@ -1,7 +1,16 @@
 import type { Bet, Bankroll, BetResult } from '../api/types'
 
-// Exported period type for filtering bets by placedAt date
+// Exported period type for filtering bets by placedAt date (used by PeriodToggle)
 export type Period = 'ALL' | '30D' | '7D'
+
+// Filters for computeDashboardStats — date range plus optional entity ID filters
+export interface DashboardFilters {
+  dateFrom: string | null  // ISO date string 'YYYY-MM-DD' or null
+  dateTo:   string | null
+  tipsterFilter?:      string  // entity ID
+  bookmakerFilter?:    string  // entity ID
+  championshipFilter?: string  // entity ID
+}
 
 // A single row in a breakdown dimension table
 export interface DimRow {
@@ -20,7 +29,13 @@ export interface DashboardStats {
     results: BetResult[]
     cold: { losses: number; of: number; isCold: boolean }
   }
-  breakdowns: { championship: DimRow[]; tipster: DimRow[]; market: DimRow[]; betType: DimRow[] }
+  breakdowns: {
+    championship: DimRow[]
+    tipster:      DimRow[]
+    market:       DimRow[]
+    betType:      DimRow[]
+    bookmaker:    DimRow[]
+  }
 }
 
 // Returns profit for a settled bet; null when PENDING or missing settledAt
@@ -37,8 +52,8 @@ export function betProfit(bet: Bet): number | null {
   }
 }
 
-// Returns the cutoff ISO string for a given period relative to now
-function periodCutoff(period: Period): string | null {
+// Returns the cutoff ISO string for a given period relative to now (kept for PeriodToggle compat)
+export function periodCutoff(period: Period): string | null {
   if (period === 'ALL') return null
   const days = period === '7D' ? 7 : 30
   const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
@@ -83,21 +98,46 @@ function toSortedRows(
     .sort((a, b) => a.profit - b.profit)
 }
 
-// Computes full dashboard statistics for the given bets, bankroll, and period
+// Computes full dashboard statistics for the given bets, bankroll, and filters
 export function computeDashboardStats(
   bets: Bet[],
   bankroll: Bankroll | null,
-  period: Period,
+  filters: DashboardFilters,
 ): DashboardStats {
-  const cutoff = periodCutoff(period)
+  const { dateFrom, dateTo, tipsterFilter, bookmakerFilter, championshipFilter } = filters
 
-  // Filter by period (placedAt ≥ cutoff)
-  const periodBets = cutoff
-    ? bets.filter(b => b.placedAt >= cutoff)
-    : bets
+  // Filter by date range — compare placedAt date slice against dateFrom / dateTo
+  let filteredBets = bets
+  if (dateFrom !== null) {
+    filteredBets = filteredBets.filter(b => b.placedAt.slice(0, 10) >= dateFrom)
+  }
+  if (dateTo !== null) {
+    filteredBets = filteredBets.filter(b => b.placedAt.slice(0, 10) <= dateTo)
+  }
+
+  // Filter by tipster entity ID
+  if (tipsterFilter !== undefined) {
+    filteredBets = filteredBets.filter(b => b.tipster?.ID === tipsterFilter)
+  }
+
+  // Filter by bookmaker entity ID
+  if (bookmakerFilter !== undefined) {
+    filteredBets = filteredBets.filter(b => b.bookmaker?.ID === bookmakerFilter)
+  }
+
+  // Filter by championship — keep bet if any selection matches the championship ID
+  if (championshipFilter !== undefined) {
+    filteredBets = filteredBets.filter(b =>
+      (b.selections ?? []).some(
+        sel =>
+          sel.competition?.ID === championshipFilter ||
+          sel.match?.competition?.ID === championshipFilter,
+      ),
+    )
+  }
 
   // Split into settled / unsettled
-  const settled = periodBets.filter(b => betProfit(b) !== null)
+  const settled = filteredBets.filter(b => betProfit(b) !== null)
 
   // ── KPIs ──────────────────────────────────────────────────────────────────
   let totalProfit = 0
@@ -114,10 +154,11 @@ export function computeDashboardStats(
       : totalProfit
 
   // ── Breakdowns ────────────────────────────────────────────────────────────
-  const champMap   = new Map<string, { label: string; stake: number; profit: number; count: number }>()
-  const marketMap  = new Map<string, { label: string; stake: number; profit: number; count: number }>()
-  const tipsterMap = new Map<string, { label: string; stake: number; profit: number; count: number }>()
-  const betTypeMap = new Map<string, { label: string; stake: number; profit: number; count: number }>()
+  const champMap      = new Map<string, { label: string; stake: number; profit: number; count: number }>()
+  const marketMap     = new Map<string, { label: string; stake: number; profit: number; count: number }>()
+  const tipsterMap    = new Map<string, { label: string; stake: number; profit: number; count: number }>()
+  const betTypeMap    = new Map<string, { label: string; stake: number; profit: number; count: number }>()
+  const bookmakersMap = new Map<string, { label: string; stake: number; profit: number; count: number }>()
 
   for (const bet of settled) {
     const p = betProfit(bet) as number
@@ -126,6 +167,11 @@ export function computeDashboardStats(
     const tipsterKey   = bet.tipster?.ID   ?? '—'
     const tipsterLabel = bet.tipster?.name ?? '—'
     accumulateDim(tipsterMap, tipsterKey, tipsterLabel, bet.stake, p)
+
+    // Bookmaker — BET-level
+    const bookmakerKey   = bet.bookmaker?.ID   ?? '—'
+    const bookmakerLabel = bet.bookmaker?.name ?? '—'
+    accumulateDim(bookmakersMap, bookmakerKey, bookmakerLabel, bet.stake, p)
 
     // BetType — BET-level
     accumulateDim(betTypeMap, bet.betType, bet.betType, bet.stake, p)
@@ -143,8 +189,8 @@ export function computeDashboardStats(
 
       for (const sel of selections) {
         // Championship: direct competition → match.competition → '—'
-        const compName = sel.competition?.name ?? sel.match?.competition?.name
-        const compKey  = sel.competition?.ID   ?? sel.match?.competition?.ID ?? '—'
+        const compName   = sel.competition?.name ?? sel.match?.competition?.name
+        const compKey    = sel.competition?.ID   ?? sel.match?.competition?.ID ?? '—'
         const champLabel = compName ?? 'Sem campeonato'
 
         if (!champSeen.has(compKey)) {
@@ -182,10 +228,10 @@ export function computeDashboardStats(
   const results: BetResult[] = sortedSettled.slice(-10).map(b => b.result)
 
   // Cold streak: count losses in last 4 settled
-  const last4     = sortedSettled.slice(-4)
-  const of_       = Math.min(4, settled.length)
-  const losses    = last4.filter(b => isLossResult(b.result)).length
-  const isCold    = losses >= 3 && of_ >= 4
+  const last4  = sortedSettled.slice(-4)
+  const of_    = Math.min(4, settled.length)
+  const losses = last4.filter(b => isLossResult(b.result)).length
+  const isCold = losses >= 3 && of_ >= 4
 
   return {
     kpis: {
@@ -204,6 +250,7 @@ export function computeDashboardStats(
       tipster:      toSortedRows(tipsterMap),
       market:       toSortedRows(marketMap),
       betType:      toSortedRows(betTypeMap),
+      bookmaker:    toSortedRows(bookmakersMap),
     },
   }
 }

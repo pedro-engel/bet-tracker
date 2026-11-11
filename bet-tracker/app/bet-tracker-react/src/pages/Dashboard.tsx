@@ -53,7 +53,7 @@ export default function Dashboard() {
     )
   }
 
-  const stats = computeDashboardStats(allBets, activeBankroll, period)
+  const stats = computeDashboardStats(allBets, activeBankroll, { dateFrom: null, dateTo: null })
   const { kpis } = stats
   const isEmpty = allBets.length === 0
 
