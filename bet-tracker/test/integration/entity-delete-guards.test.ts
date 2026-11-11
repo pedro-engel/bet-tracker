@@ -8,12 +8,13 @@ const BANKROLL_ID    = '77777777-0000-0000-0000-000000000001';
 const TIPSTER_ID     = '33333333-0000-0000-0000-000000000001'; // Pedro Silva
 const BOOKMAKER_ID   = '44444444-0000-0000-0000-000000000001'; // Bet365
 const COMPETITION_ID = '22222222-0000-0000-0000-000000000001'; // UEFA Champions League
-// Match 003 is PSG vs Bayern in UEFA Champions League — used to test competition guard
+// Match 003 is PSG vs Bayern in UEFA Champions League — used to test competition guard (path 2: via match)
 const MATCH_ID       = '66666666-0000-0000-0000-000000000003';
 // Real Madrid (team 001) is homeTeam in match 001 — used to test team guard
 const TEAM_ID_HOME   = '11111111-0000-0000-0000-000000000001';
 const SPORT_ID       = '11111111-1111-0000-0000-000000000001';
 const MARKET_ID      = '22222222-2222-0000-0000-000000000001';
+const SCORER_MARKET  = '22222222-2222-0000-0000-000000000005';
 
 describe('Entity delete guards', () => {
   const srv = cds.test(__dirname + '/../..', '--in-memory');
@@ -38,11 +39,46 @@ describe('Entity delete guards', () => {
     });
   }
 
+  // Creates a tournament-level bet (selection.competition_ID set directly, no matchID)
+  async function createTournamentBet(competitionId: string): Promise<void> {
+    await srv.POST(CREATE_ACTION, {
+      userID      : USER_ID,
+      bankrollID  : BANKROLL_ID,
+      tipsterID   : TIPSTER_ID,
+      bookmakerID : BOOKMAKER_ID,
+      betType     : 'SINGLE',
+      stake       : 10,
+      placedAt    : '2026-11-01T10:00:00Z',
+      selections  : [
+        {
+          competitionID : competitionId,
+          description   : 'Top Scorer UCL',
+          sportID       : SPORT_ID,
+          marketTypeID  : SCORER_MARKET,
+          pick          : 'Mbappe',
+          odds          : 5.00,
+        },
+      ],
+    });
+  }
+
   // -------------------------------------------------------------------
   describe('DELETE Competitions', () => {
-    it('blocks delete when competition has linked bets — returns 422', async () => {
+    it('blocks delete when competition has linked bets via match (path 2) — returns 422', async () => {
       // Create a bet whose selection is linked to a match in COMPETITION_ID (Champions League)
       await createTestBet(MATCH_ID);
+      try {
+        await srv.DELETE(`${BASE}/Competitions('${COMPETITION_ID}')`);
+        expect.fail('should have thrown');
+      } catch (e: any) {
+        expect(e.response?.status).toBe(422);
+        expect(e.response?.data?.error?.message).toContain('linked bets');
+      }
+    });
+
+    it('blocks delete when competition has directly-linked bets (path 1) — returns 422', async () => {
+      // Create a tournament-level bet: selection.competition_ID = COMPETITION_ID directly
+      await createTournamentBet(COMPETITION_ID);
       try {
         await srv.DELETE(`${BASE}/Competitions('${COMPETITION_ID}')`);
         expect.fail('should have thrown');

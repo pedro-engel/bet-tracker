@@ -3,7 +3,10 @@ import { ErrorHandling } from './error-handling/error-handling';
 import OnCreateBetHandler from './services/bet-tracker-service/handler/on/create-bet.handler';
 import OnUpdateBetResultHandler from './services/bet-tracker-service/handler/on/update-bet-result.handler';
 import GetBankrollStatsHandler from './services/bet-tracker-service/handler/on/get-bankroll-stats.handler';
-import EntityDeleteValidation from './services/bet-tracker-service/business-rules/entity-delete-validation';
+import ValidateDeleteCompetitionHandler from './services/bet-tracker-service/handler/before/validate-delete-competition.handler';
+import ValidateDeleteTipsterHandler from './services/bet-tracker-service/handler/before/validate-delete-tipster.handler';
+import ValidateDeleteBookmakerHandler from './services/bet-tracker-service/handler/before/validate-delete-bookmaker.handler';
+import ValidateDeleteTeamHandler from './services/bet-tracker-service/handler/before/validate-delete-team.handler';
 
 module.exports = (srv: Service) => {
   srv.on('createBet', async (req: any) => {
@@ -34,7 +37,7 @@ module.exports = (srv: Service) => {
   // Guard: block deletion of competitions that have linked bets
   srv.before('DELETE', 'Competitions', async (req: any) => {
     try {
-      await EntityDeleteValidation.validateCompetitionDelete(req.params[0].ID);
+      await ValidateDeleteCompetitionHandler.validate(req.params[0].ID);
     } catch (error: any) {
       ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
     }
@@ -43,7 +46,7 @@ module.exports = (srv: Service) => {
   // Guard: block deletion of tipsters that have linked bets
   srv.before('DELETE', 'Tipsters', async (req: any) => {
     try {
-      await EntityDeleteValidation.validateTipsterDelete(req.params[0].ID);
+      await ValidateDeleteTipsterHandler.validate(req.params[0].ID);
     } catch (error: any) {
       ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
     }
@@ -52,7 +55,7 @@ module.exports = (srv: Service) => {
   // Guard: block deletion of bookmakers that have linked bets
   srv.before('DELETE', 'Bookmakers', async (req: any) => {
     try {
-      await EntityDeleteValidation.validateBookmakerDelete(req.params[0].ID);
+      await ValidateDeleteBookmakerHandler.validate(req.params[0].ID);
     } catch (error: any) {
       ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
     }
@@ -61,7 +64,7 @@ module.exports = (srv: Service) => {
   // Guard: block deletion of teams that are used in matches
   srv.before('DELETE', 'Teams', async (req: any) => {
     try {
-      await EntityDeleteValidation.validateTeamDelete(req.params[0].ID);
+      await ValidateDeleteTeamHandler.validate(req.params[0].ID);
     } catch (error: any) {
       ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
     }
