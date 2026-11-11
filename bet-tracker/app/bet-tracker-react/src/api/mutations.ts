@@ -163,3 +163,43 @@ export async function postMarketType(name: string): Promise<MarketType> {
   if (!res) throw new Error('postMarketType returned no data')
   return res
 }
+
+// PATCH an existing competition
+export async function patchCompetition(id: string, data: Partial<Competition>): Promise<void> {
+  await apiFetch(`/Competitions('${id}')`, { method: 'PATCH', body: JSON.stringify(data) })
+}
+
+// DELETE a competition by ID
+export async function deleteCompetition(id: string): Promise<void> {
+  await apiFetch(`/Competitions('${id}')`, { method: 'DELETE' })
+}
+
+// PATCH an existing tipster
+export async function patchTipster(id: string, data: Partial<Tipster>): Promise<void> {
+  await apiFetch(`/Tipsters('${id}')`, { method: 'PATCH', body: JSON.stringify(data) })
+}
+
+// DELETE a tipster by ID
+export async function deleteTipster(id: string): Promise<void> {
+  await apiFetch(`/Tipsters('${id}')`, { method: 'DELETE' })
+}
+
+// PATCH an existing bookmaker
+export async function patchBookmaker(id: string, data: Partial<Bookmaker>): Promise<void> {
+  await apiFetch(`/Bookmakers('${id}')`, { method: 'PATCH', body: JSON.stringify(data) })
+}
+
+// DELETE a bookmaker by ID
+export async function deleteBookmaker(id: string): Promise<void> {
+  await apiFetch(`/Bookmakers('${id}')`, { method: 'DELETE' })
+}
+
+// PATCH an existing team
+export async function patchTeam(id: string, data: Partial<Team>): Promise<void> {
+  await apiFetch(`/Teams('${id}')`, { method: 'PATCH', body: JSON.stringify(data) })
+}
+
+// DELETE a team by ID
+export async function deleteTeam(id: string): Promise<void> {
+  await apiFetch(`/Teams('${id}')`, { method: 'DELETE' })
+}

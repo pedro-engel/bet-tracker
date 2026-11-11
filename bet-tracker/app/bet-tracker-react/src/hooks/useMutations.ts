@@ -14,7 +14,16 @@ import {
   postBankroll,
   postSport,
   postMarketType,
+  patchCompetition,
+  deleteCompetition,
+  patchTipster,
+  deleteTipster,
+  patchBookmaker,
+  deleteBookmaker,
+  patchTeam,
+  deleteTeam,
 } from '../api/mutations'
+import type { Competition, Tipster, Bookmaker, Team } from '../api/types'
 
 // All write mutations with automatic cache invalidation on success
 export function useCreateBet() {
@@ -123,5 +132,87 @@ export function usePostMarketType() {
   return useMutation({
     mutationFn: postMarketType,
     onSuccess: () => qc.invalidateQueries({ queryKey: ['marketTypes'] }),
+  })
+}
+
+// ── Management entity mutations ───────────────────────────────────────────────
+
+export function usePatchCompetition() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<Competition> }) =>
+      patchCompetition(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['competitions'] }),
+  })
+}
+
+export function useDeleteCompetition() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: deleteCompetition,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['competitions'] })
+      qc.invalidateQueries({ queryKey: ['bets-all'] })
+    },
+  })
+}
+
+export function usePatchTipster() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<Tipster> }) =>
+      patchTipster(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['tipsters'] }),
+  })
+}
+
+export function useDeleteTipster() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: deleteTipster,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['tipsters'] })
+      qc.invalidateQueries({ queryKey: ['bets-all'] })
+    },
+  })
+}
+
+export function usePatchBookmaker() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<Bookmaker> }) =>
+      patchBookmaker(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['bookmakers'] }),
+  })
+}
+
+export function useDeleteBookmaker() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: deleteBookmaker,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['bookmakers'] })
+      qc.invalidateQueries({ queryKey: ['bets-all'] })
+    },
+  })
+}
+
+export function usePatchTeam() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<Team> }) =>
+      patchTeam(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['teams'] }),
+  })
+}
+
+export function useDeleteTeam() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: deleteTeam,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['teams'] })
+      qc.invalidateQueries({ queryKey: ['matches'] })
+    },
   })
 }
