@@ -1,0 +1,127 @@
+import { describe, expect, it, beforeEach } from '@jest/globals';
+import cds from '@sap/cds';
+
+const BASE           = '/odata/v4/bet-tracker';
+const CREATE_ACTION  = `${BASE}/createBet`;
+const USER_ID        = '55555555-0000-0000-0000-000000000001';
+const BANKROLL_ID    = '77777777-0000-0000-0000-000000000001';
+const TIPSTER_ID     = '33333333-0000-0000-0000-000000000001'; // Pedro Silva
+const BOOKMAKER_ID   = '44444444-0000-0000-0000-000000000001'; // Bet365
+const COMPETITION_ID = '22222222-0000-0000-0000-000000000001'; // UEFA Champions League
+// Match 003 is PSG vs Bayern in UEFA Champions League — used to test competition guard
+const MATCH_ID       = '66666666-0000-0000-0000-000000000003';
+// Real Madrid (team 001) is homeTeam in match 001 — used to test team guard
+const TEAM_ID_HOME   = '11111111-0000-0000-0000-000000000001';
+const SPORT_ID       = '11111111-1111-0000-0000-000000000001';
+const MARKET_ID      = '22222222-2222-0000-0000-000000000001';
+
+describe('Entity delete guards', () => {
+  const srv = cds.test(__dirname + '/../..', '--in-memory');
+
+  beforeEach(async () => {
+    await srv.data.reset();
+  });
+
+  // Creates a minimal SINGLE bet with one selection linked to the given matchId
+  async function createTestBet(matchId: string): Promise<void> {
+    await srv.POST(CREATE_ACTION, {
+      userID      : USER_ID,
+      bankrollID  : BANKROLL_ID,
+      tipsterID   : TIPSTER_ID,
+      bookmakerID : BOOKMAKER_ID,
+      betType     : 'SINGLE',
+      stake       : 10,
+      placedAt    : '2026-11-01T10:00:00Z',
+      selections  : [
+        { matchID: matchId, sportID: SPORT_ID, marketTypeID: MARKET_ID, pick: 'Home', odds: 2.00 },
+      ],
+    });
+  }
+
+  // -------------------------------------------------------------------
+  describe('DELETE Competitions', () => {
+    it('blocks delete when competition has linked bets — returns 422', async () => {
+      // Create a bet whose selection is linked to a match in COMPETITION_ID (Champions League)
+      await createTestBet(MATCH_ID);
+      try {
+        await srv.DELETE(`${BASE}/Competitions('${COMPETITION_ID}')`);
+        expect.fail('should have thrown');
+      } catch (e: any) {
+        expect(e.response?.status).toBe(422);
+        expect(e.response?.data?.error?.message).toContain('linked bets');
+      }
+    });
+
+    it('allows delete when competition has no linked bets', async () => {
+      // Premier League (002) has no bets in seed and none created here
+      const FREE_COMP = '22222222-0000-0000-0000-000000000002';
+      const { status } = await srv.DELETE(`${BASE}/Competitions('${FREE_COMP}')`);
+      expect(status).toBe(204);
+    });
+  });
+
+  // -------------------------------------------------------------------
+  describe('DELETE Tipsters', () => {
+    it('blocks delete when tipster has linked bets — returns 422', async () => {
+      // createTestBet uses TIPSTER_ID (Pedro Silva)
+      await createTestBet(MATCH_ID);
+      try {
+        await srv.DELETE(`${BASE}/Tipsters('${TIPSTER_ID}')`);
+        expect.fail('should have thrown');
+      } catch (e: any) {
+        expect(e.response?.status).toBe(422);
+        expect(e.response?.data?.error?.message).toContain('linked bets');
+      }
+    });
+
+    it('allows delete when tipster has no linked bets', async () => {
+      // BetGuru (002) has no bets in seed and none created here
+      const FREE_TIPSTER = '33333333-0000-0000-0000-000000000002';
+      const { status } = await srv.DELETE(`${BASE}/Tipsters('${FREE_TIPSTER}')`);
+      expect(status).toBe(204);
+    });
+  });
+
+  // -------------------------------------------------------------------
+  describe('DELETE Bookmakers', () => {
+    it('blocks delete when bookmaker has linked bets — returns 422', async () => {
+      // createTestBet uses BOOKMAKER_ID (Bet365)
+      await createTestBet(MATCH_ID);
+      try {
+        await srv.DELETE(`${BASE}/Bookmakers('${BOOKMAKER_ID}')`);
+        expect.fail('should have thrown');
+      } catch (e: any) {
+        expect(e.response?.status).toBe(422);
+        expect(e.response?.data?.error?.message).toContain('linked bets');
+      }
+    });
+
+    it('allows delete when bookmaker has no linked bets', async () => {
+      // Pinnacle (003) has no bets in seed and none created here
+      const FREE_BOOKMAKER = '44444444-0000-0000-0000-000000000003';
+      const { status } = await srv.DELETE(`${BASE}/Bookmakers('${FREE_BOOKMAKER}')`);
+      expect(status).toBe(204);
+    });
+  });
+
+  // -------------------------------------------------------------------
+  describe('DELETE Teams', () => {
+    it('blocks delete when team is used in a match — returns 422', async () => {
+      // Real Madrid (TEAM_ID_HOME) is homeTeam in match 001 — no bet needed
+      try {
+        await srv.DELETE(`${BASE}/Teams('${TEAM_ID_HOME}')`);
+        expect.fail('should have thrown');
+      } catch (e: any) {
+        expect(e.response?.status).toBe(422);
+        expect(e.response?.data?.error?.message).toContain('matches');
+      }
+    });
+
+    it('allows delete when team is not used in any match', async () => {
+      // Create a fresh team not in any match, then delete it
+      const { data } = await srv.POST(`${BASE}/Teams`, { name: 'Orphan FC' });
+      const { status } = await srv.DELETE(`${BASE}/Teams('${data.ID}')`);
+      expect(status).toBe(204);
+    });
+  });
+});
