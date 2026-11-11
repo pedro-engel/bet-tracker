@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useBets, type BetFilters } from '../hooks/useBets'
 import { useBankroll } from '../context/BankrollContext'
+import { useReferenceData } from '../hooks/useReferenceData'
 import FilterBar from '../components/FilterBar'
 import BetRow from '../components/BetRow'
 import Button from '../components/Button'
@@ -18,9 +19,15 @@ const HEADERS = [
 // Main bets listing page with filter bar, expandable rows, and settle/edit actions
 export default function ListBets() {
   const navigate = useNavigate()
-  const [filters, setFilters] = useState<BetFilters>({})
+  const [searchParams] = useSearchParams()
+  const [filters, setFilters] = useState<BetFilters>({
+    bookmaker_ID:    searchParams.get('bookmaker')    ?? undefined,
+    tipster_ID:      searchParams.get('tipster')      ?? undefined,
+    championship_ID: searchParams.get('championship') ?? undefined,
+  })
   const { activeBankroll } = useBankroll()
   const { bets, allBets, isLoading, isError } = useBets(filters, activeBankroll?.ID)
+  const { bookmakers, tipsters, competitions } = useReferenceData()
 
   if (isLoading) {
     return (
@@ -50,7 +57,8 @@ export default function ListBets() {
           <span className={styles.count}>{bets.length} / {allBets.length}</span>
         </div>
         <div className={styles.headerActions}>
-          <FilterBar filters={filters} onChange={setFilters} bets={allBets} />
+          <FilterBar filters={filters} onChange={setFilters} bets={allBets}
+            bookmakers={bookmakers} tipsters={tipsters} competitions={competitions} />
           <Button variant="primary" size="sm" onClick={() => navigate('/create')}>
             + NEW BET
           </Button>
