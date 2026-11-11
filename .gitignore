@@ -1,3 +1,9 @@
+# ─── Claude Code / agent workspaces ───────────────────────────────────────────
+.claude/
+.superpowers/
+.playwright-mcp/
+docs/superpowers/
+
 # ─── SQLite databases ─────────────────────────────────────────────────────────
 *.sqlite
 *.db
