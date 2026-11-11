@@ -4,8 +4,6 @@ A personal bet-tracking and analytics app. A SAP CAP (OData V4) backend in
 TypeScript persists bets, bankrolls and their lookups; a React + Vite frontend
 provides the dashboard, bet list and management pages.
 
-The app currently lives under [`bet-tracker/`](bet-tracker/).
-
 ## Running
 
 Both processes run concurrently, each in its own terminal.
@@ -13,7 +11,6 @@ Both processes run concurrently, each in its own terminal.
 **Backend** — CAP server on port 4004:
 
 ```bash
-cd bet-tracker
 npm install
 cds watch
 ```
@@ -21,7 +18,6 @@ cds watch
 **Frontend** — Vite dev server on port 5173:
 
 ```bash
-cd bet-tracker
 npm run start:frontend
 ```
 
@@ -52,7 +48,7 @@ bettracker entities  (db/schema.cds)
 SQLite  (in-memory in dev)
 ```
 
-### Backend (`bet-tracker/`)
+### Backend
 
 Layered CAP service — every feature flows top to bottom with no layer skipped:
 
@@ -67,7 +63,7 @@ Layered CAP service — every feature flows top to bottom with no layer skipped:
 Domain entities (`db/schema.cds`): `Users`, `Bankrolls`, `Bets`, `Selections`,
 `Matches`, `Teams`, `Competitions`, `Tipsters`, `Bookmakers`.
 
-### Frontend (`bet-tracker/app/bet-tracker-react/`)
+### Frontend (`app/bet-tracker-react/`)
 
 React 18 + TypeScript, TanStack Query for data fetching, React Router, custom
 CSS (design tokens in `src/styles/tokens.css`). All API calls go through
@@ -77,24 +73,23 @@ management pages for championships, tipsters, bookmakers and teams.
 
 ## Tests
 
-**Backend** — Jest (integration + unit), run from `bet-tracker/`:
+**Backend** — Jest (integration + unit):
 
 ```bash
-cd bet-tracker
 npm test
 ```
 
 **Frontend unit** — Vitest:
 
 ```bash
-cd bet-tracker/app/bet-tracker-react
+cd app/bet-tracker-react
 npx vitest run
 ```
 
 **Frontend E2E** — Playwright:
 
 ```bash
-cd bet-tracker/app/bet-tracker-react
+cd app/bet-tracker-react
 npx playwright test
 ```
 
@@ -102,8 +97,8 @@ npx playwright test
 
 | Path | Purpose |
 |---|---|
-| `bet-tracker/db/` | CDS domain models and seed data |
-| `bet-tracker/srv/` | Service definitions and TypeScript handlers |
-| `bet-tracker/app/bet-tracker-react/` | React frontend (Vite) |
-| `bet-tracker/test/` | Jest integration and unit tests |
+| `db/` | CDS domain models and seed data |
+| `srv/` | Service definitions and TypeScript handlers |
+| `app/bet-tracker-react/` | React frontend (Vite) |
+| `test/` | Jest integration and unit tests |
 | `docker-compose.yml` | Backend + frontend container orchestration |

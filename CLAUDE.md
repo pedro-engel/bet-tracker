@@ -4,67 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ---
 
-## Space: stats-analyst
+## bet-tracker
 
-Soccer team statistics dashboard for analyzing corners, cards, and match data via the SofaScore API. Used for betting research.
-The inspiration for this app is to something like https://www.match-analytix.com/pt 
-### Running the Application
-
-**Backend** (Python/Flask, port 5000):
-```bash
-cd stats-analyst/backend
-pip install -r requirements.txt
-python app.py
-```
-
-**Frontend** (SAP UI5, port 8080):
-```bash
-cd stats-analyst/frontend
-python -m http.server 8080
-# Open http://localhost:8080
-```
-
-Windows batch scripts are also available: `start_backend.bat` and `start_frontend.bat` in `stats-analyst/`.
-
-There are no build tools, transpilation, or test/lint runners configured.
-
-### Architecture
-
-```
-Frontend (SAP UI5, MVC, no build step)
-    ↓ fetch() to http://localhost:5000/api/
-Backend (Flask)
-    ↓ sofascore-wrapper
-SofaScore API
-```
-
-**Backend** (`stats-analyst/backend/app.py`):
-- Three endpoints: `GET /api/health`, `GET /api/search-team?name=`, `GET /api/team/{id}/matches`
-- Fetches last 10 matches per team, parses statistics (corners, cards, possession, shots, fouls, offsides) from SofaScore's nested response format
-- CORS enabled; runs on `0.0.0.0:5000`
-
-**Frontend** (`stats-analyst/frontend/`):
-- SAP UI5 loaded from CDN (`https://sdk.openui5.org`), theme `sap_horizon`
-- `index.html` → `index.js` bootstrapper → `view/App.view.xml` (layout) + `controller/App.controller.js` (logic)
-- Single JSON model holds: `teams[]`, `matches[]`, `allMatches[]`, `selectedTeam`, and `aggregatedStats` (totals for corners/cards, avg possession)
-- All statistics aggregation (totals, averages) happens client-side in `calculateAggregatedStats()`
-- Home/Away/All filtering via `onFilterChange()` operates on `allMatches` to repopulate `matches`
-
-### MCP Server
-
-`.claude/settings.json` references an MCP SofaScore server at `C:\Pedro\projects\bet-tracker\mcp-sofascore\server.ts` (runs via Bun). This allows Claude Code to query SofaScore directly. The server is separate from the `stats-analyst/` app.
-
----
-
-## Space: bet-tracker
-
-CAP (Cloud Application Programming Model) backend written in TypeScript. Provides an OData V4 API for the bet-tracker application.
+CAP (Cloud Application Programming Model) backend written in TypeScript. Provides an OData V4 API for the bet-tracker application, with a React + Vite frontend.
 The inspiration for this app is to something like https://app.bet-analytix.com/bankrolls 
 
 ### Running the Application
 
 ```bash
-cd bet-tracker
 cds watch
 # Serves on http://localhost:4004
 npm run start:frontend
@@ -83,10 +30,10 @@ bettracker namespace entities (db/schema.cds)
 SQLite (in-memory, dev)
 ```
 
-**Service** (`bet-tracker/srv/user-service.cds`):
+**Service** (`srv/user-service.cds`):
 - `BetTrackerService` exposes all entities as full CRUD OData V4 endpoints under `/bet-tracker-service/`
 
-**Entity responsibilities** (`bet-tracker/db/schema.cds`):
+**Entity responsibilities** (`db/schema.cds`):
 
 | Entity | Responsibility |
 |---|---|
@@ -263,8 +210,8 @@ types/error.ts           ← shared types: Warn, ReqError
 
 ## Frontend Rules (bet-tracker React app)
 
-- The React app lives at `bet-tracker/app/bet-tracker-react/`
-- Run with `npm run start:frontend` from the `bet-tracker/` directory (requires `cds watch` already running on port 4004)
+- The React app lives at `app/bet-tracker-react/`
+- Run with `npm run start:frontend` from the repo root (requires `cds watch` already running on port 4004)
 - Vite proxies `/odata` to the CAP server — never hardcode `localhost:4004` in frontend code
 - All API calls go through `src/api/client.ts` — never use fetch directly in components
 - All data fetching uses TanStack Query hooks in `src/hooks/` — never fetch in useEffect

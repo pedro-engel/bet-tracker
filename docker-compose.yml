@@ -6,7 +6,7 @@
 services:
   backend:
     build:
-      context: ./bet-tracker
+      context: .
       dockerfile: Dockerfile
     container_name: bet-tracker-backend
     ports:
@@ -19,7 +19,7 @@ services:
 
   frontend:
     build:
-      context: ./bet-tracker/app/bet-tracker-react
+      context: ./app/bet-tracker-react
       dockerfile: Dockerfile
     container_name: bet-tracker-frontend
     ports:
