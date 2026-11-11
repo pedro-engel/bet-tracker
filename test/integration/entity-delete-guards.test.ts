@@ -89,9 +89,9 @@ describe('Entity delete guards', () => {
     });
 
     it('allows delete when competition has no linked bets', async () => {
-      // Premier League (002) has no bets in seed and none created here
-      const FREE_COMP = '22222222-0000-0000-0000-000000000002';
-      const { status } = await srv.DELETE(`${BASE}/Competitions('${FREE_COMP}')`);
+      // Create a fresh competition with no bets, then delete it
+      const { data } = await srv.POST(`${BASE}/Competitions`, { name: 'Orphan Cup', sport: 'Football', country: 'Nowhere' });
+      const { status } = await srv.DELETE(`${BASE}/Competitions('${data.ID}')`);
       expect(status).toBe(204);
     });
   });
@@ -111,9 +111,9 @@ describe('Entity delete guards', () => {
     });
 
     it('allows delete when tipster has no linked bets', async () => {
-      // BetGuru (002) has no bets in seed and none created here
-      const FREE_TIPSTER = '33333333-0000-0000-0000-000000000002';
-      const { status } = await srv.DELETE(`${BASE}/Tipsters('${FREE_TIPSTER}')`);
+      // Create a fresh tipster with no bets, then delete it
+      const { data } = await srv.POST(`${BASE}/Tipsters`, { name: 'Orphan Tipster' });
+      const { status } = await srv.DELETE(`${BASE}/Tipsters('${data.ID}')`);
       expect(status).toBe(204);
     });
   });
@@ -133,9 +133,9 @@ describe('Entity delete guards', () => {
     });
 
     it('allows delete when bookmaker has no linked bets', async () => {
-      // Pinnacle (003) has no bets in seed and none created here
-      const FREE_BOOKMAKER = '44444444-0000-0000-0000-000000000003';
-      const { status } = await srv.DELETE(`${BASE}/Bookmakers('${FREE_BOOKMAKER}')`);
+      // Create a fresh bookmaker with no bets, then delete it
+      const { data } = await srv.POST(`${BASE}/Bookmakers`, { name: 'Orphan Bookmaker' });
+      const { status } = await srv.DELETE(`${BASE}/Bookmakers('${data.ID}')`);
       expect(status).toBe(204);
     });
   });
