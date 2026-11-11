@@ -112,7 +112,7 @@ export default function Bookmakers() {
                     </button>
                     <button
                       className={styles.deleteBtn}
-                      disabled={count > 0 || deleteMutation.isPending}
+                      disabled={count === undefined || count > 0 || deleteMutation.isPending}
                       title={
                         count > 0
                           ? `Não é possível apagar: ${count} aposta(s) vinculada(s)`
