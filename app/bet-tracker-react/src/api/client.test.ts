@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { apiFetch } from './client'
+import { apiFetch, UnauthorizedError } from './client'
+import { login, logout } from './auth'
 
 describe('apiFetch', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    logout()
   })
 
   afterEach(() => {
@@ -83,5 +85,19 @@ describe('apiFetch', () => {
     })) as unknown as typeof fetch
     vi.stubGlobal('fetch', impl)
     await expect(apiFetch('/Bets')).rejects.toThrow('HTTP 500')
+  })
+
+  it('attaches the Authorization header when logged in', async () => {
+    login('pedro', 'pedro')
+    const f = mockFetch({ jsonBody: {} })
+    await apiFetch('/Bets')
+    const [, init] = (f as unknown as ReturnType<typeof vi.fn>).mock.calls[0]
+    expect(init.headers.Authorization).toBe(`Basic ${btoa('pedro:pedro')}`)
+  })
+
+  it('throws UnauthorizedError and logs out on 401', async () => {
+    login('pedro', 'wrong')
+    mockFetch({ ok: false, status: 401 })
+    await expect(apiFetch('/Bets')).rejects.toBeInstanceOf(UnauthorizedError)
   })
 })

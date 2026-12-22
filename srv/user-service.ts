@@ -10,9 +10,15 @@ import ValidateDeleteTeamHandler from './services/bet-tracker-service/handler/be
 import InitBankrollCapitalHandler from './services/bet-tracker-service/handler/before/init-bankroll-capital.handler';
 
 module.exports = (srv: Service) => {
+  // Builds an auth context from the request user for ownership enforcement
+  const authOf = (req: any) => ({
+    userId: req.user?.attr?.userId ?? null,
+    isAdmin: req.user?.is?.('admin') ?? false,
+  });
+
   srv.on('createBet', async (req: any) => {
     try {
-      return await OnCreateBetHandler.create(req.data);
+      return await OnCreateBetHandler.create(req.data, authOf(req));
     } catch (error: any) {
       ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
     }
@@ -20,7 +26,7 @@ module.exports = (srv: Service) => {
 
   srv.on('updateBetResult', async (req: any) => {
     try {
-      return await OnUpdateBetResultHandler.settle(req.data.betId, req.data.selections);
+      return await OnUpdateBetResultHandler.settle(req.data.betId, req.data.selections, authOf(req));
     } catch (error: any) {
       ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
     }

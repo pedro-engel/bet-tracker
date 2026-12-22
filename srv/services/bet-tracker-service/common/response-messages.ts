@@ -16,4 +16,6 @@ export const BET_RESPONSE_MESSAGES = {
   TIPSTER_HAS_LINKED_BETS:            'Cannot delete tipster: it has linked bets',
   BOOKMAKER_HAS_LINKED_BETS:          'Cannot delete bookmaker: it has linked bets',
   TEAM_HAS_LINKED_MATCHES:            'Cannot delete team: it is used in matches',
+  FORBIDDEN_BANKROLL:                 'You are not allowed to act on this bankroll',
+  FORBIDDEN_BET:                      'You are not allowed to act on this bet',
 };

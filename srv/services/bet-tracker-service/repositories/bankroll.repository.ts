@@ -6,6 +6,12 @@ const BankrollRepository = {
     return await SELECT.one.from(Bankrolls).where({ ID: bankrollID }) || null;
   },
 
+  // Returns the owner (user_ID) of a bankroll, or null if it does not exist
+  async getBankrollOwner(bankrollID: string): Promise<string | null> {
+    const row = await SELECT.one.from(Bankrolls).columns('user_ID').where({ ID: bankrollID });
+    return row?.user_ID ?? null;
+  },
+
   // Fetches all bets for a bankroll
   async getBetsByBankrollId(bankrollID: string): Promise<any[]> {
     return await SELECT.from(Bets).where({ bankroll_ID: bankrollID }) || [];

@@ -33,6 +33,12 @@ const BetRepository = {
       .columns('result', 'stake', 'potentialReturn', 'bankroll_ID')
       .where({ ID: id }) || null) as { result: string; stake: number; potentialReturn: number; bankroll_ID: string } | null;
   },
+
+  // Returns the owner (user_ID) of a bet, or null if it does not exist
+  async getBetOwner(id: string): Promise<string | null> {
+    const row = await SELECT.one.from(Bets).columns('user_ID').where({ ID: id });
+    return row?.user_ID ?? null;
+  },
 };
 
 export { BetRepository };

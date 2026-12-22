@@ -40,7 +40,19 @@
         }
       },
       "auth": {
-        "[production]": { "kind": "dummy" }
+        "[development]": {
+          "kind": "mocked",
+          "users": {
+            "pedro": {
+              "password": "pedro",
+              "roles": ["admin"],
+              "attr": { "userId": "55555555-0000-0000-0000-000000000001" }
+            }
+          }
+        },
+        "[production]": {
+          "restrict_all_services": true
+        }
       }
     }
   },

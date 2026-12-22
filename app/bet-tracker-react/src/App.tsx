@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
 import { BankrollProvider, useBankroll } from './context/BankrollContext'
+import { onAuthChange, isLoggedIn } from './api/auth'
+import LoginGate from './components/LoginGate'
 import BankrollPicker from './components/BankrollPicker'
 import Layout from './components/Layout'
 import ListBets from './pages/ListBets'
@@ -47,12 +50,21 @@ function AppContent() {
 
 // Root component — wraps the app in QueryClientProvider, BrowserRouter, and BankrollProvider
 export default function App() {
+  // Clear cached data on logout so one user's data never lingers for the next
+  useEffect(() => {
+    return onAuthChange(() => {
+      if (!isLoggedIn()) queryClient.clear()
+    })
+  }, [])
+
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <BankrollProvider>
-          <AppContent />
-        </BankrollProvider>
+        <LoginGate>
+          <BankrollProvider>
+            <AppContent />
+          </BankrollProvider>
+        </LoginGate>
       </BrowserRouter>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
