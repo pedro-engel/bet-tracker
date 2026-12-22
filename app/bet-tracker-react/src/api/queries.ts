@@ -1,4 +1,5 @@
 import { apiFetch } from './client'
+import { assertUuid, odataString, entityKey, queryString } from './odata'
 import type { User, Bankroll, Bookmaker, Tipster, Team, Competition, Match, Bet, Sport, MarketType } from './types'
 
 interface ODataList<T> {
@@ -8,7 +9,7 @@ interface ODataList<T> {
 // Fetch the hardcoded "Pedro Engel" user
 export async function fetchUser(): Promise<User> {
   const res = await apiFetch<ODataList<User>>(
-    `/Users?$filter=name eq 'Pedro Engel'&$top=1`
+    `/Users${queryString({ $filter: `name eq ${odataString('Pedro Engel')}`, $top: 1 })}`
   )
   const user = res?.value?.[0]
   if (!user) throw new Error('User "Pedro Engel" not found')
@@ -18,7 +19,7 @@ export async function fetchUser(): Promise<User> {
 // Fetch bankrolls for a given user ID
 export async function fetchBankrolls(userId: string): Promise<Bankroll[]> {
   const res = await apiFetch<ODataList<Bankroll>>(
-    `/Bankrolls?$filter=user_ID eq '${userId}'`
+    `/Bankrolls${queryString({ $filter: `user_ID eq ${odataString(assertUuid(userId))}` })}`
   )
   return res?.value ?? []
 }
@@ -62,17 +63,24 @@ export async function fetchMarketTypes(): Promise<MarketType[]> {
 
 // Fetch bets, optionally scoped to a specific bankroll
 export async function fetchBets(bankrollId?: string): Promise<Bet[]> {
-  const filter = bankrollId ? `&$filter=bankroll_ID eq '${bankrollId}'` : ''
+  const expand =
+    'selections($expand=sport,marketType,competition,match($expand=homeTeam,awayTeam,competition)),bookmaker,tipster'
   const res = await apiFetch<ODataList<Bet>>(
-    `/Bets?$expand=selections($expand=sport,marketType,competition,match($expand=homeTeam,awayTeam,competition)),bookmaker,tipster&$orderby=placedAt desc${filter}`
+    `/Bets${queryString({
+      $expand: expand,
+      $orderby: 'placedAt desc',
+      $filter: bankrollId ? `bankroll_ID eq ${odataString(assertUuid(bankrollId))}` : undefined,
+    })}`
   )
   return res?.value ?? []
 }
 
 // Fetch a single bet with full nested expansion
 export async function fetchBet(id: string): Promise<Bet> {
+  const expand =
+    'selections($expand=match($expand=homeTeam,awayTeam,competition),competition,sport,marketType),bookmaker,tipster,bankroll'
   const res = await apiFetch<Bet>(
-    `/Bets('${id}')?$expand=selections($expand=match($expand=homeTeam,awayTeam,competition),competition,sport,marketType),bookmaker,tipster,bankroll`
+    `${entityKey('Bets', id)}${queryString({ $expand: expand })}`
   )
   if (!res) throw new Error(`Bet ${id} not found`)
   return res
