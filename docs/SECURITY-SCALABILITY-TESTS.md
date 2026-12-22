@@ -1,5 +1,27 @@
 # bet-tracker — Auditoria de Segurança, Escalabilidade e Testes
 
+> **Atualização (Dez/2026):** vários itens abaixo já foram corrigidos no branch
+> `melhorias/seguranca-escalabilidade-testes`. Procure os marcadores
+> **[CORRIGIDO]**. O estado "atual" descrito nas seções seguintes é o do
+> diagnóstico original.
+
+## Status de implementação
+
+| Item | Status |
+|---|---|
+| 1.1 Sem autenticação / sem autorização por dono | **[CORRIGIDO]** auth exigida; `@restrict` por dono; produção fail-closed |
+| 1.2 Injeção de OData por interpolação | **[CORRIGIDO]** `odata.ts` com escaping/validação de UUID |
+| 1.3 Autorização de dono nas actions | **[CORRIGIDO]** createBet/updateBetResult derivam o dono e checam propriedade |
+| 1.5 500 vaza `error.message` | **[CORRIGIDO]** mensagem genérica + correlation id + log server-side |
+| 1.6 Validação de entrada rasa | **[CORRIGIDO]** stake finito, odds ≥ 1, contagem por tipo, cap de seleções |
+| 1.7 `currentCapital` read-modify-write | **[CORRIGIDO]** incremento atômico `+=`/`-=` |
+| 4 Testes / coverage | **[EM ANDAMENTO]** backend 203 testes (~98% stmts), frontend 60 testes + coverage habilitado |
+| 3.1 SQLite em produção (PostgreSQL) | Pendente (Plano 6) |
+| 3.2/3.3 Stats em memória / lista sem paginação | Pendente (Planos 7+8) |
+| 1.4 CORS / headers de segurança | Pendente (resto do Plano 5) |
+
+---
+
 Análise feita em Dez/2026 sobre o estado atual do repositório. Resultados
 organizados por severidade. Cada item aponta o arquivo e uma recomendação.
 
