@@ -3,6 +3,7 @@ import { ErrorHandling } from './error-handling/error-handling';
 import OnCreateBetHandler from './services/bet-tracker-service/handler/on/create-bet.handler';
 import OnUpdateBetResultHandler from './services/bet-tracker-service/handler/on/update-bet-result.handler';
 import GetBankrollStatsHandler from './services/bet-tracker-service/handler/on/get-bankroll-stats.handler';
+import GetDashboardStatsHandler from './services/bet-tracker-service/handler/on/get-dashboard-stats.handler';
 import ValidateDeleteCompetitionHandler from './services/bet-tracker-service/handler/before/validate-delete-competition.handler';
 import ValidateDeleteTipsterHandler from './services/bet-tracker-service/handler/before/validate-delete-tipster.handler';
 import ValidateDeleteBookmakerHandler from './services/bet-tracker-service/handler/before/validate-delete-bookmaker.handler';
@@ -36,6 +37,25 @@ module.exports = (srv: Service) => {
     try {
       const bankrollID: string = req.params[0].ID;
       return await GetBankrollStatsHandler.get(bankrollID);
+    } catch (error: any) {
+      ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
+    }
+  });
+
+  srv.on('getDashboardStats', 'Bankrolls', async (req: any) => {
+    try {
+      const bankrollID: string = req.params[0].ID;
+      const { dateFrom, dateTo, tipsterFilter, bookmakerFilter, championshipFilter } = req.data;
+      // dateFrom/dateTo filter only when a non-empty value is supplied;
+      // the dimension filters apply only when a non-empty value is supplied.
+      const filters = {
+        dateFrom: dateFrom ? dateFrom : null,
+        dateTo: dateTo ? dateTo : null,
+        tipsterFilter: tipsterFilter ? tipsterFilter : undefined,
+        bookmakerFilter: bookmakerFilter ? bookmakerFilter : undefined,
+        championshipFilter: championshipFilter ? championshipFilter : undefined,
+      };
+      return await GetDashboardStatsHandler.get(bankrollID, filters);
     } catch (error: any) {
       ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
     }

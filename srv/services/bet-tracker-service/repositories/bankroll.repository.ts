@@ -1,6 +1,32 @@
 import { Bankrolls, Bets, Tipsters, Bookmakers } from '#cds-models/bettracker';
 import { readField, normalizeRow } from '../common/read-field';
 
+// Normalizes a deeply-expanded bet row into the shape DashboardStats.compute
+// expects. On SQLite the expanded associations arrive as camelCase nested
+// objects; readField keeps the scalar reads portable to Postgres' lower-casing.
+function normalizeDashboardBet(r: any): any {
+  const assoc = (o: any) =>
+    o ? { ID: readField(o, 'ID'), name: readField(o, 'name') } : null;
+  return {
+    ID: readField(r, 'ID'),
+    betType: readField(r, 'betType'),
+    stake: Number(readField(r, 'stake') ?? 0),
+    potentialReturn: Number(readField(r, 'potentialReturn') ?? 0),
+    result: readField(r, 'result'),
+    placedAt: readField(r, 'placedAt'),
+    settledAt: readField(r, 'settledAt') ?? null,
+    tipster: assoc(readField(r, 'tipster')),
+    bookmaker: assoc(readField(r, 'bookmaker')),
+    selections: (readField<any[]>(r, 'selections') ?? []).map((s: any) => ({
+      competition: assoc(readField(s, 'competition')),
+      marketType: assoc(readField(s, 'marketType')),
+      match: readField(s, 'match')
+        ? { competition: assoc(readField(readField<any>(s, 'match'), 'competition')) }
+        : null,
+    })),
+  };
+}
+
 const BankrollRepository = {
   // Fetches a bankroll by ID; returns null if not found
   async getBankrollById(bankrollID: string): Promise<any | null> {
@@ -20,6 +46,35 @@ const BankrollRepository = {
     return rows.map((r: any) =>
       normalizeRow(r, ['ID', 'stake', 'totalOdds', 'result', 'tipster_ID', 'bookmaker_ID']),
     );
+  },
+
+  // Fetches all bets for a bankroll with every association the dashboard
+  // computation needs, deeply expanded: tipster, bookmaker, and each
+  // selection's marketType, competition and match->competition.
+  async getBetsWithDashboardExpands(bankrollID: string): Promise<any[]> {
+    const rows = await SELECT.from(Bets)
+      .where({ bankroll_ID: bankrollID })
+      .columns((b: any) => {
+        b('ID');
+        b('betType');
+        b('stake');
+        b('potentialReturn');
+        b('result');
+        b('placedAt');
+        b('settledAt');
+        b.tipster((t: any) => { t('ID'); t('name'); });
+        b.bookmaker((bk: any) => { bk('ID'); bk('name'); });
+        b.selections((s: any) => {
+          s('ID');
+          s.marketType((m: any) => { m('ID'); m('name'); });
+          s.competition((c: any) => { c('ID'); c('name'); });
+          s.match((mt: any) => {
+            mt('ID');
+            mt.competition((mc: any) => { mc('ID'); mc('name'); });
+          });
+        });
+      }) || [];
+    return rows.map((r: any) => normalizeDashboardBet(r));
   },
 
   // Fetches tipsters filtered to a set of IDs; returns id->name map

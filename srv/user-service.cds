@@ -57,11 +57,64 @@ type BankrollStats {
   byBookmaker   : array of BookmakerStats;
 }
 
+type DashboardKpis {
+  betCount    : Integer;
+  profit      : Decimal(14,2);
+  roi         : Decimal(14,4);
+  progression : Decimal(14,2);
+}
+
+type DashboardSeriesPoint {
+  index      : Integer;
+  cumulative : Decimal(14,2);
+}
+
+type DashboardCold {
+  losses : Integer;
+  of     : Integer;
+  isCold : Boolean;
+}
+
+type DashboardRecent {
+  series  : array of DashboardSeriesPoint;
+  results : array of String;
+  cold    : DashboardCold;
+}
+
+type DashboardDimRow {
+  key    : String;
+  label  : String;
+  bets   : Integer;
+  profit : Decimal(14,2);
+  roi    : Decimal(14,4);
+}
+
+type DashboardBreakdowns {
+  championship : array of DashboardDimRow;
+  tipster      : array of DashboardDimRow;
+  market       : array of DashboardDimRow;
+  betType      : array of DashboardDimRow;
+  bookmaker    : array of DashboardDimRow;
+}
+
+type DashboardStats {
+  kpis       : DashboardKpis;
+  recent     : DashboardRecent;
+  breakdowns : DashboardBreakdowns;
+}
+
 service BetTrackerService {
   entity Users        as projection on db.Users;
   entity Bankrolls    as projection on db.Bankrolls
     actions {
       function getBankrollStats() returns BankrollStats;
+      function getDashboardStats(
+        dateFrom           : String,
+        dateTo             : String,
+        tipsterFilter      : String,
+        bookmakerFilter    : String,
+        championshipFilter : String
+      ) returns DashboardStats;
     };
   entity Bets         as projection on db.Bets {
     *,

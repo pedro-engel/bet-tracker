@@ -75,6 +75,51 @@ export async function fetchBets(bankrollId?: string): Promise<Bet[]> {
   return res?.value ?? []
 }
 
+// Server-side filters pushed into $filter. All values are escaped/validated.
+export interface ServerBetFilters {
+  bankrollId?: string
+  result?: string
+  betType?: string
+  bookmaker_ID?: string
+  tipster_ID?: string
+}
+
+export interface BetPage {
+  bets: Bet[]
+  total: number
+}
+
+// Builds an OData $filter string from server-side filters (undefined if none)
+function buildBetFilter(f: ServerBetFilters): string | undefined {
+  const clauses: string[] = []
+  if (f.bankrollId) clauses.push(`bankroll_ID eq ${odataString(assertUuid(f.bankrollId))}`)
+  if (f.result) clauses.push(`result eq ${odataString(f.result)}`)
+  if (f.betType) clauses.push(`betType eq ${odataString(f.betType)}`)
+  if (f.bookmaker_ID) clauses.push(`bookmaker_ID eq ${odataString(assertUuid(f.bookmaker_ID))}`)
+  if (f.tipster_ID) clauses.push(`tipster_ID eq ${odataString(assertUuid(f.tipster_ID))}`)
+  return clauses.length ? clauses.join(' and ') : undefined
+}
+
+// Fetches one page of bets with server-side filtering, ordering and total count
+export async function fetchBetsPage(
+  filters: ServerBetFilters,
+  page: { top: number; skip: number }
+): Promise<BetPage> {
+  const expand =
+    'selections($expand=sport,marketType,competition,match($expand=homeTeam,awayTeam,competition)),bookmaker,tipster'
+  const res = await apiFetch<ODataList<Bet> & { '@odata.count'?: number }>(
+    `/Bets${queryString({
+      $expand: expand,
+      $orderby: 'placedAt desc,ID',
+      $filter: buildBetFilter(filters),
+      $top: page.top,
+      $skip: page.skip,
+      $count: 'true',
+    })}`
+  )
+  return { bets: res?.value ?? [], total: res?.['@odata.count'] ?? 0 }
+}
+
 // Fetch a single bet with full nested expansion
 export async function fetchBet(id: string): Promise<Bet> {
   const expand =

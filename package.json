@@ -26,6 +26,12 @@
     "#cds-models/*": "./@cds-models/*/index.js"
   },
   "cds": {
+    "query": {
+      "limit": {
+        "default": 100,
+        "max": 1000
+      }
+    },
     "requires": {
       "db": {
         "data": [
