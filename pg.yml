@@ -1,0 +1,27 @@
+# Local PostgreSQL for the persistent `pg` profile.
+#   docker compose -f pg.yml up -d
+#   npm run deploy:pg      # one-off schema deploy + seed
+#   npm run watch:pg       # run the CAP server against PostgreSQL
+#
+# These defaults match @cap-js/postgres' built-in `[pg]` credentials. The port
+# is bound to loopback only; do not expose it on the LAN.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - bettracker_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  bettracker_pgdata:
