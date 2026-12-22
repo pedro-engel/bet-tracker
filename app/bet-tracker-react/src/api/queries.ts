@@ -1,6 +1,6 @@
 import { apiFetch } from './client'
 import { assertUuid, odataString, entityKey, queryString } from './odata'
-import type { User, Bankroll, Bookmaker, Tipster, Team, Competition, Match, Bet, Sport, MarketType } from './types'
+import type { User, Bankroll, Bookmaker, Tipster, Team, Competition, Match, Bet, Sport, MarketType, BetResult } from './types'
 
 interface ODataList<T> {
   value: T[]
@@ -128,5 +128,51 @@ export async function fetchBet(id: string): Promise<Bet> {
     `${entityKey('Bets', id)}${queryString({ $expand: expand })}`
   )
   if (!res) throw new Error(`Bet ${id} not found`)
+  return res
+}
+
+// Shape returned by the server-side getDashboardStats function
+export interface ServerDashboardStats {
+  kpis: { betCount: number; profit: number; roi: number; progression: number }
+  recent: {
+    series: { index: number; cumulative: number }[]
+    results: BetResult[]
+    cold: { losses: number; of: number; isCold: boolean }
+  }
+  breakdowns: {
+    championship: { key: string; label: string; bets: number; profit: number; roi: number }[]
+    tipster: { key: string; label: string; bets: number; profit: number; roi: number }[]
+    market: { key: string; label: string; bets: number; profit: number; roi: number }[]
+    betType: { key: string; label: string; bets: number; profit: number; roi: number }[]
+    bookmaker: { key: string; label: string; bets: number; profit: number; roi: number }[]
+  }
+}
+
+export interface ServerDashboardFilters {
+  dateFrom?: string | null
+  dateTo?: string | null
+  tipsterFilter?: string
+  bookmakerFilter?: string
+  championshipFilter?: string
+}
+
+// Calls the bound getDashboardStats function. All args are required by OData,
+// so empty strings stand for "no filter" (the server maps them to null/undefined).
+export async function fetchDashboardStats(
+  bankrollId: string,
+  filters: ServerDashboardFilters
+): Promise<ServerDashboardStats> {
+  const arg = (v?: string | null) => odataString(v ?? '')
+  const call =
+    `getDashboardStats(` +
+    `dateFrom=${arg(filters.dateFrom)},` +
+    `dateTo=${arg(filters.dateTo)},` +
+    `tipsterFilter=${arg(filters.tipsterFilter)},` +
+    `bookmakerFilter=${arg(filters.bookmakerFilter)},` +
+    `championshipFilter=${arg(filters.championshipFilter)})`
+  const res = await apiFetch<ServerDashboardStats>(
+    `${entityKey('Bankrolls', bankrollId)}/BetTrackerService.${call}`
+  )
+  if (!res) throw new Error('getDashboardStats returned no data')
   return res
 }
