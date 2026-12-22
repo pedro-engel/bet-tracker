@@ -13,4 +13,11 @@ module.exports = {
   testPathIgnorePatterns: ['/node_modules/', '/@cds-models/', '/app/bet-tracker-react/', '/.claude/'],
   modulePathIgnorePatterns: ['/.claude/'],
   testTimeout: 60000,
+  // Measure coverage of the application source explicitly, so the denominator
+  // is the real backend code (not generated models or test helpers).
+  collectCoverageFrom: [
+    'srv/**/*.ts',
+    '!srv/**/*.d.ts',
+  ],
+  coveragePathIgnorePatterns: ['/node_modules/', '/@cds-models/'],
 };
