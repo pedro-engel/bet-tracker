@@ -51,11 +51,23 @@ bun.lockb
 .env
 .env.*
 !.env.example
+# CAP private credentials (e.g. local PostgreSQL bindings) — never commit
+.cdsrc-private.json
+*.pem
+*.key
 
 # ─── Logs ─────────────────────────────────────────────────────────────────────
 *.log
 logs/
 npm-debug.log*
+
+# ─── Test artifacts & coverage ────────────────────────────────────────────────
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+*.lcov
 
 # ─── IDE ──────────────────────────────────────────────────────────────────────
 .idea/
