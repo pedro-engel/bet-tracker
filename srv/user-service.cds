@@ -71,7 +71,7 @@ type DashboardSeriesPoint {
 
 type DashboardCold {
   losses : Integer;
-  of     : Integer;
+  ![of]  : Integer;
   isCold : Boolean;
 }
 
@@ -82,7 +82,7 @@ type DashboardRecent {
 }
 
 type DashboardDimRow {
-  key    : String;
+  ![key] : String;
   label  : String;
   bets   : Integer;
   profit : Decimal(14,2);

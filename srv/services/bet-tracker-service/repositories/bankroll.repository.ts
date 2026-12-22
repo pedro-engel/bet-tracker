@@ -52,25 +52,26 @@ const BankrollRepository = {
   // computation needs, deeply expanded: tipster, bookmaker, and each
   // selection's marketType, competition and match->competition.
   async getBetsWithDashboardExpands(bankrollID: string): Promise<any[]> {
+    // Fluent expand form handles mixed scalar + nested association columns
+    // cleanly, which the plain column-list form rejects for to-many expands.
     const rows = await SELECT.from(Bets)
       .where({ bankroll_ID: bankrollID })
       .columns((b: any) => {
-        b('ID');
-        b('betType');
-        b('stake');
-        b('potentialReturn');
-        b('result');
-        b('placedAt');
-        b('settledAt');
-        b.tipster((t: any) => { t('ID'); t('name'); });
-        b.bookmaker((bk: any) => { bk('ID'); bk('name'); });
+        b.ID;
+        b.betType;
+        b.stake;
+        b.potentialReturn;
+        b.result;
+        b.placedAt;
+        b.settledAt;
+        b.tipster((t: any) => { t.ID, t.name; });
+        b.bookmaker((bk: any) => { bk.ID, bk.name; });
         b.selections((s: any) => {
-          s('ID');
-          s.marketType((m: any) => { m('ID'); m('name'); });
-          s.competition((c: any) => { c('ID'); c('name'); });
+          s.ID;
+          s.marketType((m: any) => { m.ID, m.name; });
+          s.competition((c: any) => { c.ID, c.name; });
           s.match((mt: any) => {
-            mt('ID');
-            mt.competition((mc: any) => { mc('ID'); mc('name'); });
+            mt.competition((mc: any) => { mc.ID, mc.name; });
           });
         });
       }) || [];
