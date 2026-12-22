@@ -19,10 +19,10 @@ interface Props {
 
 // Filter controls for result status, bookmaker, and bet type; plus entity-ID chips from URL params
 export default function FilterBar({ filters, onChange, bets, bookmakers, tipsters, competitions }: Props) {
-  const bookmakerNames = [...new Set(bets.map(b => b.bookmaker?.name).filter(Boolean))] as string[]
+  void bets // kept for API compatibility; options come from entity lists now
 
-  const clear = () => onChange({ result: '', bookmakerName: '', betType: '', bookmaker_ID: undefined, tipster_ID: undefined, championship_ID: undefined })
-  const hasFilters = !!(filters.result || filters.bookmakerName || filters.betType || filters.bookmaker_ID || filters.tipster_ID || filters.championship_ID)
+  const clear = () => onChange({ result: '', betType: '', bookmaker_ID: undefined, tipster_ID: undefined, championship_ID: undefined })
+  const hasFilters = !!(filters.result || filters.betType || filters.bookmaker_ID || filters.tipster_ID || filters.championship_ID)
 
   // Resolve entity names from the passed-in lists (fallback to the raw ID if list not loaded yet)
   const bookmakerId = filters.bookmaker_ID
@@ -54,12 +54,12 @@ export default function FilterBar({ filters, onChange, bets, bookmakers, tipster
 
       <SelectInput
         label="Bookmaker"
-        value={filters.bookmakerName ?? ''}
-        onChange={e => onChange({ ...filters, bookmakerName: e.target.value })}
+        value={filters.bookmaker_ID ?? ''}
+        onChange={e => onChange({ ...filters, bookmaker_ID: e.target.value || undefined })}
       >
         <option value="">All Bookmakers</option>
-        {bookmakerNames.map(n => (
-          <option key={n} value={n}>{n}</option>
+        {(bookmakers ?? []).map(b => (
+          <option key={b.ID} value={b.ID}>{b.name}</option>
         ))}
       </SelectInput>
 

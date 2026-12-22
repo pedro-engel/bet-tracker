@@ -1,4 +1,5 @@
 import { apiFetch } from './client'
+import { entityKey } from './odata'
 import type {
   Bet,
   Selection,
@@ -36,7 +37,7 @@ export async function updateBetResult(payload: UpdateBetResultPayload): Promise<
 
 // PATCH existing bet header fields
 export async function patchBet(id: string, data: Partial<Bet>): Promise<void> {
-  await apiFetch(`/Bets('${id}')`, {
+  await apiFetch(entityKey('Bets', id), {
     method: 'PATCH',
     body: JSON.stringify(data),
   })
@@ -47,7 +48,7 @@ export async function patchSelection(
   id: string,
   data: Partial<Selection>
 ): Promise<void> {
-  await apiFetch(`/Selections('${id}')`, {
+  await apiFetch(entityKey('Selections', id), {
     method: 'PATCH',
     body: JSON.stringify(data),
   })
@@ -67,7 +68,7 @@ export async function postSelection(
 
 // DELETE a selection by ID
 export async function deleteSelection(id: string): Promise<void> {
-  await apiFetch(`/Selections('${id}')`, { method: 'DELETE' })
+  await apiFetch(entityKey('Selections', id), { method: 'DELETE' })
 }
 
 // Create a new bookmaker inline
@@ -166,40 +167,40 @@ export async function postMarketType(name: string): Promise<MarketType> {
 
 // PATCH an existing competition
 export async function patchCompetition(id: string, data: Partial<Competition>): Promise<void> {
-  await apiFetch(`/Competitions('${id}')`, { method: 'PATCH', body: JSON.stringify(data) })
+  await apiFetch(entityKey('Competitions', id), { method: 'PATCH', body: JSON.stringify(data) })
 }
 
 // DELETE a competition by ID
 export async function deleteCompetition(id: string): Promise<void> {
-  await apiFetch(`/Competitions('${id}')`, { method: 'DELETE' })
+  await apiFetch(entityKey('Competitions', id), { method: 'DELETE' })
 }
 
 // PATCH an existing tipster
 export async function patchTipster(id: string, data: Partial<Tipster>): Promise<void> {
-  await apiFetch(`/Tipsters('${id}')`, { method: 'PATCH', body: JSON.stringify(data) })
+  await apiFetch(entityKey('Tipsters', id), { method: 'PATCH', body: JSON.stringify(data) })
 }
 
 // DELETE a tipster by ID
 export async function deleteTipster(id: string): Promise<void> {
-  await apiFetch(`/Tipsters('${id}')`, { method: 'DELETE' })
+  await apiFetch(entityKey('Tipsters', id), { method: 'DELETE' })
 }
 
 // PATCH an existing bookmaker
 export async function patchBookmaker(id: string, data: Partial<Bookmaker>): Promise<void> {
-  await apiFetch(`/Bookmakers('${id}')`, { method: 'PATCH', body: JSON.stringify(data) })
+  await apiFetch(entityKey('Bookmakers', id), { method: 'PATCH', body: JSON.stringify(data) })
 }
 
 // DELETE a bookmaker by ID
 export async function deleteBookmaker(id: string): Promise<void> {
-  await apiFetch(`/Bookmakers('${id}')`, { method: 'DELETE' })
+  await apiFetch(entityKey('Bookmakers', id), { method: 'DELETE' })
 }
 
 // PATCH an existing team
 export async function patchTeam(id: string, data: Partial<Team>): Promise<void> {
-  await apiFetch(`/Teams('${id}')`, { method: 'PATCH', body: JSON.stringify(data) })
+  await apiFetch(entityKey('Teams', id), { method: 'PATCH', body: JSON.stringify(data) })
 }
 
 // DELETE a team by ID
 export async function deleteTeam(id: string): Promise<void> {
-  await apiFetch(`/Teams('${id}')`, { method: 'DELETE' })
+  await apiFetch(entityKey('Teams', id), { method: 'DELETE' })
 }

@@ -30,22 +30,29 @@ proxies `/odata` to the CAP server, so both must be running.
 docker compose up --build
 ```
 
-Backend on `127.0.0.1:4004`, frontend on `127.0.0.1:3000`. Ports bind to
-localhost only — the API has no authentication (`auth.kind = "dummy"`), so do
-not expose it to a network without adding real auth first.
+Runs PostgreSQL + a one-shot schema deploy + the backend (`pg` profile) +
+the frontend. Backend on `127.0.0.1:4004`, frontend on `127.0.0.1:3000`. Ports
+bind to localhost only.
+
+> **Auth:** development/`pg` profiles use mocked basic-auth (local use only).
+> The production profile configures no dev auth and falls back to JWT, so it
+> **fails closed** until a real identity provider is bound. Do not expose these
+> ports to a network without configuring real authentication first.
+
+See `docs/POSTGRES.md` for the persistent PostgreSQL setup and data migration.
 
 ## Architecture
 
 ```
 React + Vite (app/bet-tracker-react)
-    │  fetch via src/api/client.ts
+    │  fetch via src/api/client.ts (Authorization header, OData URL escaping)
     ▼  /odata  (Vite proxy → CAP)
-BetTrackerService  (OData V4)
+BetTrackerService  (OData V4, @requires + owner @restrict)
     │  routes → handler → business-rules → repositories
     ▼
 bettracker entities  (db/schema.cds)
     ▼
-SQLite  (in-memory in dev)
+SQLite (dev/test, in-memory) · PostgreSQL (pg/production profiles)
 ```
 
 ### Backend

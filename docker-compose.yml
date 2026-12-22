@@ -1,18 +1,71 @@
-# SECURITY NOTE: The API has NO authentication (auth.kind = "dummy"; zero @requires/@restrict
-# annotations on any service entity). Both ports are therefore bound to 127.0.0.1 (localhost
-# only) to prevent accidental exposure to the LAN or a VPS.
-# To expose these ports to a network you MUST add real authentication (e.g. JWT, basic-auth
-# with @requires) first, then change the bind address below from 127.0.0.1 to 0.0.0.0.
+# Local persistent stack: PostgreSQL + CAP backend (pg profile) + frontend.
+#
+# SECURITY: this stack runs the `pg` profile, which uses MOCKED basic-auth
+# (local development only). It is NOT production-grade auth. All ports are bound
+# to 127.0.0.1 (loopback) only. Do not expose them on a LAN/VPS without first
+# configuring a real identity provider (the production profile falls back to
+# jwt and fails closed without one).
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: bet-tracker-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - bet-tracker-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # One-shot schema deploy + seed. Runs once, then exits. Keeping migration out
+  # of the serving process means it runs a single time, not per backend replica.
+  db-deploy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bet-tracker-db-deploy
+    command: ["npx", "cds-deploy", "--profile", "pg", "--with-auto-schema-evolution"]
+    environment:
+      CDS_ENV: pg
+      cds_requires_db_credentials_host: db
+      cds_requires_db_credentials_port: "5432"
+      cds_requires_db_credentials_user: postgres
+      cds_requires_db_credentials_password: postgres
+      cds_requires_db_credentials_database: postgres
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - bet-tracker-net
+    restart: "no"
+
   backend:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: bet-tracker-backend
+    command: ["npx", "cds-serve", "--profile", "pg"]
+    environment:
+      CDS_ENV: pg
+      cds_requires_db_credentials_host: db
+      cds_requires_db_credentials_port: "5432"
+      cds_requires_db_credentials_user: postgres
+      cds_requires_db_credentials_password: postgres
+      cds_requires_db_credentials_database: postgres
     ports:
       - "127.0.0.1:4004:4004"
-    volumes:
-      - sqlite_data:/app/db
+    depends_on:
+      db:
+        condition: service_healthy
+      db-deploy:
+        condition: service_completed_successfully
     networks:
       - bet-tracker-net
     restart: unless-stopped
@@ -23,7 +76,7 @@ services:
       dockerfile: Dockerfile
     container_name: bet-tracker-frontend
     ports:
-      - "127.0.0.1:3000:80"
+      - "127.0.0.1:3000:8080"
     depends_on:
       - backend
     networks:
@@ -31,7 +84,7 @@ services:
     restart: unless-stopped
 
 volumes:
-  sqlite_data:
+  pg_data:
 
 networks:
   bet-tracker-net:

@@ -15,13 +15,17 @@ RUN npm ci --omit=dev
 
 FROM node:22-alpine AS runtime
 WORKDIR /app
-# Copy source files first, then overlay build artifacts so they always win
-COPY . .
+ENV NODE_ENV=production
+# Copy only what the runtime needs — no .ts sources, tests, or dev config.
+COPY package.json package-lock.json ./
+COPY db/ ./db/
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/@cds-models ./@cds-models
 COPY --from=deps /app/gen ./gen
 COPY docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod +x /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh \
+    # Run as the built-in unprivileged `node` user
+    && chown -R node:node /app
+USER node
 EXPOSE 4004
-ENV NODE_ENV=production
 ENTRYPOINT ["/docker-entrypoint.sh"]

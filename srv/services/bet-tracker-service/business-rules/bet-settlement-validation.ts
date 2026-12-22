@@ -2,6 +2,7 @@ import { ErrorBetNotFound } from '../common/errors/error-bet-not-found';
 import { ErrorInvalidSelectionIds } from '../common/errors/error-invalid-selection-ids';
 import { ErrorInvalidSelectionResult } from '../common/errors/error-invalid-selection-result';
 import { ErrorPendingSelectionResult } from '../common/errors/error-pending-selection-result';
+import { ErrorDuplicateSelectionIds } from '../common/errors/error-duplicate-selection-ids';
 
 type SelectionPayloadItem = { id: string; result: string };
 type BetWithSelections = { result: string; selections: Array<{ ID: string }> };
@@ -13,6 +14,7 @@ const BetSettlementValidation = {
   // Validates all preconditions before settling; throws on first violation
   validate(betId: string, payload: SelectionPayloadItem[], bet: BetWithSelections | null): void {
     this._validateBetExists(bet);
+    this._validateNoDuplicateIds(payload);
     this._validateSelectionIds(payload, bet!);
     this._validateResultsAreValid(payload);
     this._validateNoSelectionIsPending(payload);
@@ -21,6 +23,13 @@ const BetSettlementValidation = {
   // Throws if no bet was found for the given ID
   _validateBetExists(bet: BetWithSelections | null): void {
     if (!bet) throw new ErrorBetNotFound();
+  },
+
+  // Throws if the payload carries the same selection ID more than once
+  // (a Set-based comparison would otherwise mask duplicates with conflicting results)
+  _validateNoDuplicateIds(payload: SelectionPayloadItem[]): void {
+    const ids = payload.map(s => s.id);
+    if (new Set(ids).size !== ids.length) throw new ErrorDuplicateSelectionIds();
   },
 
   // Throws if payload IDs don't exactly match the bet's selection IDs

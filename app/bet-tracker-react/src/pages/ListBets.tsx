@@ -26,8 +26,14 @@ export default function ListBets() {
     championship_ID: searchParams.get('championship') ?? undefined,
   })
   const { activeBankroll } = useBankroll()
-  const { bets, allBets, isLoading, isError } = useBets(filters, activeBankroll?.ID)
+  const { bets, total, page, pageCount, setPage, isLoading, isError } = useBets(filters, activeBankroll?.ID)
   const { bookmakers, tipsters, competitions } = useReferenceData()
+
+  // Reset to the first page whenever the filters change
+  const updateFilters = (f: BetFilters) => {
+    setFilters(f)
+    setPage(0)
+  }
 
   if (isLoading) {
     return (
@@ -54,10 +60,10 @@ export default function ListBets() {
           {activeBankroll && (
             <span className={styles.bankrollBadge}>{activeBankroll.name}</span>
           )}
-          <span className={styles.count}>{bets.length} / {allBets.length}</span>
+          <span className={styles.count}>{total} total</span>
         </div>
         <div className={styles.headerActions}>
-          <FilterBar filters={filters} onChange={setFilters} bets={allBets}
+          <FilterBar filters={filters} onChange={updateFilters} bets={bets}
             bookmakers={bookmakers} tipsters={tipsters} competitions={competitions} />
           <Button variant="primary" size="sm" onClick={() => navigate('/create')}>
             + NEW BET
@@ -88,6 +94,30 @@ export default function ListBets() {
           ))
         )}
       </div>
+
+      {pageCount > 1 && (
+        <div className={styles.pager} data-testid="pager">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={page === 0}
+            onClick={() => setPage(Math.max(0, page - 1))}
+          >
+            ← PREV
+          </Button>
+          <span className={styles.pagerInfo}>
+            Page {page + 1} / {pageCount}
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={page >= pageCount - 1}
+            onClick={() => setPage(Math.min(pageCount - 1, page + 1))}
+          >
+            NEXT →
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { ErrorBetNotFound } from '../../../../../srv/services/bet-tracker-servic
 import { ErrorInvalidSelectionIds } from '../../../../../srv/services/bet-tracker-service/common/errors/error-invalid-selection-ids';
 import { ErrorInvalidSelectionResult } from '../../../../../srv/services/bet-tracker-service/common/errors/error-invalid-selection-result';
 import { ErrorPendingSelectionResult } from '../../../../../srv/services/bet-tracker-service/common/errors/error-pending-selection-result';
+import { ErrorDuplicateSelectionIds } from '../../../../../srv/services/bet-tracker-service/common/errors/error-duplicate-selection-ids';
 import { BET_RESPONSE_MESSAGES } from '../../../../../srv/services/bet-tracker-service/common/response-messages';
 
 const PENDING_BET = {
@@ -106,6 +107,20 @@ describe('BetSettlementValidation', () => {
       const singleBet = { result: 'PENDING', selections: [{ ID: 'sel-a' }] };
       const singlePayload = [{ id: 'sel-a', result: 'WIN' }];
       expect(() => BetSettlementValidation.validate('some-id', singlePayload, singleBet)).not.toThrow();
+    });
+  });
+
+  describe('validate — duplicate selection IDs in payload', () => {
+    it('throws ErrorDuplicateSelectionIds when the same ID appears twice with conflicting results', () => {
+      const payload = [{ id: 'sel-1', result: 'WIN' }, { id: 'sel-1', result: 'LOSS' }];
+      expect(() => BetSettlementValidation.validate('id', payload, PENDING_BET))
+        .toThrow(ErrorDuplicateSelectionIds);
+    });
+
+    it('error message matches DUPLICATE_SELECTION_IDS constant', () => {
+      const payload = [{ id: 'sel-1', result: 'WIN' }, { id: 'sel-1', result: 'WIN' }];
+      expect(() => BetSettlementValidation.validate('id', payload, PENDING_BET))
+        .toThrow(BET_RESPONSE_MESSAGES.DUPLICATE_SELECTION_IDS);
     });
   });
 });

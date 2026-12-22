@@ -1,6 +1,11 @@
 export const BET_RESPONSE_MESSAGES = {
   NO_SELECTIONS:                      'At least one selection is required',
   INVALID_STAKE:                      'Stake must be greater than zero',
+  INVALID_ODDS:                       'Each selection must have odds of at least 1',
+  SINGLE_REQUIRES_ONE_SELECTION:      'A SINGLE bet must have exactly one selection',
+  MULTIPLE_REQUIRES_TWO_SELECTIONS:   'A MULTIPLE bet must have at least two selections',
+  TOO_MANY_SELECTIONS:                'A bet cannot have more than 50 selections',
+  DUPLICATE_SELECTION_IDS:            'Selection IDs must be unique',
   BET_NOT_FOUND:                      'Bet not found',
   BET_ALREADY_SETTLED:                'Bet has already been settled',
   INVALID_SELECTION_IDS:              "Selection IDs do not match the bet's selections",
@@ -11,4 +16,6 @@ export const BET_RESPONSE_MESSAGES = {
   TIPSTER_HAS_LINKED_BETS:            'Cannot delete tipster: it has linked bets',
   BOOKMAKER_HAS_LINKED_BETS:          'Cannot delete bookmaker: it has linked bets',
   TEAM_HAS_LINKED_MATCHES:            'Cannot delete team: it is used in matches',
+  FORBIDDEN_BANKROLL:                 'You are not allowed to act on this bankroll',
+  FORBIDDEN_BET:                      'You are not allowed to act on this bet',
 };

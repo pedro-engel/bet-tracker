@@ -2,17 +2,19 @@
   "scripts": {
     "watch": "cds watch",
     "watch:clean": "cds watch --profile clean",
+    "watch:pg": "cds watch --profile pg",
     "deploy": "cds deploy --to sqlite",
+    "deploy:pg": "cds deploy --profile pg",
     "test": "jest --runInBand --silent",
     "start:frontend": "cd app/bet-tracker-react && npm run dev",
     "typecheck": "cds-typer \"*\" --outputDirectory ./@cds-models && tsc --noEmit"
   },
   "devDependencies": {
-    "@sap/cds-dk": "^9",
     "@cap-js/cds-test": "^1.0.1",
     "@cap-js/cds-typer": ">=0.1",
     "@cap-js/cds-types": "^0.15.0",
     "@jest/globals": "^30.4.1",
+    "@sap/cds-dk": "^9",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
     "jest": "^30.4.2",
@@ -24,6 +26,17 @@
     "#cds-models/*": "./@cds-models/*/index.js"
   },
   "cds": {
+    "server": {
+      "body_parser": {
+        "limit": "1mb"
+      }
+    },
+    "query": {
+      "limit": {
+        "default": 100,
+        "max": 1000
+      }
+    },
     "requires": {
       "db": {
         "data": [
@@ -33,18 +46,40 @@
         "[clean]": {
           "data": []
         },
+        "[pg]": {
+          "kind": "postgres",
+          "impl": "@cap-js/postgres",
+          "data": []
+        },
         "[production]": {
-          "kind": "sqlite",
-          "credentials": { "url": "db/db.sqlite" },
+          "kind": "postgres",
+          "impl": "@cap-js/postgres",
           "data": []
         }
       },
       "auth": {
-        "[production]": { "kind": "dummy" }
+        "[development]": {
+          "kind": "mocked",
+          "users": {
+            "pedro": {
+              "password": "pedro",
+              "roles": [
+                "admin"
+              ],
+              "attr": {
+                "userId": "55555555-0000-0000-0000-000000000001"
+              }
+            }
+          }
+        },
+        "[production]": {
+          "restrict_all_services": true
+        }
       }
     }
   },
   "dependencies": {
+    "@cap-js/postgres": "^2.3.3",
     "@cap-js/sqlite": "^2.4.0",
     "axios": "^1.7.0"
   },

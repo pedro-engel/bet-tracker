@@ -3,21 +3,26 @@ import { describe, expect, it, jest, beforeEach } from '@jest/globals';
 // Mocks must be declared before the module under test is imported
 jest.mock('../../../../../srv/services/bet-tracker-service/business-rules/bet-settlement-validation');
 jest.mock('../../../../../srv/services/bet-tracker-service/business-rules/bet-result-computation');
+jest.mock('../../../../../srv/services/bet-tracker-service/business-rules/ownership-authorization');
 jest.mock('../../../../../srv/services/bet-tracker-service/repositories/bet.repository');
 jest.mock('../../../../../srv/services/bet-tracker-service/repositories/selection.repository');
 
 import OnUpdateBetResultHandler from '../../../../../srv/services/bet-tracker-service/handler/on/update-bet-result.handler';
 import BetSettlementValidation from '../../../../../srv/services/bet-tracker-service/business-rules/bet-settlement-validation';
 import BetResultComputation from '../../../../../srv/services/bet-tracker-service/business-rules/bet-result-computation';
+import OwnershipAuthorization from '../../../../../srv/services/bet-tracker-service/business-rules/ownership-authorization';
 import { BetRepository } from '../../../../../srv/services/bet-tracker-service/repositories/bet.repository';
 import { SelectionRepository } from '../../../../../srv/services/bet-tracker-service/repositories/selection.repository';
 
 const MockedValidation   = BetSettlementValidation as jest.Mocked<typeof BetSettlementValidation>;
 const MockedComputation  = BetResultComputation    as jest.Mocked<typeof BetResultComputation>;
+const MockedOwnership    = OwnershipAuthorization  as jest.Mocked<typeof OwnershipAuthorization>;
 const MockedBetRepo      = BetRepository           as jest.Mocked<typeof BetRepository>;
 const MockedSelectionRepo = SelectionRepository    as jest.Mocked<typeof SelectionRepository>;
 
 const BET_ID = 'bet-abc';
+// Admin context bypasses ownership; these tests focus on settle orchestration
+const ADMIN_AUTH = { userId: 'admin-1', isAdmin: true };
 
 const PENDING_BET = {
   ID: BET_ID,
@@ -46,12 +51,13 @@ describe('OnUpdateBetResultHandler', () => {
     MockedSelectionRepo.updateSelectionResults.mockResolvedValue(undefined as any);
     MockedBetRepo.settleBet.mockResolvedValue(undefined);
     MockedBetRepo.getBetById.mockResolvedValue(SETTLED_BET as any);
+    MockedOwnership.assertBetOwner.mockResolvedValue(undefined);
   });
 
   describe('settle — happy path', () => {
     it('calls getBetWithSelections with the given betId first', async () => {
       // Act
-      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS);
+      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH);
 
       // Assert
       expect(MockedBetRepo.getBetWithSelections).toHaveBeenCalledTimes(1);
@@ -60,7 +66,7 @@ describe('OnUpdateBetResultHandler', () => {
 
     it('calls validate with betId, selections, and the fetched bet', async () => {
       // Act
-      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS);
+      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH);
 
       // Assert
       expect(MockedValidation.validate).toHaveBeenCalledTimes(1);
@@ -69,7 +75,7 @@ describe('OnUpdateBetResultHandler', () => {
 
     it('calls compute with the bet type and selections', async () => {
       // Act
-      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS);
+      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH);
 
       // Assert
       expect(MockedComputation.compute).toHaveBeenCalledTimes(1);
@@ -78,7 +84,7 @@ describe('OnUpdateBetResultHandler', () => {
 
     it('calls updateSelectionResults with the payload', async () => {
       // Act
-      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS);
+      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH);
 
       // Assert
       expect(MockedSelectionRepo.updateSelectionResults).toHaveBeenCalledTimes(1);
@@ -87,7 +93,7 @@ describe('OnUpdateBetResultHandler', () => {
 
     it('calls settleBet with betId and the computed result', async () => {
       // Act
-      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS);
+      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH);
 
       // Assert
       expect(MockedBetRepo.settleBet).toHaveBeenCalledTimes(1);
@@ -99,7 +105,7 @@ describe('OnUpdateBetResultHandler', () => {
 
     it('returns the settled bet from the final getBetById call', async () => {
       // Act
-      const result = await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS);
+      const result = await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH);
 
       // Assert
       expect(MockedBetRepo.getBetById).toHaveBeenCalledTimes(1);
@@ -118,7 +124,7 @@ describe('OnUpdateBetResultHandler', () => {
       MockedBetRepo.getBetById.mockImplementation(async () => { callOrder.push('getBetById'); return SETTLED_BET as any; });
 
       // Act
-      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS);
+      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH);
 
       // Assert
       expect(callOrder).toEqual([
@@ -138,7 +144,7 @@ describe('OnUpdateBetResultHandler', () => {
       MockedValidation.validate.mockImplementation(() => { throw new Error('bet not found'); });
 
       // Act & Assert
-      await expect(OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS)).rejects.toThrow('bet not found');
+      await expect(OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH)).rejects.toThrow('bet not found');
       expect(MockedSelectionRepo.updateSelectionResults).not.toHaveBeenCalled();
     });
 
@@ -147,7 +153,7 @@ describe('OnUpdateBetResultHandler', () => {
       MockedValidation.validate.mockImplementation(() => { throw new Error('already settled'); });
 
       // Act & Assert
-      await expect(OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS)).rejects.toThrow('already settled');
+      await expect(OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH)).rejects.toThrow('already settled');
       expect(MockedBetRepo.settleBet).not.toHaveBeenCalled();
     });
 
@@ -156,7 +162,7 @@ describe('OnUpdateBetResultHandler', () => {
       MockedValidation.validate.mockImplementation(() => { throw new Error('invalid selections'); });
 
       // Act & Assert
-      await expect(OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS)).rejects.toThrow();
+      await expect(OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH)).rejects.toThrow();
       expect(MockedBetRepo.getBetById).not.toHaveBeenCalled();
     });
 
@@ -165,8 +171,25 @@ describe('OnUpdateBetResultHandler', () => {
       MockedBetRepo.getBetWithSelections.mockRejectedValue(new Error('db error'));
 
       // Act & Assert
-      await expect(OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS)).rejects.toThrow('db error');
+      await expect(OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, ADMIN_AUTH)).rejects.toThrow('db error');
       expect(MockedValidation.validate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('settle — ownership', () => {
+    const OWNER_AUTH = { userId: 'owner-1', isAdmin: false };
+
+    it('checks bet ownership before fetching the bet', async () => {
+      await OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, OWNER_AUTH);
+      expect(MockedOwnership.assertBetOwner).toHaveBeenCalledWith(BET_ID, 'owner-1', false);
+    });
+
+    it('does not settle when the ownership check fails', async () => {
+      MockedOwnership.assertBetOwner.mockRejectedValue(new Error('Forbidden'));
+
+      await expect(OnUpdateBetResultHandler.settle(BET_ID, SELECTIONS, OWNER_AUTH)).rejects.toThrow('Forbidden');
+      expect(MockedBetRepo.getBetWithSelections).not.toHaveBeenCalled();
+      expect(MockedBetRepo.settleBet).not.toHaveBeenCalled();
     });
   });
 });

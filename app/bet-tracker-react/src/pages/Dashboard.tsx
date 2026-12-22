@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useBankroll } from '../context/BankrollContext'
-import { useBets } from '../hooks/useBets'
 import { useReferenceData } from '../hooks/useReferenceData'
-import { computeDashboardStats, type DashboardFilters } from '../lib/betStats'
+import { useDashboardStats } from '../hooks/useDashboardStats'
+import type { DashboardFilters } from '../lib/betStats'
 import KpiTile from '../components/KpiTile'
 import DashboardFilterBar from '../components/DashboardFilterBar'
 import RecentFormChart from '../components/RecentFormChart'
@@ -44,7 +44,7 @@ export default function Dashboard() {
     dateTo: null,
   })
 
-  const { allBets, isLoading, isError } = useBets({}, activeBankroll?.ID)
+  const { stats, isLoading, isError } = useDashboardStats(activeBankroll?.ID, filters)
 
   // No active bankroll — BankrollPicker handles the full-screen prompt
   if (!activeBankroll) return null
@@ -57,7 +57,7 @@ export default function Dashboard() {
     )
   }
 
-  if (isError) {
+  if (isError || !stats) {
     return (
       <div className={styles.state}>
         <span className={styles.stateError}>ERROR LOADING DATA</span>
@@ -66,9 +66,8 @@ export default function Dashboard() {
     )
   }
 
-  const stats = computeDashboardStats(allBets, activeBankroll, filters)
   const { kpis } = stats
-  const isEmpty = allBets.length === 0
+  const isEmpty = kpis.betCount === 0
 
   return (
     <div className={styles.page}>
