@@ -1,6 +1,11 @@
 export const BET_RESPONSE_MESSAGES = {
   NO_SELECTIONS:                      'At least one selection is required',
   INVALID_STAKE:                      'Stake must be greater than zero',
+  INVALID_ODDS:                       'Each selection must have odds of at least 1',
+  SINGLE_REQUIRES_ONE_SELECTION:      'A SINGLE bet must have exactly one selection',
+  MULTIPLE_REQUIRES_TWO_SELECTIONS:   'A MULTIPLE bet must have at least two selections',
+  TOO_MANY_SELECTIONS:                'A bet cannot have more than 50 selections',
+  DUPLICATE_SELECTION_IDS:            'Selection IDs must be unique',
   BET_NOT_FOUND:                      'Bet not found',
   BET_ALREADY_SETTLED:                'Bet has already been settled',
   INVALID_SELECTION_IDS:              "Selection IDs do not match the bet's selections",

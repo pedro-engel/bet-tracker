@@ -133,4 +133,71 @@ describe('createBet action', () => {
 
     expect(responseError.status).toBe(400);
   });
+
+  it('rejects SINGLE bet with more than one selection (400)', async () => {
+    let responseError: any;
+    try {
+      await srv.POST(ACTION, {
+        userID       : USER_ID,
+        bankrollID   : BANKROLL_ID,
+        tipsterID    : TIPSTER_ID,
+        bookmakerID  : BOOKMAKER_ID,
+        betType      : 'SINGLE',
+        stake        : 10,
+        placedAt     : '2026-05-14T15:00:00Z',
+        selections   : [
+          { matchID: MATCH_ID, sportID: SPORT_ID, marketTypeID: MARKET_WINNER, pick: 'A', odds: 1.65 },
+          { matchID: MATCH_ID, sportID: SPORT_ID, marketTypeID: MARKET_BTTS,   pick: 'Yes', odds: 1.80 },
+        ],
+      });
+    } catch (error: any) {
+      responseError = error;
+    }
+
+    expect(responseError.status).toBe(400);
+  });
+
+  it('rejects MULTIPLE bet with only one selection (400)', async () => {
+    let responseError: any;
+    try {
+      await srv.POST(ACTION, {
+        userID       : USER_ID,
+        bankrollID   : BANKROLL_ID,
+        tipsterID    : TIPSTER_ID,
+        bookmakerID  : BOOKMAKER_ID,
+        betType      : 'MULTIPLE',
+        stake        : 10,
+        placedAt     : '2026-05-14T16:00:00Z',
+        selections   : [
+          { matchID: MATCH_ID, sportID: SPORT_ID, marketTypeID: MARKET_WINNER, pick: 'A', odds: 1.65 },
+        ],
+      });
+    } catch (error: any) {
+      responseError = error;
+    }
+
+    expect(responseError.status).toBe(400);
+  });
+
+  it('rejects a selection with odds below 1 (400)', async () => {
+    let responseError: any;
+    try {
+      await srv.POST(ACTION, {
+        userID       : USER_ID,
+        bankrollID   : BANKROLL_ID,
+        tipsterID    : TIPSTER_ID,
+        bookmakerID  : BOOKMAKER_ID,
+        betType      : 'SINGLE',
+        stake        : 10,
+        placedAt     : '2026-05-14T17:00:00Z',
+        selections   : [
+          { matchID: MATCH_ID, sportID: SPORT_ID, marketTypeID: MARKET_WINNER, pick: 'A', odds: 0.5 },
+        ],
+      });
+    } catch (error: any) {
+      responseError = error;
+    }
+
+    expect(responseError.status).toBe(400);
+  });
 });

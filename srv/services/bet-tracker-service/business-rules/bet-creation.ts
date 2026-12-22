@@ -30,6 +30,8 @@ const BetCreation = {
             betType, stake, placedAt, notes, selections } = data;
 
     BetValidation.validateSelections(selections);
+    BetValidation.validateSelectionCountForType(betType, selections.length);
+    BetValidation.validateOdds(selections);
     BetValidation.validateStake(stake);
 
     const totalOdds       = selections.reduce((acc, s) => acc * s.odds, 1);

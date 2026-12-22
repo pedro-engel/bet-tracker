@@ -80,6 +80,7 @@ describe('BetCreation', () => {
     it('totalOdds is 1 when all selections have odds of 1', async () => {
       await BetCreation.create({
         ...BASE_INPUT,
+        betType: 'MULTIPLE',
         selections: [
           { sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team A', odds: 1 },
           { sportID: 'sport-1', marketTypeID: 'mt-1', pick: 'Team B', odds: 1 },
