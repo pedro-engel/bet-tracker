@@ -25,12 +25,15 @@ const BankrollRepository = {
     return Object.fromEntries(rows.map((b: any) => [b.ID, b.name]));
   },
 
-  // Applies a capital delta to the bankroll's currentCapital (positive = increase, negative = decrease)
+  // Atomically applies a capital delta to the bankroll's currentCapital
+  // (positive = increase, negative = decrease). Using a DB-side increment
+  // avoids the lost-update race of a read-modify-write.
   async updateCurrentCapital(bankrollId: string, delta: number): Promise<void> {
-    const bankroll = await SELECT.one.from(Bankrolls).columns('currentCapital').where({ ID: bankrollId });
-    if (!bankroll) return;
-    const newCapital = Number(bankroll.currentCapital ?? 0) + delta;
-    await UPDATE(Bankrolls).set({ currentCapital: newCapital }).where({ ID: bankrollId });
+    if (delta >= 0) {
+      await UPDATE(Bankrolls, bankrollId).set({ currentCapital: { '+=': delta } });
+    } else {
+      await UPDATE(Bankrolls, bankrollId).set({ currentCapital: { '-=': -delta } });
+    }
   },
 };
 

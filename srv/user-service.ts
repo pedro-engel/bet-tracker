@@ -7,6 +7,7 @@ import ValidateDeleteCompetitionHandler from './services/bet-tracker-service/han
 import ValidateDeleteTipsterHandler from './services/bet-tracker-service/handler/before/validate-delete-tipster.handler';
 import ValidateDeleteBookmakerHandler from './services/bet-tracker-service/handler/before/validate-delete-bookmaker.handler';
 import ValidateDeleteTeamHandler from './services/bet-tracker-service/handler/before/validate-delete-team.handler';
+import InitBankrollCapitalHandler from './services/bet-tracker-service/handler/before/init-bankroll-capital.handler';
 
 module.exports = (srv: Service) => {
   srv.on('createBet', async (req: any) => {
@@ -29,6 +30,15 @@ module.exports = (srv: Service) => {
     try {
       const bankrollID: string = req.params[0].ID;
       return await GetBankrollStatsHandler.get(bankrollID);
+    } catch (error: any) {
+      ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
+    }
+  });
+
+  // Initialise a new bankroll's running balance from its initialCapital
+  srv.before('CREATE', 'Bankrolls', async (req: any) => {
+    try {
+      InitBankrollCapitalHandler.init(req.data);
     } catch (error: any) {
       ErrorHandling.handleError(error, (code, msg) => req.error(code, msg));
     }
