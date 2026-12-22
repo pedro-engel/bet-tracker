@@ -26,6 +26,11 @@
     "#cds-models/*": "./@cds-models/*/index.js"
   },
   "cds": {
+    "server": {
+      "body_parser": {
+        "limit": "1mb"
+      }
+    },
     "query": {
       "limit": {
         "default": 100,
