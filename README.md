@@ -41,6 +41,15 @@ bind to localhost only.
 
 See `docs/POSTGRES.md` for the persistent PostgreSQL setup and data migration.
 
+### Docker Hub images and versioning
+
+Successful CI runs for pushes to `main` publish `bet-tracker-backend` and
+`bet-tracker-frontend` under the configured Docker Hub account, using the same
+unique build tag. `VERSION` holds the manually maintained application version
+(initially `0.1.0`); pull requests only build images. See
+[Versionamento e publicação de imagens](docs/VERSIONING.md) for bump rules,
+image pulls, rollback guidance and the deployment work still pending.
+
 ## Architecture
 
 ```
