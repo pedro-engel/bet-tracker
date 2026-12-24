@@ -11,6 +11,10 @@ module.exports = {
   preset: 'ts-jest',
   globalSetup: './test/setup.ts',
   setupFiles: ['./test/setup-after.ts'],
+  testMatch: [
+    '<rootDir>/test/**/__tests__/**/*.?([mc])[jt]s?(x)',
+    '<rootDir>/test/**/*.{spec,test}.?([mc])[jt]s?(x)',
+  ],
   testPathIgnorePatterns: ['/node_modules/', '/@cds-models/', '/app/bet-tracker-react/', '/.claude/'],
   modulePathIgnorePatterns: ['/.claude/'],
   testTimeout: 60000,
